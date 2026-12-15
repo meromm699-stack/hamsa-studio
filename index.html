@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f766e">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&family=Almarai:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{font-family:Cairo,system-ui;background:#fff7e8;color:#14332f;margin:0;padding:16px}main{max-width:680px;margin:auto}
 h1{font-family:Amiri,serif;color:#0f766e;text-align:center;font-size:42px;margin:6px}.dot{color:#16a34a;font-weight:900;text-align:center}
@@ -39,6 +39,14 @@ a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radi
 <section><h2>صوت طبيعة</h2><div class="chips" data-group="nature"></div></section>
 <section><h2>المدة</h2><div class="chips" data-group="duration"></div></section>
 
+<section><h2>معاينة قبل ما تختاري</h2>
+<div id="pvCard" style="position:relative;border-radius:16px;padding:18px 14px;background:#fff7e8;text-align:center;overflow:hidden">
+  <div id="pvFrame" style="border-radius:12px;padding:14px 10px">
+    <div id="pvText" style="font-size:26px;line-height:1.6;color:#14332f">همسة 🌿</div>
+    <div id="pvMeta" style="font-size:12px;opacity:.7;margin-top:6px"></div>
+  </div>
+</div>
+<p style="font-size:12px;opacity:.7;margin:6px 2px 0">المعاينة بتتغيّر مع كل اختيار — الخط والإطار والألوان.</p></section>
 <section><h2>ملاحظاتك</h2><textarea id="notes" rows="3" placeholder="ملاحظات بسيطة"></textarea>
 <button class="big soft" onclick="suggest()">اقتراحات نجاح ليكي</button>
 <button class="big teal" onclick="make()">اعملي الريل</button></section>
@@ -79,18 +87,43 @@ duration:[["على حسب الصوت"],["قصير"],["متوسط"],["طويل"]]
 const picked={colors:["فيروزي","سافرون","كريمي"]};
 const colorOptions=[["فيروزي","#0f766e"],["سافرون","#f59e0b"],["كريمي","#fff7e8"],["نبيتي","#7f1d1d"],["دهبي","#d4af37"],["أخضر هادي","#4d7c0f"],["سماوي","#0284c7"],["ليلكي","#7c3aed"],["وردي ناعم","#f9a8d4"],["أسود","#111827"],["أبيض","#ffffff"],["بني دافي","#92400e"]];
 const colorBox=document.getElementById("colorPick");
-function drawColors(){colorBox.innerHTML="";colorOptions.forEach(([name,color])=>{const b=document.createElement("button");b.className="chip"+(picked.colors.includes(name)?" on":"");b.innerHTML=`<span class="sw" style="background:${color}"></span>`+name;b.onclick=()=>{if(picked.colors.includes(name)){if(picked.colors.length<=3)return alert("اختاري ٣ ألوان على الأقل");picked.colors=picked.colors.filter(x=>x!==name)}else{if(picked.colors.length>=4)return alert("٤ ألوان بالكتير، شيلي لون الأول");picked.colors.push(name)}localStorage.setItem("hamsa-identity",JSON.stringify(picked));drawColors()};colorBox.appendChild(b)});document.getElementById("colorCount").textContent="اخترتي "+picked.colors.length+" من ٤: "+picked.colors.join("، ")}
+function drawColors(){colorBox.innerHTML="";colorOptions.forEach(([name,color])=>{const b=document.createElement("button");b.className="chip"+(picked.colors.includes(name)?" on":"");b.innerHTML=`<span class="sw" style="background:${color}"></span>`+name;b.onclick=()=>{if(picked.colors.includes(name)){if(picked.colors.length<=3)return alert("اختاري ٣ ألوان على الأقل");picked.colors=picked.colors.filter(x=>x!==name)}else{if(picked.colors.length>=4)return alert("٤ ألوان بالكتير، شيلي لون الأول");picked.colors.push(name)}localStorage.setItem("hamsa-identity",JSON.stringify(picked));drawColors();drawPreview()};colorBox.appendChild(b)});document.getElementById("colorCount").textContent="اخترتي "+picked.colors.length+" من ٤: "+picked.colors.join("، ")}
 drawColors();
+/* معاينات حقيقية لكل اختيار: الخط بخطه، والإطار بشكله، والباقي بأيقونة صغيرة */
+const FONT_CSS={"أميري":"'Amiri',serif","شهرزاد":"'Scheherazade New',serif","القاهرة":"'Cairo',sans-serif","المراعي":"'Almarai',sans-serif","تاجوال":"'Tajawal',sans-serif"};
+const FRAME_CSS={
+ "سافرون بنجمة في كل ركن":"border:2px double #f59e0b;box-shadow:inset 0 0 0 3px #fff7e8,inset 0 0 0 4px #f59e0b",
+ "رفيع بسيط":"border:1.5px solid #14332f",
+ "دهبي رفيع":"border:1.5px solid #d4af37",
+ "من غير إطار":"border:0"};
+const GROUP_ICON={character:"👤",nature:"🌿",duration:"⏱"};
+const framePrev = css => `<span style="display:inline-block;width:44px;height:30px;border-radius:6px;background:#fff7e8;vertical-align:-9px;margin-left:8px;${css}"></span>`;
+const fontPrev = name => `<span style="font-family:${FONT_CSS[name]||"inherit"};font-size:20px;font-weight:700;vertical-align:-3px;margin-left:8px">همسة</span>`;
+function drawPreview(){
+ const c=document.getElementById("pvCard");if(!c)return;
+ const fr=document.getElementById("pvFrame"),tx=document.getElementById("pvText"),mt=document.getElementById("pvMeta");
+ if(fr){const css=FRAME_CSS[picked.frame]||"";fr.style.cssText="border-radius:12px;padding:14px 10px;"+css.replace(/;/g,";");}
+ if(tx){tx.style.fontFamily=FONT_CSS[picked.font]||"inherit";}
+ if(mt){mt.textContent=[picked.font,picked.frame,picked.duration,picked.nature,(picked.colors||[]).join("، ")].filter(Boolean).join(" · ");}
+}
 document.querySelectorAll("[data-group]").forEach(box=>{
  const g=box.dataset.group;
  choices[g].forEach(([name,color],i)=>{
-  const b=document.createElement("button");b.className="chip"+(i?"":" on");b.innerHTML=(color?`<span class="sw" style="background:${color}"></span>`:"")+name;
+  const b=document.createElement("button");b.className="chip"+(i?"":" on");
+  let prev="";
+  if(g==="font") prev=fontPrev(name);
+  else if(g==="frame") prev=framePrev(FRAME_CSS[name]||"");
+  else if(color) prev=`<span class="sw" style="background:${color}"></span>`;
+  else if(GROUP_ICON[g]) prev=GROUP_ICON[g]+" ";
+  b.innerHTML=prev+name;
+  if(g==="font") b.style.fontFamily=FONT_CSS[name]||"inherit";
   if(!i)picked[g]=name;
-  b.onclick=()=>{box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");picked[g]=name;localStorage.setItem("hamsa-identity",JSON.stringify(picked))};
+  b.onclick=()=>{box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");picked[g]=name;localStorage.setItem("hamsa-identity",JSON.stringify(picked));drawPreview()};
   box.appendChild(b);
  });
 });
 try{Object.assign(picked,JSON.parse(localStorage.getItem("hamsa-identity")||"{}"))}catch(e){}
+try{drawPreview()}catch(e){}
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
 var LIB="https://meromm699-stack.github.io/maktabat-hamsa/",VOCAL="https://meromm699-stack.github.io/hamsat-vocal/",libReels=[];
 fetch(LIB+"data.json").then(r=>r.json()).then(d=>{libReels=(d.reels||[]).filter(x=>x.file);drawLib()}).catch(()=>{document.getElementById("libList").innerHTML='<p>مقدرناش نحمّل المكتبة دلوقتي. جرّبي تاني.</p>'});
@@ -122,7 +155,7 @@ function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل:
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 12;
+var HAMSA_VERSION = 13;
 (function(){
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
