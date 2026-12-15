@@ -128,7 +128,9 @@ def scene_timings(scenes):
     return out
 
 
-def build_ass(scenes, times, handle, font_name, path, fontfile, tmpdir, W, H, hook=""):
+def build_ass(scenes, times, handle, font_name, path, fontfile, tmpdir, W, H, hook="", xfade=0.0):
+    if xfade:
+        times = [(max(0.0, a - xfade * i), b - xfade * i) for i, (a, b) in enumerate(times)]
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -150,43 +152,40 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     out = [header]
     main_sizes = []
     hook_norm = normalize(hook)
-    for scene, (start, end) in zip(scenes, times):
+    for i, (scene, (start, end)) in enumerate(zip(scenes, times)):
         raw = ass_escape(scene.get("on_screen_text") or "")
         if not raw:
             continue
         scene_norm = normalize(raw)
         if hook_norm and len(scene_norm) >= 8 and (scene_norm in hook_norm or hook_norm in scene_norm):
             continue
-        vis = visible_len(raw)
-        n_lines = 1 if vis <= 13 else (2 if vis <= 30 else 3)
-        lines = split_lines(raw, n_lines)
-        widths = []
-        for ln in lines:
-            if ln not in cache:
-                cache[ln] = measure_width(ln, os.path.dirname(fontfile) or ".", font_name, tmpdir) or 1
-            widths.append(cache[ln])
-        widest = max(widths)
-        fs = int(target_w * 100 / widest) if widest else 110
-        max_by_height = int((0.44 * H) / (1.45 * len(lines)))
-        fs = max(48, min(fs, max_by_height, 480))
+        if (i + 1) % 3 == 0:            # كل مشهد تالت: صورة بدون كلام
+            continue
+        text = raw
+        if visible_len(text) > 30:
+            lines = split_lines(text, 2)
+        else:
+            lines = [text]
         body = "\\N".join(lines)
+        fs = 74 if len(lines) == 1 else 62
+        show_end = min(start + 3.2, end - 0.2)
         tag = (
-            f"{{\\an5\\pos({W // 2},{int(H * 0.68)})\\fs{fs}\\fad(400,300)\\fscx96\\fscy96"
-            f"\\t(0,400,\\fscx100\\fscy100)}}"
+            f"{{\\an2\\pos({W // 2},{int(H * 0.80)})\\fs{fs}\\bord5\\shad2"
+            f"\\fad(350,450)}}"
         )
         main_sizes.append(fs)
-        out.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Hamsa,,0,0,0,,{tag}{body}\n")
+        out.append(f"Dialogue: 0,{ass_time(start + 0.15)},{ass_time(show_end)},Hamsa,,0,0,0,,{tag}{body}\n")
     if hook:
         total = times[-1][1] if times else 1
         hook_txt = ass_escape(hook)
         base = sorted(main_sizes)[len(main_sizes) // 2] if main_sizes else 110
-        target = max(34, int(0.65 * base))
+        target = max(34, min(int(0.9 * base), 96))
         chosen, chosen_fs = [hook_txt], None
         for n in (1, 2):
             lines = split_lines(hook_txt, n) if n > 1 else [hook_txt]
             widest = max(measure_width(l, os.path.dirname(fontfile) or ".", font_name, tmpdir) or 1 for l in lines)
             fs_fit = int((0.76 * W) * 100 / widest)
-            fs_fit = min(fs_fit, int((0.30 * H) / (1.45 * len(lines))))
+            fs_fit = min(fs_fit, int((0.16 * H) / (1.45 * len(lines))))
             if fs_fit >= target:
                 chosen, chosen_fs = lines, target
                 break
@@ -213,6 +212,7 @@ def main():
     ap.add_argument("--fontfile", default=None, help="TTF used to measure text width")
     ap.add_argument("--font-name", default="Noto Naskh Arabic")
     ap.add_argument("--pattern", default=None)
+    ap.add_argument("--images-dir", default=None, help="sceneNN.jpg backgrounds (Ken Burns)")
     ap.add_argument("--handle", default=None)
     ap.add_argument("--hook", default=None)
     ap.add_argument("--workdir", default=None)
@@ -240,7 +240,7 @@ def main():
     workdir = args.workdir or os.path.join(os.path.dirname(os.path.abspath(args.out)), "_work")
     os.makedirs(workdir, exist_ok=True)
     ass_path = os.path.join(workdir, "reel.ass")
-    build_ass(scenes, times, handle, args.font_name, ass_path, fontfile, workdir, W, H, hook)
+    build_ass(scenes, times, handle, args.font_name, ass_path, fontfile, workdir, W, H, hook, xfade=0.3)
 
     pattern = args.pattern
     if pattern is None:
@@ -248,12 +248,32 @@ def main():
         pattern = cand if os.path.exists(cand) else None
 
     n = len(times)
+    imgs = []
+    if args.images_dir:
+        for i in range(1, n + 1):
+            cand = os.path.join(args.images_dir, f"scene{i:02d}.jpg")
+            imgs.append(cand if os.path.exists(cand) else None)
+
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
+    seg_filters = []
     for i, (start, end) in enumerate(times):
         dur = max(round(end - start, 2), 0.5)
-        c0, c1 = PALETTES[i % len(PALETTES)]
-        cmd += ["-f", "lavfi", "-i",
-                f"gradients=s={W}x{H}:c0={c0}:c1={c1}:speed=0.008:d={dur}:r={FPS}"]
+        img = imgs[i] if imgs else None
+        if img:
+            cmd += ["-loop", "1", "-t", str(dur), "-i", img]
+            frames = int(round(dur * FPS))
+            seg_filters.append(
+                f"[{i}:v]scale={W * 2}:{H * 2}:flags=lanczos,"
+                f"zoompan=z='min(1+{0.16 / max(frames, 1):.6f}*on,1.16)'"
+                f":d={frames}:x='iw/2-(iw/zoom/2)+sin(on/60)*8':y='ih/2-(ih/zoom/2)-on*0.3':s={W}x{H}:fps={FPS},"
+                f"setsar=1,eq=brightness=-0.06[seg{i}]"
+            )
+        else:
+            c0, c1 = PALETTES[i % len(PALETTES)]
+            cmd += ["-f", "lavfi", "-i",
+                    f"gradients=s={W}x{H}:c0={c0}:c1={c1}:speed=0.008:d={dur}:r={FPS}"]
+            seg_filters.append(f"[{i}:v]setsar=1[seg{i}]")
+
     idx = n
     if pattern and os.path.exists(pattern):
         cmd += ["-loop", "1", "-framerate", str(FPS), "-t", str(total), "-i", pattern]
@@ -264,18 +284,32 @@ def main():
     audio_idx = idx
     cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
 
-    concat_inputs = "".join(f"[{i}:v]" for i in range(n))
-    fc = f"{concat_inputs}concat=n={n}:v=1:a=0[bg];"
+    XF = 0.3
+    fc = ";".join(seg_filters) + ";"
+    if n > 1:
+        prev = "[seg0]"
+        acc = times[0][1] - times[0][0]
+        for i in range(1, n):
+            out = f"[x{i}]"
+            offset = max(acc - XF, 0)
+            fc += f"{prev}[seg{i}]xfade=transition=fade:duration={XF}:offset={offset:.2f}{out};"
+            prev = out
+            acc = acc + (times[i][1] - times[i][0]) - XF
+        fc += f"{prev}null[bg];"
+    else:
+        fc += "[seg0]null[bg];"
+
     last = "[bg]"
-    if pat_idx is not None:
+    if pat_idx is not None and not imgs:
         fc += f"[bg][{pat_idx}:v]overlay=shortest=1[ov];"
         last = "[ov]"
-    fc += f"{last}noise=alls=4:allf=t+u[gr];"
+    fc += f"{last}noise=alls=3:allf=t+u[gr];"
     fc += f"[gr]ass={ass_path}:fontsdir={args.fontsdir}[txt];"
-    fc += f"[txt]fade=t=in:st=0:d=0.4,fade=t=out:st={max(total-0.6,0)}:d=0.6[v]"
+    total_out = round(sum(e - s0 for s0, e in times) - XF * max(n - 1, 0), 2)
+    fc += f"[txt]fade=t=in:st=0:d=0.4,fade=t=out:st={max(total_out - 0.6, 0)}:d=0.6[v]"
 
     cmd += ["-filter_complex", fc, "-map", "[v]", "-map", f"{audio_idx}:a",
-            "-t", str(total), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-t", str(total_out), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-pix_fmt", "yuv420p", "-r", str(FPS),
             "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", args.out]
     run(cmd)
