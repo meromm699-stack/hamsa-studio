@@ -1,249 +1,450 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>استوديو همسة</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>استوديو همسة — مصنع الريلز</title>
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f766e">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&family=Almarai:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0F766E">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&family=Almarai:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{font-family:Cairo,system-ui;background:#fff7e8;color:#14332f;margin:0;padding:16px}main{max-width:680px;margin:auto}
-h1{font-family:Amiri,serif;color:#0f766e;text-align:center;font-size:42px;margin:6px}.dot{color:#16a34a;font-weight:900;text-align:center}
-.clarify{background:#fff;border:2px solid #f2c14e;border-radius:18px;padding:14px;line-height:1.9}
-section{background:#fff;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 4px 18px #0001}h2{margin:0 0 10px;font-size:20px}
-input,textarea{width:100%;padding:13px;border:2px solid #d8e6e2;border-radius:14px;font:inherit;margin:6px 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:2px solid #d8e6e2;background:#fff;border-radius:999px;padding:9px 13px;font:inherit;cursor:pointer}
-.chip.on{border-color:#0f766e;background:#ccfbf1;font-weight:900}.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-left:6px;border:1px solid #999}
-a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;margin:9px 0}
-.teal{background:#0f766e;color:#fff}.gold{background:#d97706;color:#fff}.soft{background:#fef3c7;color:#92400e}
-#out{white-space:pre-wrap;line-height:1.9}.steps{line-height:2}
-
-.fld{margin:10px 0}
-.fld label{display:block;font-weight:800;font-size:13.5px;margin:0 0 4px;color:#14332f}
-.fld label span{font-weight:700;font-size:11.5px;color:#6b7280}
-.fld label b{color:#b45309}
-.fld small{display:block;font-size:11.5px;color:#6b7280;margin-top:3px}
-.linkbtn{display:block;width:100%;background:transparent;border:0;color:#0f766e;font:inherit;font-weight:700;font-size:13px;text-decoration:underline;padding:8px 0;cursor:pointer}
-.plan{border:1px solid #e5ded0;border-radius:14px;padding:12px;margin-top:10px;background:#fff}
-.plan h3{margin:0 0 6px;font-size:17px;color:#0f766e}
-.plan .meta{font-size:12.5px;color:#6b7280;margin-bottom:8px}
-.scene{border-top:1px dashed #e5ded0;padding:8px 0;font-size:13.5px}
-.scene .t{font-weight:800;color:#14332f;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
-.scene .c{margin-top:3px;color:#374151}
-.cap{margin-top:10px;background:#f0fdfa;border-radius:12px;padding:10px;font-size:13.5px;white-space:pre-wrap}
-
-/* ===== شكل أوضح وأهدى ===== */
-body{padding:14px}
-main{max-width:660px}
-h1{font-size:32px;margin:2px 0 10px;letter-spacing:0}
-section{padding:15px;margin:12px 0;border-radius:18px;border:1px solid #f0e6d2;box-shadow:0 3px 14px rgba(0,0,0,.04)}
-section>h2{font-size:17px;margin:0 0 10px;color:#14332f;display:flex;align-items:center;gap:6px}
-input,textarea{border-radius:12px;padding:12px;border:1.5px solid #dbe7e4;font-size:15px}
-input:focus,textarea:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
-a.btn,button.big{border-radius:14px;padding:13px;font-weight:800;font-size:15px}
-a.btn:active,button.big:active{transform:scale(.995)}
-.chip{padding:8px 12px;font-size:13px}
-.stepsbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px;padding:0;list-style:none}
-.stepsbar li{background:#fff;border:1px solid #f0e6d2;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:#14332f;display:inline-flex;gap:5px;align-items:center}
-.stepsbar li b{background:#0f766e;color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
-.plan .hook{font-size:15px;font-weight:800;color:#14332f;margin:0 0 8px;line-height:1.7}
-.plan .kv{font-size:13.5px;margin:6px 0;line-height:1.8;color:#374151}
-.plan .kv b{color:#0f766e}
-.scene .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
-.scene .n{font-size:11.5px;font-weight:800;color:#0f766e;background:#f0fdfa;border-radius:999px;padding:1px 8px}
-</style></head><body><main>
-<h1>استوديو همسة 🌿</h1>
-<ol class="stepsbar" aria-label="خطوات الريل">
-<li><b>١</b> اختاري الريل</li>
-<li><b>٢</b> شيل الموسيقى</li>
-<li><b>٣</b> الألوان والستايل</li>
-<li><b>٤</b> اعملي الريل</li>
-<li><b>٥</b> راجعي وانشري</li>
-</ol>
-
-<section><h2>الريل</h2>
-<a class="btn teal" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio">مكتبة همسة</a>
-<div class="fld"><label for="title">الموضوع <b>*</b></label><input id="title" placeholder="إيه اللي الريل هيتكلم عنه؟"><small>أهم حقل — منه بيتعمل الهوك والخطة.</small></div>
-<div class="fld"><label for="sourceText">الآية أو النص <span>اختياري</span></label><textarea id="sourceText" rows="2" placeholder="لو عايزة آية أو نص معيّن"></textarea></div>
-<div class="fld"><label for="reciter">الصوت <span>اختياري</span></label><input id="reciter" placeholder="مين اللي بيقول؟ أو نوع الصوت"></div>
-<div class="fld"><label for="notes">ملاحظات <span>اختياري</span></label><textarea id="notes" rows="2" placeholder="أي حاجة تحبيها في الريل"></textarea></div>
-<button class="big soft" onclick="searchLib()">دوّر في المكتبة</button>
-<a class="btn gold" href="https://meromm699-stack.github.io/hamsat-vocal/?back=studio" target="_blank">شيل الموسيقى</a>
-<div class="fld"><label for="audio">الصوت النضيف من المزيل</label><input type="file" accept="audio/*" id="audio"></div>
-<div id="gotBox"></div></section>
-
-<section><h2>الألوان — اختاري ٣ أو ٤</h2><div class="chips" id="colorPick"></div><p id="colorCount"></p></section>
-<section><h2>الشخصية</h2><div class="chips" data-group="character"></div>
-<input type="file" accept="image/*" id="logo"><small>اللوجو أو صورة شخصيتك</small></section>
-<section><h2>الخط</h2><div class="chips" data-group="font"></div></section>
-<section><h2>الإطار</h2><div class="chips" data-group="frame"></div></section>
-<section><h2>صوت طبيعة</h2><div class="chips" data-group="nature"></div></section>
-<section><h2>المدة</h2><div class="chips" data-group="duration"></div></section>
-
-<section><h2>معاينة قبل ما تختاري</h2>
-<div id="pvCard" style="position:relative;border-radius:16px;padding:18px 14px;background:#fff7e8;text-align:center;overflow:hidden">
-  <div id="pvFrame" style="border-radius:12px;padding:14px 10px">
-    <div id="pvText" style="font-size:26px;line-height:1.6;color:#14332f">همسة 🌿</div>
-    <div id="pvMeta" style="font-size:12px;opacity:.7;margin-top:6px"></div>
+:root{
+  --p-50:#EFF7F5;--p-100:#DCEDE9;--p-200:#B9DBD4;--p-300:#8FC2B9;--p-400:#5EA69B;--p-500:#3B8A7F;--p-600:#0F766E;--p-700:#0C5F58;--p-800:#0A4A45;--p-900:#073632;
+  --n-0:#FFFDF9;--n-50:#FAF6EE;--n-100:#F4EDE1;--n-200:#E9DFCF;--n-300:#D9CBB6;--n-400:#B9A88F;--n-500:#8E7F6B;--n-600:#6B6157;--n-700:#4A423A;--n-800:#332D28;--n-900:#241F1A;
+  --a-100:#FBE9E7;--a-300:#EDB6AE;--a-600:#B05549;--a-700:#8F4238;
+  --s-50:#FEF9EC;--s-100:#FDF3DC;--s-200:#F8E4B8;--s-300:#F0CF8C;--s-500:#C9932F;--s-600:#A87418;--s-700:#8A5A00;
+  --d-50:#FBEDEB;--d-200:#EEB3AB;--d-600:#A12A1F;--d-700:#7F1F17;
+  --surface:var(--n-0);--surface-2:var(--n-50);--line:var(--n-200);--ink:var(--n-900);--ink-2:var(--n-700);--ink-3:var(--n-500);
+  --radius:18px;--radius-sm:12px;--shadow-1:0 1px 2px rgba(36,31,26,.06),0 1px 3px rgba(36,31,26,.04);--shadow-2:0 8px 24px rgba(36,31,26,.08),0 2px 6px rgba(36,31,26,.04);
+  --font:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--surface-2);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+button,input,select,textarea{font-family:inherit}
+.appbar{position:sticky;top:0;z-index:30;background:rgba(255,253,249,.92);backdrop-filter:saturate(1.2) blur(12px);border-bottom:1px solid var(--line)}
+.appbar-in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(160deg,var(--p-600),var(--p-800));color:#fff;font-size:20px;font-weight:700;box-shadow:var(--shadow-1)}
+.brand-t{font-size:17px;font-weight:700}.brand-s{font-size:12px;color:var(--ink-3);margin-top:-4px}
+.spacer{flex:1}
+.conn{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--p-200);background:var(--p-50);color:var(--p-700)}
+.conn.off{border-color:var(--s-200);background:var(--s-50);color:var(--s-700)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 130px;display:grid;grid-template-columns:1fr 420px;gap:22px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;padding-bottom:150px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1)}
+.card-h{padding:18px 20px 0}.card-t{font-size:16px;font-weight:700;margin:0}.card-sub{font-size:12.5px;color:var(--ink-3);margin:3px 0 0}
+.card-b{padding:16px 20px 20px}
+.step{display:flex;gap:12px;padding:18px 20px;border-bottom:1px solid var(--n-100)}
+.step:last-child{border-bottom:0}
+.step-n{flex:0 0 26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--p-50);color:var(--p-700);font-size:13px;font-weight:700;border:1px solid var(--p-100)}
+.step.done .step-n{background:var(--p-600);color:#fff;border-color:var(--p-600)}
+.step-body{flex:1;min-width:0}
+.step-t{font-size:14.5px;font-weight:700;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.opt{font-size:11px;font-weight:600;color:var(--ink-3);background:var(--n-100);border-radius:999px;padding:2px 8px}
+.hint{font-size:12.5px;color:var(--ink-3);margin:0 0 12px}
+.field{margin-bottom:14px}
+.label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.input,.select,.area{width:100%;border:1px solid var(--n-300);background:var(--surface);color:var(--ink);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;line-height:1.7;transition:border-color .15s,box-shadow .15s;outline:none}
+.input::placeholder,.area::placeholder{color:var(--n-400)}
+.input:focus,.select:focus,.area:focus{border-color:var(--p-500);box-shadow:0 0 0 3px var(--p-100)}
+.area{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.meta .warn{color:var(--s-700);font-weight:600}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1px solid var(--n-300);background:var(--surface);color:var(--ink-2);border-radius:11px;padding:10px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--p-600);border-color:var(--p-600);color:#fff;box-shadow:var(--shadow-1)}
+.themes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.theme{width:64px;border:2px solid transparent;background:none;padding:0;cursor:pointer;border-radius:12px;min-height:70px}
+.theme i{display:block;height:44px;border-radius:10px;border:1px solid rgba(36,31,26,.08)}
+.theme span{display:block;font-size:11px;color:var(--ink-3);margin-top:5px;font-weight:600}
+.theme[aria-pressed="true"]{border-color:var(--p-500)}
+.theme[aria-pressed="true"] span{color:var(--p-700)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:1px solid transparent;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
+.btn-primary{background:var(--p-600);color:#fff;box-shadow:0 6px 16px rgba(15,118,110,.22)}
+.btn-primary:hover{background:var(--p-700)}
+.btn-primary:disabled{background:var(--n-300);color:var(--n-0);box-shadow:none;cursor:not-allowed}
+.btn-ghost{background:var(--surface);border-color:var(--n-300);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--p-400);color:var(--p-700)}
+.btn-sm{padding:9px 14px;font-size:13px;min-height:40px;border-radius:11px}
+.preview{position:sticky;top:84px}
+@media(max-width:960px){.preview{position:static}}
+.phone{aspect-ratio:9/16;max-width:280px;margin:0 auto;border-radius:26px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 18px;color:#fff;box-shadow:var(--shadow-2)}
+.phone.t1{background:linear-gradient(165deg,#0C5F58,#073632)}
+.phone.t2{background:linear-gradient(165deg,#4A423A,#241F1A)}
+.phone.t3{background:linear-gradient(165deg,#8F4238,#4E221D)}
+.phone.t4{background:linear-gradient(165deg,#8A5A00,#4A3000)}
+.phone .glow{position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.16),transparent 60%)}
+.phone .hook{font-size:12.5px;opacity:.85;margin-bottom:8px;position:relative}
+.phone .verse{font-size:21px;font-weight:700;line-height:1.75;position:relative;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.phone .cap{font-size:11px;opacity:.75;margin-top:12px;position:relative}
+.phone .dur{position:absolute;top:14px;left:14px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.18)}
+.plan-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:600;color:var(--p-700);background:var(--p-50);border:1px solid var(--p-100);border-radius:999px;padding:4px 10px}
+.chip.n{color:var(--n-600);background:var(--n-50);border-color:var(--n-200)}
+table.scenes{width:100%;border-collapse:collapse;font-size:12.5px}
+table.scenes th{text-align:right;font-size:11.5px;color:var(--ink-3);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.scenes td{padding:9px 6px;border-bottom:1px solid var(--n-100);vertical-align:top;color:var(--ink-2)}
+table.scenes td:first-child{color:var(--ink-3);font-variant-numeric:tabular-nums}
+table.scenes tr:last-child td{border-bottom:0}
+.t-verse{color:var(--ink);font-weight:600}
+.actionbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:rgba(255,253,249,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.actionbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.status{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-2);min-width:0}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--p-200);border-top-color:var(--p-600);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:12px 14px;border-radius:14px;background:var(--s-50);border:1px solid var(--s-200);color:var(--s-700);margin-bottom:14px}
+.banner.err{background:var(--d-50);border-color:var(--d-200);color:var(--d-700)}
+.banner .fix{margin-inline-start:auto;white-space:nowrap}
+.skel{height:12px;border-radius:7px;background:linear-gradient(90deg,var(--n-100),var(--n-50),var(--n-100));background-size:200% 100%;animation:sh 1.3s infinite;margin:8px 0}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.empty{text-align:center;padding:22px 10px;color:var(--ink-3);font-size:13px}
+.empty .ic{width:52px;height:52px;border-radius:16px;background:var(--p-50);display:grid;place-items:center;margin:0 auto 10px;font-size:22px}
+.result{border:1px solid var(--p-200);background:var(--p-50);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-top:14px}
+.result.planonly{border-color:var(--s-200);background:var(--s-50)}
+.result .thumb{width:46px;height:64px;border-radius:9px;background:linear-gradient(160deg,var(--p-600),var(--p-800));flex:0 0 46px;position:relative;overflow:hidden}
+.result.planonly .thumb{background:linear-gradient(160deg,#0C5F58,#073632)}
+.result .thumb video,.result .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.result .t{font-size:13.5px;font-weight:700;color:var(--p-800)}
+.result .s{font-size:11.5px;color:var(--p-700);opacity:.85}
+.result.planonly .t{color:var(--s-700)}.result.planonly .s{color:var(--s-700)}
+.result .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.capcard{border:1px dashed var(--n-300);border-radius:14px;padding:13px 15px;background:var(--n-50)}
+.captext{margin:0;font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.9}
+.capTags{margin:7px 0 0;font-size:12px;color:var(--p-700)}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pchip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--n-200);background:var(--surface);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--ink-2);cursor:pointer;min-height:34px}
+.pchip.on{border-color:var(--p-600);background:var(--p-50);color:var(--p-700)}
+.pchip .sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.grp{margin-top:12px}
+.grp>b{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:5px;font-weight:700}
+details.more{border-top:1px solid var(--n-100);margin-top:12px;padding-top:10px}
+details.more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--p-700)}
+.hidden{display:none!important}
+</style></head><body>
+<header class="appbar"><div class="appbar-in">
+  <div class="brand"><div class="logo">ه</div><div><div class="brand-t">همسة</div><div class="brand-s">مصنع الريلز</div></div></div>
+  <div class="spacer"></div>
+  <div class="conn" id="conn"><span class="dot"></span><span id="connText">متوصل</span></div>
+</div></header>
+<main class="wrap">
+<section>
+  <div class="card" style="overflow:hidden">
+    <div class="card-h"><h1 class="card-t">ريل جديد</h1><p class="card-sub">اكتبي الآية، واختاري المدة والشكل، وهمسة تجهّز الريل.</p></div>
+    <div id="banners"></div>
+    <div class="step" id="st1"><div class="step-n">١</div><div class="step-body">
+      <h2 class="step-t">نص الآية</h2>
+      <p class="hint">آية واحدة تكفي.</p>
+      <div class="field"><textarea class="area" id="verse" maxlength="220" aria-describedby="verseMeta" placeholder="اكتبي الآية هنا…"></textarea>
+      <div class="meta" id="verseMeta"><span>أقل حاجة ٥ حروف</span><span id="count">٠ / ٢٢٠</span></div></div>
+      <div class="row">
+        <div class="field" style="margin:0"><label class="label" for="surah">السورة <span class="opt">اختياري</span></label>
+          <select class="select" id="surah"><option value="">—</option><option>الشعراء</option><option>الضحى</option><option>الشرح</option><option>يوسف</option><option>الرعد</option><option>البقرة</option><option>آل عمران</option><option>الأنبياء</option></select></div>
+        <div class="field" style="margin:0"><label class="label" for="reciter">القارئ <span class="opt">اختياري</span></label>
+          <select class="select" id="reciter"><option value="">—</option><option>مشاوي</option><option>الحصري</option><option>المنشاوي</option><option>ياسر الدوسري</option><option>ماهر المعيقلي</option></select></div>
+      </div>
+      <div class="field" style="margin-top:12px;margin-bottom:0"><label class="label" for="notes">ملاحظات <span class="opt">اختياري</span></label><input class="input" id="notes" placeholder="أي حاجة تحبيها في الريل"></div>
+    </div></div>
+    <div class="step done" id="st2"><div class="step-n">٢</div><div class="step-body">
+      <h2 class="step-t">المدة</h2><p class="hint">المدة بتحدد سرعة القراءة في الفيديو.</p>
+      <div class="seg" id="durSeg"><button type="button" data-d="15">١٥ ثانية</button><button type="button" data-d="20" aria-pressed="true">٢٠ ثانية</button><button type="button" data-d="30">٣٠ ثانية</button><button type="button" data-d="45">٤٥ ثانية</button></div>
+    </div></div>
+    <div class="step" id="st3"><div class="step-n">٣</div><div class="step-body">
+      <h2 class="step-t">الشكل</h2><p class="hint">خلفية هادية، خط واضح، بدون حركة كتير.</p>
+      <div class="themes" id="themes">
+        <button class="theme" data-t="1" aria-pressed="true"><i style="background:linear-gradient(160deg,#0C5F58,#073632)"></i><span>زمردي</span></button>
+        <button class="theme" data-t="2" aria-pressed="false"><i style="background:linear-gradient(160deg,#4A423A,#241F1A)"></i><span>ليلي</span></button>
+        <button class="theme" data-t="3" aria-pressed="false"><i style="background:linear-gradient(160deg,#8F4238,#4E221D)"></i><span>طيني</span></button>
+        <button class="theme" data-t="4" aria-pressed="false"><i style="background:linear-gradient(160deg,#8A5A00,#4A3000)"></i><span>ذهبي</span></button>
+      </div>
+      <div class="grp"><b>ألوان الريل — اختاري ٣ أو ٤</b><div class="pal" id="colorPick"></div><p id="colorCount" style="font-size:11.5px;color:var(--ink-3);margin:6px 0 0"></p></div>
+      <div class="grp"><b>اللوجو أو صورة الشخصية (بياخد ألوانه لوحده)</b><input type="file" accept="image/*" id="logo" style="font-size:12.5px"></div>
+      <details class="more"><summary>تفاصيل أكتر: الشخصية والخط والإطار وصوت الطبيعة</summary>
+        <div class="grp"><b>الشخصية</b><div class="chips" data-group="character"></div></div>
+        <div class="grp"><b>الخط</b><div class="chips" data-group="font"></div></div>
+        <div class="grp"><b>الإطار</b><div class="chips" data-group="frame"></div></div>
+        <div class="grp"><b>صوت طبيعة</b><div class="chips" data-group="nature"></div></div>
+      </details>
+    </div></div>
+    <div class="step" id="st4"><div class="step-n">٤</div><div class="step-body">
+      <h2 class="step-t">الكابشن</h2><p class="hint">جاهز بصيغة همسة. تقدري تعدّليه.</p>
+      <div class="capcard"><p class="captext" id="capText">—</p><p class="capTags" id="capTags">#همسة_طمأنينة #القرآن_الكريم #آيات_قرآنية</p></div>
+      <textarea class="area" id="caption" style="min-height:78px;margin-top:10px;display:none"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" type="button" id="editCap">✎ عدّلي</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="copyCap">⧉ انسخي</button>
+      </div>
+    </div></div>
+    <div class="step"><div class="step-n" style="background:var(--n-100);color:var(--n-600);border-color:var(--n-200)">+</div><div class="step-body">
+      <h2 class="step-t">من المكتبة</h2><p class="hint">لو الريل جاي من مكتبة همسة، الصوت النضيف بيوصل هنا لوحده.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-ghost btn-sm" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio">مكتبة همسة</a>
+        <a class="btn btn-ghost btn-sm" href="https://meromm699-stack.github.io/hamsat-vocal/?back=studio" target="_blank" rel="noopener">شيل الموسيقى</a>
+      </div>
+      <div class="field" style="margin:12px 0 0"><label class="label" for="audio">الصوت النضيف</label><input type="file" accept="audio/*" id="audio" style="font-size:12.5px"></div>
+      <div id="gotBox"></div>
+    </div></div>
   </div>
-</div>
-<p style="font-size:12px;opacity:.7;margin:6px 2px 0">المعاينة بتتغيّر مع كل اختيار — الخط والإطار والألوان.</p></section>
-<section><h2>اعملي الريل</h2>
-<p id="hookState" style="font-size:13px;font-weight:800;margin:0 0 8px"></p>
-<button class="big teal" id="makeBtn" onclick="make()">اعملي الريل</button>
-<button class="linkbtn" onclick="suggest()">اقتراحات نجاح ليكي</button>
-<div id="out"></div></section>
-
-<section><h2>كلمي ChatGPT</h2><input id="chat" placeholder="قصري الهوك / غيري الألوان / ظبطي الوصف">
-<button class="big gold" onclick="ask()">ابعت</button><div id="out"></div></section>
-
-
+  <details class="more" style="margin-top:14px"><summary>مساعد الأفكار</summary>
+    <div class="card" style="margin-top:8px"><div class="card-b">
+      <input class="input" id="chat" placeholder="عايزة تعديل أو فكرة؟">
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="ask()">ابعت</button>
+      <div id="out" style="white-space:pre-wrap;line-height:1.9;margin-top:8px;font-size:13px"></div>
+    </div></div>
+  </details>
+</section>
+<aside class="preview">
+  <div class="card" style="margin-bottom:16px"><div class="card-b">
+    <div class="phone t1" id="phone">
+      <div class="glow"></div>
+      <div class="dur" id="phoneDur">٢٠ ثانية</div>
+      <div class="hook" id="phoneHook">آية واحدة… اسمعها ببطء.</div>
+      <div class="verse" id="phoneVerse">اكتبي الآية…</div>
+      <div class="cap" id="phoneCap">همسة طمأنينة</div>
+    </div>
+  </div></div>
+  <div class="card"><div class="card-b">
+    <div class="plan-h"><div><h2 class="card-t" style="font-size:14px">خطة الريل</h2><p class="card-sub" id="planSub">بتتحدّث مع الكتابة</p></div></div>
+    <div class="chips" style="margin-bottom:10px"><span class="chip" id="chipDur">٢٠ ثانية</span><span class="chip" id="chipScenes">٠ مشاهد</span><span class="chip n">٩:١٦ عمودي</span></div>
+    <div id="planBody"><div class="empty"><div class="ic">🎬</div>لسه مفيش خطة — اكتبي الآية ودوسي «اعملي الريل».</div></div>
+    <div id="resultBox"></div>
+  </div></div>
+</aside>
 </main>
-<div id="stInstall" dir="rtl" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;max-width:92vw;align-items:center;gap:6px;background:#ccfbf1;color:#0f3d3e;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-family:inherit;font-size:15px;line-height:1.4">
+<div class="actionbar"><div class="actionbar-in">
+  <button class="btn btn-primary" id="go">اعملي الريل</button>
+  <div class="status" id="status" aria-live="polite"><span class="dot" style="color:var(--p-600)"></span> <span id="statusText">جاهز</span></div>
+</div></div>
+<div id="stInstall" dir="rtl" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99999;max-width:92vw;align-items:center;gap:6px;background:#ccfbf1;color:#0f3d3e;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-family:inherit;font-size:15px;line-height:1.4">
 <button id="stInstallBtn" type="button" style="all:unset;white-space:nowrap;cursor:pointer;padding:8px 6px;font-weight:700;color:inherit;-webkit-tap-highlight-color:transparent">📲 ثبّتي التطبيق</button>
 <button id="stInstallX" type="button" aria-label="إغلاق" style="all:unset;cursor:pointer;padding:6px 10px;font-size:18px;opacity:.75;color:inherit;-webkit-tap-highlight-color:transparent">✕</button>
 </div>
-<script>(function(){
-var bar=document.getElementById('stInstall'),btn=document.getElementById('stInstallBtn'),x=document.getElementById('stInstallX'),dp=null;
-function hide(){bar.style.display='none';}
-function installed(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}}
-function dismissed(){try{return +localStorage.getItem('stInstallHide')>Date.now();}catch(e){return false;}}
-if(installed())return;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!dismissed()&&!installed())bar.style.display='flex';});
-/* على الآيفون مفيش beforeinstallprompt — بنوري البطاقة وإحنا بنشرح خطوات التثبيت من Safari */
-try{ if(!/android/i.test(navigator.userAgent)&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!dismissed()&&!installed()) bar.style.display='flex'; }catch(e){}
-btn.addEventListener('click',function(){
-  if(dp){ dp.prompt(); dp=null; hide(); return; }
-  alert('على الآيفون: من Safari دوسي زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية».');
-});
-x.addEventListener('click',function(){hide();try{localStorage.setItem('stInstallHide',String(Date.now()+3*864e5));}catch(e){}});
-window.addEventListener('appinstalled',hide);
-})();</script>
 <script>
-/* ============================================================
-   الإعداد الوحيد اللي محتاج لينك: webhook مصنع الريلز في n8n
-   حطّي اللينك بين العلامتين "" وهيشتغل على طول. للتجربة بس:
-   زوّدي ?n8n=<اللينك> في رابط الصفحة.
-   ============================================================ */
+const $=function(s){return document.querySelector(s)};
+const ar=function(x){return String(x).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})};
+const esc=function(s){return String(s==null?"":s).replace(/[<>&]/g,function(c){return c==="<"?"&lt;":c===">"?"&gt;":"&amp;"})};
+
+/* ====== إعداد واحد بس: لينك webhook مصنع الريلز في n8n ====== */
 const N8N_WEBHOOK = "https://server10.ahmedelserafy.com/webhook/hamsa-studio";
 function hookUrl(){try{var p=new URLSearchParams(location.search).get("n8n");if(p)return p}catch(e){}return N8N_WEBHOOK}
-function paintHook(){var el=document.getElementById("hookState");if(!el)return;var u=hookUrl();
-el.textContent=u?"مصنع الريلز (n8n) موصول ✅":"مصنع الريلز (n8n) مش موصول — الزرار مش هيولّد ريل لحد ما اللينك يتحط";
-el.style.color=u?"#0f766e":"#b45309";}
-const choices={
+function paintConn(){
+  var el=$("#conn"), tx=$("#connText"), u=hookUrl();
+  if(!el) return;
+  el.classList.toggle("off",!u);
+  tx.textContent=u?"متوصل":"مش متوصل";
+}
 
-character:[["محجبة من غير وش"],["محجبة من الضهر"],["إيدين بس"],["من غير شخصية"],["شخصيتي المرفوعة"]],
+/* ====== الاختيارات ====== */
+const picked={colors:["فيروزي","سافرون","كريمي"],character:"محجبة من غير وش",font:"أميري",frame:"سافرون بنجمة في كل ركن",nature:"موج بحر",duration:"20"};
+let theme=1;
+const colorOptions=[["فيروزي","#0f766e"],["سافرون","#f59e0b"],["كريمي","#fff7e8"],["نبيتي","#7f1d1d"],["دهبي","#d4af37"],["أخضر هادي","#4d7c0f"],["سماوي","#0284c7"],["ليلكي","#7c3aed"],["وردي ناعم","#f9a8d4"],["أسود","#111827"],["أبيض","#ffffff"],["بني دافي","#92400e"],["زيتوني","#3f6212"],["تركواز","#14b8a6"],["مرجاني","#fb7185"],["سماوي فاتح","#7dd3fc"],["بنفسجي غامق","#5b21b6"],["نحاسي","#b45309"],["كحلي","#1e3a8a"],["رمادي حجري","#57534e"],["زيتي فاتح","#a3b18a"],["خمري","#831843"],["أزرق فاتح","#bfdbfe"],["ذهبي فاتح","#fde68a"]];
+const choices={character:[["محجبة من غير وش"],["محجبة من الضهر"],["إيدين بس"],["من غير شخصية"],["شخصيتي المرفوعة"]],
 font:[["أميري"],["شهرزاد"],["القاهرة"],["المراعي"],["تاجوال"]],
 frame:[["سافرون بنجمة في كل ركن"],["رفيع بسيط"],["دهبي رفيع"],["من غير إطار"]],
-nature:[["موج بحر"],["مطر هادي"],["عصافير"],["هوا هادي"],["بدون"]],
-duration:[["على حسب الصوت"],["قصير"],["متوسط"],["طويل"]]};
-const picked={colors:["فيروزي","سافرون","كريمي"]};
-const colorOptions=[["فيروزي","#0f766e"],["سافرون","#f59e0b"],["كريمي","#fff7e8"],["نبيتي","#7f1d1d"],["دهبي","#d4af37"],["أخضر هادي","#4d7c0f"],["سماوي","#0284c7"],["ليلكي","#7c3aed"],["وردي ناعم","#f9a8d4"],["أسود","#111827"],["أبيض","#ffffff"],["بني دافي","#92400e"],["زيتوني","#3f6212"],["تركواز","#14b8a6"],["مرجاني","#fb7185"],["سماوي فاتح","#7dd3fc"],["بنفسجي غامق","#5b21b6"],["نحاسي","#b45309"],["كحلي","#1e3a8a"],["رمادي حجري","#57534e"],["زيتي فاتح","#a3b18a"],["خمري","#831843"],["أزرق فاتح","#bfdbfe"],["ذهبي فاتح","#fde68a"]];
-const colorBox=document.getElementById("colorPick");
-function drawColors(){colorBox.innerHTML="";colorOptions.forEach(([name,color])=>{const b=document.createElement("button");b.className="chip"+(picked.colors.includes(name)?" on":"");b.innerHTML=`<span class="sw" style="background:${color}"></span>`+name;b.onclick=()=>{if(picked.colors.includes(name)){if(picked.colors.length<=3)return alert("اختاري ٣ ألوان على الأقل");picked.colors=picked.colors.filter(x=>x!==name)}else{if(picked.colors.length>=4)return alert("٤ ألوان بالكتير، شيلي لون الأول");picked.colors.push(name)}localStorage.setItem("hamsa-identity",JSON.stringify(picked));drawColors();drawPreview()};colorBox.appendChild(b)});document.getElementById("colorCount").textContent="اخترتي "+picked.colors.length+" من ٤: "+picked.colors.join("، ")}
-drawColors();
-/* معاينات حقيقية لكل اختيار: الخط بخطه، والإطار بشكله، والباقي بأيقونة صغيرة */
+nature:[["موج بحر"],["مطر هادي"],["عصافير"],["هوا هادي"],["بدون"]]};
 const FONT_CSS={"أميري":"'Amiri',serif","شهرزاد":"'Scheherazade New',serif","القاهرة":"'Cairo',sans-serif","المراعي":"'Almarai',sans-serif","تاجوال":"'Tajawal',sans-serif"};
-const FRAME_CSS={
- "سافرون بنجمة في كل ركن":"border:2px double #f59e0b;box-shadow:inset 0 0 0 3px #fff7e8,inset 0 0 0 4px #f59e0b",
- "رفيع بسيط":"border:1.5px solid #14332f",
- "دهبي رفيع":"border:1.5px solid #d4af37",
- "من غير إطار":"border:0"};
-const GROUP_ICON={character:"👤",nature:"🌿",duration:"⏱"};
-const framePrev = css => `<span style="display:inline-block;width:44px;height:30px;border-radius:6px;background:#fff7e8;vertical-align:-9px;margin-left:8px;${css}"></span>`;
-const fontPrev = name => `<span style="font-family:${FONT_CSS[name]||"inherit"};font-size:20px;font-weight:700;vertical-align:-3px;margin-left:8px">همسة</span>`;
-function drawPreview(){
- const c=document.getElementById("pvCard");if(!c)return;
- const fr=document.getElementById("pvFrame"),tx=document.getElementById("pvText"),mt=document.getElementById("pvMeta");
- if(fr){const css=FRAME_CSS[picked.frame]||"";fr.style.cssText="border-radius:12px;padding:14px 10px;"+css.replace(/;/g,";");}
- if(tx){tx.style.fontFamily=FONT_CSS[picked.font]||"inherit";}
- if(mt){mt.textContent=[picked.font,picked.frame,picked.duration,picked.nature,(picked.colors||[]).join("، ")].filter(Boolean).join(" · ");}
+const FRAME_CSS={"سافرون بنجمة في كل ركن":"border:2px double #f59e0b;box-shadow:inset 0 0 0 3px #fff7e8,inset 0 0 0 4px #f59e0b","رفيع بسيط":"border:1.5px solid #14332f","دهبي رفيع":"border:1.5px solid #d4af37","من غير إطار":"border:0"};
+const GROUP_ICON={character:"👤",nature:"🌿"};
+
+/* ====== البالِت ====== */
+function drawColors(){
+  var box=$("#colorPick"); if(!box) return; box.innerHTML="";
+  colorOptions.forEach(function(pair){
+    var name=pair[0],color=pair[1];
+    var b=document.createElement("button"); b.type="button"; b.className="pchip"+(picked.colors.indexOf(name)>=0?" on":"");
+    b.innerHTML='<span class="sw" style="background:'+color+'"></span>'+esc(name);
+    b.onclick=function(){
+      if(picked.colors.indexOf(name)>=0){ if(picked.colors.length<=3) return; picked.colors=picked.colors.filter(function(x){return x!==name}); }
+      else { if(picked.colors.length>=4) return; picked.colors.push(name); }
+      save(); drawColors();
+    };
+    box.appendChild(b);
+  });
+  var c=$("#colorCount"); if(c) c.textContent="اخترتي "+ar(picked.colors.length)+" من ٤: "+picked.colors.join("، ");
 }
-document.querySelectorAll("[data-group]").forEach(box=>{
- const g=box.dataset.group;
- choices[g].forEach(([name,color],i)=>{
-  const b=document.createElement("button");b.className="chip"+(i?"":" on");
-  let prev="";
-  if(g==="font") prev=fontPrev(name);
-  else if(g==="frame") prev=framePrev(FRAME_CSS[name]||"");
-  else if(color) prev=`<span class="sw" style="background:${color}"></span>`;
-  else if(GROUP_ICON[g]) prev=GROUP_ICON[g]+" ";
-  b.innerHTML=prev+name;
-  if(g==="font") b.style.fontFamily=FONT_CSS[name]||"inherit";
-  if(!i)picked[g]=name;
-  b.onclick=()=>{box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");picked[g]=name;localStorage.setItem("hamsa-identity",JSON.stringify(picked));drawPreview()};
-  box.appendChild(b);
- });
+
+/* ====== الشخصية/الخط/الإطار/الصوت ====== */
+function fontPrev(n){return '<span style="font-family:'+(FONT_CSS[n]||"inherit")+';font-size:18px;font-weight:700;margin-left:6px">همسة</span>'}
+function framePrev(css){return '<span style="display:inline-block;width:34px;height:24px;border-radius:6px;background:#fff7e8;vertical-align:-6px;margin-left:6px;'+css+'"></span>'}
+document.querySelectorAll("[data-group]").forEach(function(box){
+  var g=box.dataset.group;
+  choices[g].forEach(function(item,i){
+    var name=item[0];
+    var b=document.createElement("button"); b.type="button"; b.className="pchip"+(picked[g]===name?" on":"");
+    var prev="";
+    if(g==="font") prev=fontPrev(name);
+    else if(g==="frame") prev=framePrev(FRAME_CSS[name]||"");
+    else if(GROUP_ICON[g]) prev=GROUP_ICON[g]+" ";
+    b.innerHTML=prev+esc(name);
+    if(g==="font") b.style.fontFamily=FONT_CSS[name]||"inherit";
+    b.onclick=function(){ box.querySelectorAll(".pchip").forEach(function(x){x.classList.remove("on")}); b.classList.add("on"); picked[g]=name; save(); syncPreview(); };
+    box.appendChild(b);
+  });
 });
-/* ألوان اللوجو: بنقرا الصورة على canvas وبنطلع الألوان الغالبة، وبنعمل منها ٣ درجات */
+
+/* ====== المعاينة الحية والكابشن ====== */
+var verseEl=$("#verse");
+function verseText(){ return verseEl?verseEl.value.trim():"" }
+function capLine(){ var v=verseText(); return v?("«"+v+"» 🤍"):"«اكتبي الآية…» 🤍" }
+function syncPreview(){
+  var v=verseText(), n=[...v].length;
+  var c=$("#count"); if(c) c.textContent=ar(n)+" / ٢٢٠";
+  var meta=$("#verseMeta"); if(meta&&meta.firstElementChild) meta.firstElementChild.className=n>180?"warn":"";
+  var pv=$("#phoneVerse"); if(pv) pv.textContent=v||"اكتبي الآية…";
+  var pc=$("#phoneCap"); if(pc) pc.textContent="همسة طمأنينة";
+  var ph=$("#phoneHook"); if(ph) ph.textContent=theme===1?"آية واحدة… اسمعها ببطء.":"آية واحدة… اسمعها ببطء.";
+  var ct=$("#capText"); if(ct) ct.textContent=capLine();
+  var cap=$("#caption"); if(cap&&!cap.dataset.touched) cap.value=capLine();
+  var chD=$("#chipDur"); if(chD) chD.textContent=ar(picked.duration)+" ثانية";
+  var pd=$("#phoneDur"); if(pd) pd.textContent=ar(picked.duration)+" ثانية";
+  var ph2=$("#phone"); if(ph2) ph2.className="phone t"+theme;
+  /* الخطوات */
+  var s1=$("#st1"),s2=$("#st2"),s3=$("#st3"),s4=$("#st4");
+  if(s1) s1.classList.toggle("done",n>=5);
+  if(s2) s2.classList.add("done");
+  if(s3) s3.classList.add("done");
+  if(s4) s4.classList.add("done");
+  var go=$("#go");
+  if(go&&!busy) go.disabled=(n<5)||!hookUrl();
+}
+function save(){ try{ localStorage.setItem("hamsa-identity",JSON.stringify(picked)); }catch(e){} }
+try{ var st=JSON.parse(localStorage.getItem("hamsa-identity")||"{}"); Object.keys(st).forEach(function(k){ if(k in picked) picked[k]=st[k]; }); }catch(e){}
+try{ if(picked.logoColors&&picked.logoColors.length){ picked.logoColors.forEach(function(x){ if(!colorOptions.some(function(y){return y[0]===x[0]})) colorOptions.unshift(x); }); } }catch(e){}
+
+/* ====== ألوان اللوجو ====== */
 function rgb2hex(r,g,b){return "#"+[r,g,b].map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ("0"+v.toString(16)).slice(-2)}).join("")}
 function hex2rgb(h){h=String(h||"").replace("#","");if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]}
 function mix(hex,to,amt){var a=hex2rgb(hex),b=hex2rgb(to);return rgb2hex(a[0]+(b[0]-a[0])*amt,a[1]+(b[1]-a[1])*amt,a[2]+(b[2]-a[2])*amt)}
 function addLogoColors(primary){
   var light=mix(primary,"#ffffff",0.45), dark=mix(primary,"#000000",0.35);
-  var set=[["لوجو","#"+String(primary).replace("#","")],["لوجو فاتح",light],["لوجو غامق",dark]];
-  // بنشيل ألوان اللوجو القديمة الأول
+  var set=[["لوجو",primary],["لوجو فاتح",light],["لوجو غامق",dark]];
   for(var i=colorOptions.length-1;i>=0;i--){ if(/^لوجو/.test(colorOptions[i][0])) colorOptions.splice(i,1); }
   set.forEach(function(x){ colorOptions.unshift(x); });
-  picked.logoColors=set;
-  picked.colors=set.map(function(x){return x[0]});
-  try{localStorage.setItem("hamsa-identity",JSON.stringify(picked))}catch(e){}
-  drawColors(); drawPreview();
+  picked.logoColors=set; picked.colors=set.map(function(x){return x[0]});
+  save(); drawColors(); syncPreview();
 }
 function extractLogoColors(file){
   var img=new Image(), url=URL.createObjectURL(file);
   img.onload=function(){
     try{
       var c=document.createElement("canvas"), w=64, h=Math.max(1,Math.round(64*img.height/Math.max(1,img.width)));
-      c.width=w; c.height=h;
+      c.width=w;c.height=h;
       var ctx=c.getContext("2d"); ctx.drawImage(img,0,0,w,h);
       var d=ctx.getImageData(0,0,w,h).data, buckets={}, best=null, bestN=0;
       for(var i=0;i<d.length;i+=4){
         var r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];
         if(a<128) continue;
         var mx=Math.max(r,g,b), mn=Math.min(r,g,b);
-        if(mx>245&&mn>235) continue;      // أبيض
-        if(mx<22) continue;               // أسود
-        if(mx-mn<18) continue;            // رمادي باهت
+        if(mx>245&&mn>235) continue;
+        if(mx<22) continue;
+        if(mx-mn<18) continue;
         var k=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
         buckets[k]=buckets[k]||{n:0,r:0,g:0,b:0};
         var o=buckets[k]; o.n++; o.r+=r; o.g+=g; o.b+=b;
         if(o.n>bestN){bestN=o.n;best=o}
       }
       URL.revokeObjectURL(url);
-      if(!best){ var h2=document.getElementById("hookState"); if(h2) h2.textContent="مقدرناش نطلع ألوان من اللوجو — اختاري الألوان بإيدك"; return; }
+      if(!best){ banner("مقدرناش نطلع ألوان من اللوجو — اختاري الألوان بإيدك.","warn"); return; }
       addLogoColors(rgb2hex(best.r/best.n,best.g/best.n,best.b/best.n));
     }catch(e){ URL.revokeObjectURL(url); }
   };
-  img.onerror=function(){ URL.revokeObjectURL(url); };
+  img.onerror=function(){ URL.revokeObjectURL(url); banner("الصورة دي مش مقروءة — جرّبي صورة PNG أو JPG.","warn"); };
   img.src=url;
 }
-(function(){
-  var lg=document.getElementById("logo");
-  if(!lg) return;
-  lg.addEventListener("change",function(){ if(lg.files&&lg.files[0]) extractLogoColors(lg.files[0]); });
-})();
-try{Object.assign(picked,JSON.parse(localStorage.getItem("hamsa-identity")||"{}"))}catch(e){}
-try{ if(picked.logoColors&&picked.logoColors.length){ picked.logoColors.forEach(function(x){ if(!colorOptions.some(function(y){return y[0]===x[0]})) colorOptions.unshift(x); }); drawColors(); } }catch(e){}
-try{drawPreview()}catch(e){}
-try{paintHook()}catch(e){}
-function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
-function gotReel(v,fromLast){if(!v||!v.blob){var b0=document.getElementById("gotBox");if(b0)b0.innerHTML='<p style="font-weight:800;color:#92400e">مفيش صوت وصل من المزيل. افتحي المزيل تاني وجرّبي.</p>';return;}
-try{const f=new File([v.blob],v.name,{type:v.blob.type||"audio/mpeg"}),dt=new DataTransfer();dt.items.add(f);document.getElementById("audio").files=dt.files}catch(e){}
-const box=document.getElementById("gotBox"),u=URL.createObjectURL(v.blob);
-box.innerHTML='<p style="font-weight:800">✅ الريل اترفع بدون موسيقى: '+v.name.replace(/[<>&]/g,"")+'</p><audio controls src="'+u+'" style="width:100%"></audio><a href="'+u+'" download="'+v.name.replace(/[<>&"]/g,"")+'" style="display:inline-block;margin-top:6px;background:#0f766e;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;text-decoration:none;font-size:14px">⬇ نزّلي الصوت</a>'+(fromLast?'<p style="font-size:13px;opacity:.75;margin:4px 0 0">ده آخر صوت نضيف اتحفظ هنا، فمش بيضيع لو الصفحة اتحدّثت أو التاب اتقفل.</p>':'');}
-(function(){if(!window.indexedDB)return;
-const got=/[?&]got=1/.test(location.search);
-const q=indexedDB.open("hamsa-handoff",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");
-q.onsuccess=()=>{const db=q.result;
-if(!got){const g0=db.transaction("f").objectStore("f").get("last");g0.onsuccess=()=>{if(g0.result)gotReel(g0.result,true)};return}
-const g=db.transaction("f").objectStore("f").get("reel");g.onsuccess=()=>{const v=g.result;if(!v||!v.blob)return;gotReel(v,false);
-const d=db.transaction("f","readwrite");d.objectStore("f").delete("reel");try{history.replaceState(null,"",location.pathname)}catch(e){}}}})();
-function searchLib(){location.href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio"}
-function show(t){out.textContent=t}
-function suggest(){show("اقتراحات نجاح: هوك وجع محدد من أول ثانية، ألوان "+picked.colors.join("، ")+"، مدة "+picked.duration+"، صوت "+picked.nature+"، غلاف كلمتين، ودعوة ابعتيه لحد محتاجه.")}
-function val(id){var e=document.getElementById(id);return e?(e.value||"").trim():""}
-function esc(s){return String(s==null?"":s).replace(/[<>&]/g,function(c){return c==="<"?"&lt;":c===">"?"&gt;":"&amp;"})}
+(function(){ var lg=$("#logo"); if(lg) lg.addEventListener("change",function(){ if(lg.files&&lg.files[0]) extractLogoColors(lg.files[0]); }); })();
+
+/* ====== المدة والثيم والكابشن ====== */
+document.querySelectorAll("#durSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("#durSeg button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true"); picked.duration=b.dataset.d; save(); syncPreview();
+  });
+});
+document.querySelectorAll("#themes .theme").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("#themes .theme").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true"); theme=+b.dataset.t; syncPreview();
+  });
+});
+var capEl=$("#caption");
+if(capEl) capEl.addEventListener("input",function(){ capEl.dataset.touched="1"; var t=$("#capText"); if(t) t.textContent=capEl.value.split("\n")[0]||"—"; });
+$("#editCap").addEventListener("click",function(){ var c=$("#caption"); c.style.display=c.style.display==="none"?"block":"none"; if(c.style.display==="block") c.focus(); });
+$("#copyCap").addEventListener("click",function(){
+  var txt=(capEl&&capEl.value)||capLine();
+  try{ navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ ✅"); },function(){ toast("مقدرناش ننسخ"); }); }catch(e){ toast("مقدرناش ننسخ"); }
+});
+function toast(msg){ var t=$("#statusText"); if(t){ var old=t.textContent; t.textContent=msg; setTimeout(function(){ t.textContent=old; },1600); } }
+</script>
+<script>
+/* ====== الحالة والأخطاء ====== */
+var busy=false, lastPlan=null, lastVideo=null;
+function banner(msg,kind,retry){
+  var box=$("#banners"); if(!box) return;
+  var b=document.createElement("div"); b.className="banner"+(kind==="err"?" err":"");
+  b.innerHTML="<span>"+esc(msg)+"</span>";
+  if(retry){ var x=document.createElement("button"); x.className="btn btn-ghost btn-sm fix"; x.textContent="جرّبي تاني"; x.onclick=function(){ box.innerHTML=""; make(); }; b.appendChild(x); }
+  box.innerHTML=""; box.appendChild(b);
+}
+function clearBanner(){ var box=$("#banners"); if(box) box.innerHTML=""; }
+function setStatus(html){ var s=$("#status"); if(s) s.innerHTML=html; }
+function setState(st){
+  var go=$("#go");
+  if(st==="building"){ busy=true; go.disabled=true; go.textContent="بنجهّز الخطة…"; setStatus('<span class="spin"></span> <span id="statusText">بنقرأ الآية ونرتّب المشاهد</span>'); }
+  else if(st==="queued"){ busy=true; go.disabled=true; go.textContent="في الطابور…"; setStatus('<span class="spin"></span> <span id="statusText">الطلب اتبعت، مستنيين الدور</span>'); }
+  else if(st==="rendering"){ busy=true; go.disabled=true; go.textContent="بيترندر…"; setStatus('<span class="spin"></span> <span id="statusText">بنجهّز الفيديو، ثانية ونخلص</span>'); }
+  else if(st==="done"){ busy=false; go.disabled=false; go.textContent="ريل تاني"; setStatus('<span class="dot" style="color:var(--p-600)"></span> <span id="statusText">الريل جاهز</span>'); }
+  else if(st==="failed"){ busy=false; go.disabled=false; go.textContent="جرّبي تاني"; setStatus('<span class="dot" style="color:var(--d-600)"></span> <span id="statusText">حصلت مشكلة</span>'); }
+  else if(st==="nowebhook"){ busy=false; go.disabled=true; go.textContent="مش متوصل"; setStatus('<span class="dot" style="color:var(--s-700)"></span> <span id="statusText">محتاج ربط الـwebhook</span>'); }
+  else { busy=false; go.disabled=false; go.textContent="اعملي الريل"; setStatus('<span class="dot" style="color:var(--p-600)"></span> <span id="statusText">جاهز</span>'); }
+}
+function skeleton(){
+  var p=$("#planBody"); if(!p) return;
+  p.innerHTML='<div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div>';
+}
+function sceneRows(sc){
+  if(!sc||!sc.length) return "";
+  var h='<table class="scenes"><thead><tr><th>#</th><th>النص على الشاشة</th><th>المدة</th></tr></thead><tbody>';
+  sc.forEach(function(x,i){
+    var txt=x.on_screen_text||x.captions||x.caption||x.text||"";
+    if(Array.isArray(txt)) txt=txt.join(" / ");
+    var dur=(x.seconds!=null?x.seconds:((x.end_at!=null&&x.start_at!=null)?(x.end_at-x.start_at):""));
+    h+='<tr><td>'+ar(i+1)+'</td><td class="t-verse">'+esc(txt||"—")+'</td><td>'+(dur!==""?ar(dur)+" ث":"—")+'</td></tr>';
+  });
+  return h+"</tbody></table>";
+}
+function resultCard(kind,url,plan){
+  var box=$("#resultBox"); if(!box) return;
+  if(kind==="video"){
+    box.innerHTML='<div class="result"><div class="thumb"><video src="'+url+'" muted playsinline preload="metadata"></video></div>'+
+      '<div style="flex:1"><div class="t">الريل جاهز</div><div class="s">فيديو ٩:١٦ — جاهز للتحميل</div>'+
+      '<div class="acts"><a class="btn btn-primary btn-sm" href="'+url+'" download="hamsa-reel.mp4">⬇ نزّلي الفيديو</a>'+
+      '<button class="btn btn-ghost btn-sm" type="button" id="rcCopy">⧉ انسخي الكابشن</button>'+
+      '<button class="btn btn-ghost btn-sm" type="button" id="rcAgain">↻ ريل تاني</button></div></div></div>'+
+      '<p style="font-size:11.5px;color:var(--p-700);margin:8px 0 0">الرندر متوصل · الفيديو جاهز للتحميل</p>';
+  } else {
+    box.innerHTML='<div class="result planonly"><div class="thumb"></div>'+
+      '<div style="flex:1"><div class="t">خطة جاهزة</div><div class="s">الخطة والكابشن جاهزين</div>'+
+      '<div class="acts"><button class="btn btn-primary btn-sm" type="button" id="rcCopy">⧉ انسخي الكابشن</button>'+
+      '<button class="btn btn-ghost btn-sm" type="button" id="rcPlan">⬇ نزّلي الخطة</button>'+
+      '<button class="btn btn-ghost btn-sm" type="button" id="rcAgain">↻ ريل تاني</button></div></div></div>'+
+      '<p style="font-size:11.5px;color:var(--s-700);margin:8px 0 0">الرندر مش متفعّل — الخطة والكابشن شغالين عادي</p>';
+  }
+  var c=$("#rcCopy"); if(c) c.onclick=function(){ copyCaption(); };
+  var a=$("#rcAgain"); if(a) a.onclick=function(){ var b=$("#resultBox"); if(b) b.innerHTML=""; var p=$("#planBody"); if(p) p.innerHTML='<div class="empty"><div class="ic">🎬</div>لسه مفيش خطة — اكتبي آية جديدة ودوسي «اعملي الريل».</div>'; window.scrollTo({top:0,behavior:"smooth"}); };
+  var d=$("#rcPlan"); if(d) d.onclick=function(){ downloadPlan(); };
+}
+function copyCaption(){
+  var txt=(lastPlan&&lastPlan.caption)||($("#caption")&&$("#caption").value)||capLine();
+  try{ navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ ✅"); },function(){ toast("مقدرناش ننسخ"); }); }catch(e){ toast("مقدرناش ننسخ"); }
+}
+function downloadPlan(){
+  var txt=(lastPlan&&lastPlan.text)||"";
+  if(!txt) return;
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"})); a.download="hamsa-plan.txt"; a.click();
+}
 function findVideo(j){
   var keys=["video_url","videoUrl","output_video","mp4","video","videoFile"],d=j&&j.data,i,c;
   for(i=0;i<keys.length;i++){c=j&&j[keys[i]];if(typeof c==="string"&&/^https?:/i.test(c))return c}
@@ -252,92 +453,123 @@ function findVideo(j){
   if(rp){for(i=0;i<keys.length;i++){c=rp[keys[i]];if(typeof c==="string"&&/^https?:/i.test(c))return c}}
   return null;
 }
-function planHtml(j){
-var p=(j&&j.plan&&typeof j.plan==="object")?j.plan:{};
-var sc=Array.isArray(p.scenes)?p.scenes:(Array.isArray(j.scenes)?j.scenes:[]);
-var h='<div class="plan">';
-var title=p.title||j.title||j.topic||"";
-if(title)h+='<h3>'+esc(title)+'</h3>';
-if(p.hook)h+='<div class="hook">'+esc(p.hook)+'</div>';
-var meta=[],ts=j.total_seconds||p.total_seconds;
-if(ts)meta.push('المدة: '+Math.round(ts)+' ث');
-if(j.scenes_count||sc.length)meta.push('المشاهد: '+(j.scenes_count||sc.length));
-if(p.niche)meta.push(esc(p.niche));
-if(meta.length)h+='<div class="meta">'+meta.join(" · ")+'</div>';
-if(p.first_3_seconds)h+='<div class="kv"><b>أول ٣ ثواني:</b> '+esc(p.first_3_seconds)+'</div>';
-if(p.voice_text)h+='<div class="kv"><b>الصوت:</b> '+esc(p.voice_text)+'</div>';
-sc.forEach(function(x,i){
-h+='<div class="scene"><div class="sh"><span class="t">'+(x.start_at!=null?esc(x.start_at):"")+'–'+(x.end_at!=null?esc(x.end_at):"")+' ث</span><span class="n">مشهد '+(i+1)+'</span></div>';
-if(x.on_screen_text)h+='<div class="c"><b>على الشاشة:</b> '+esc(x.on_screen_text)+'</div>';
-if(x.visual_prompt)h+='<div class="c">'+esc(x.visual_prompt)+'</div>';
-if(x.motion)h+='<div class="c" style="opacity:.72">'+esc(x.motion)+'</div>';
-h+='</div>';
-});
-if(p.cover_text)h+='<div class="kv"><b>الغلاف:</b> '+esc(p.cover_text)+'</div>';
-if(p.caption_post)h+='<div class="cap"><b>كابشن النشر:</b>\n'+esc(p.caption_post)+(p.hashtags?'\n'+esc(p.hashtags):'')+'</div>';
-else if(p.hashtags)h+='<div class="cap">'+esc(p.hashtags)+'</div>';
-h+='</div>';
-return h;
+function applyPlan(j){
+  var p=(j&&j.plan&&typeof j.plan==="object")?j.plan:{};
+  var sc=Array.isArray(p.scenes)?p.scenes:(Array.isArray(j.scenes)?j.scenes:[]);
+  var capPost=p.caption_post||j.caption_post||"";
+  var tags=p.hashtags||"";
+  lastPlan={caption:(capPost?(capPost+"\n"+tags):(capLine()+"\n#همسة_طمأنينة #القرآن_الكريم")),text:j.plan_text||JSON.stringify(p,null,2)};
+  var pb=$("#planBody");
+  if(pb){
+    pb.innerHTML="";
+    if(p.hook){ var hk=document.createElement("p"); hk.style.cssText="font-size:13px;font-weight:700;color:var(--ink);margin:0 0 8px"; hk.textContent=p.hook; pb.appendChild(hk); }
+    pb.insertAdjacentHTML("beforeend",sceneRows(sc));
+    if(!sc.length) pb.insertAdjacentHTML("beforeend",'<div class="empty">الخطة وصلت من غير مشاهد — الكابشن جاهز تحت.</div>');
+  }
+  var cs=$("#chipScenes"); if(cs) cs.textContent=ar(j.scenes_count||sc.length||0)+" مشاهد";
+  if(capPost){ var ct=$("#capText"); if(ct) ct.textContent=capPost; var cp=$("#caption"); if(cp&&!cp.dataset.touched) cp.value=capPost+"\n"+tags; var pc=$("#phoneCap"); if(pc) pc.textContent=capPost; }
+  var sub=$("#planSub"); if(sub) sub.textContent="وصلت من مصنع الريلز";
+  var vid=findVideo(j);
+  if(vid){ lastVideo=vid; resultCard("video",vid,p); setState("done"); }
+  else { resultCard("plan",null,p); setState("done"); setStatus('<span class="dot" style="color:var(--s-700)"></span> <span id="statusText">الخطة جاهزة</span>'); }
 }
+
+/* ====== الطلب ====== */
 async function make(){
-var u=hookUrl(),box=document.getElementById("out"),topic=val("title");
-if(!u){
-box.innerHTML='<p style="font-weight:800;color:#b45309">مصنع الريلز مش موصول، فمفيش ريل هيتعمل دلوقتي.</p><p style="font-size:13px">المطلوب لينك webhook يتحط في إعداد N8N_WEBHOOK في أول كود الصفحة.</p>';
-return;}
-if(!topic){
-box.innerHTML='<p style="font-weight:800;color:#b91c1c">اكتبي الموضوع الأول — هو اللي الريل بيتبني عليه.</p>';
-try{document.getElementById("title").focus()}catch(e){} return;}
-var req={topic:topic},st=val("sourceText"),vs=val("reciter"),nt=val("notes");
-if(st)req.source_text=st;
-if(vs)req.voice_style=vs;
-if(nt)req.notes=nt;
-req.style={colors:(picked.colors||[]).slice(),character:picked.character,font:picked.font,frame:picked.frame,nature:picked.nature,duration:picked.duration};
-var btn=document.getElementById("makeBtn");
-if(btn){btn.disabled=true;btn.textContent="⏳ بنجهّز الريل…";}
-var t0=Date.now();
-box.innerHTML='<p style="font-weight:800;color:#0f766e">⏳ بنبعت الطلب لمصنع الريلز… <span id="el">0</span> ث</p><p style="font-size:12.5px;color:#6b7280">ممكن ياخد من ٦ لـ ٨ ثواني.</p>';
-var tick=setInterval(function(){var e=document.getElementById("el");if(e)e.textContent=String(Math.round((Date.now()-t0)/1000))},1000);
-try{
-var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},120000);
-var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req),signal:ctl.signal});
-clearTimeout(to);
-/* لو الرد نفسه ملف فيديو (MP4) مش JSON: بنعرضه على طول من غير ما نحاول نقراه كنص */
-var ctype=(r.headers.get("content-type")||"").toLowerCase();
-if(/^video\//.test(ctype)||/application\/octet-stream/.test(ctype)){
-  var vb=await r.blob();
-  if(!vb||!vb.size) throw new Error("empty video");
-  var vu=URL.createObjectURL(vb);
-  box.innerHTML='<p style="font-weight:800;color:#0f766e">خلصنا ✅</p>';
-  var vv=document.createElement("video");vv.controls=true;vv.src=vu;vv.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(vv);
-  var va=document.createElement("a");va.href=vu;va.download="hamsa-reel.mp4";va.textContent="⬇ نزّلي الريل";
-  va.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(va);
-  return;
+  clearBanner();
+  var topic=verseText();
+  if(topic.length<5){ banner("اكتبي الآية الأول — ٥ حروف على الأقل.","warn"); verseEl.focus(); return; }
+  var u=hookUrl();
+  if(!u){ setState("nowebhook"); banner("مصنع الريلز مش متوصل لسه — لازم لينك الـwebhook.","warn"); return; }
+  var req={topic:topic};
+  var surah=$("#surah")?$("#surah").value:"", rec=$("#reciter")?$("#reciter").value:"", nt=$("#notes")?$("#notes").value.trim():"";
+  if(surah) req.source_text="سورة "+surah;
+  if(rec) req.voice_style=rec;
+  if(nt) req.notes=nt;
+  req.duration_seconds=+picked.duration||20;
+  req.style={theme:theme,colors:picked.colors.slice(),character:picked.character,font:picked.font,frame:picked.frame,nature:picked.nature,duration:picked.duration};
+  setState("building"); skeleton();
+  var t0=Date.now();
+  var tq=setTimeout(function(){ if(busy) setState("queued"); },1300);
+  var tr=setTimeout(function(){ if(busy) setState("rendering"); },4200);
+  try{
+    var ctl=new AbortController(), to=setTimeout(function(){ctl.abort()},120000);
+    var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req),signal:ctl.signal});
+    clearTimeout(to);
+    var ctype=(r.headers.get("content-type")||"").toLowerCase();
+    if(/^video\//.test(ctype)||/application\/octet-stream/.test(ctype)){
+      var vb=await r.blob();
+      if(!vb||!vb.size) throw new Error("empty");
+      var vu=URL.createObjectURL(vb);
+      lastVideo=vu; resultCard("video",vu,{}); setState("done");
+      var pb0=$("#planBody"); if(pb0) pb0.innerHTML='<div class="empty">الفيديو جاهز — مفيش خطة نصية في الرد ده.</div>';
+      return;
+    }
+    var txt=await r.text(), j=null;
+    try{ j=JSON.parse(txt) }catch(e){}
+    if(!r.ok){ setState("failed"); banner("مصنع الريلز مردّش كويس. جرّبي تاني بعد شوية.",'err',true); var pb1=$("#planBody"); if(pb1) pb1.innerHTML='<div class="empty">مفيش خطة.</div>'; return; }
+    if(!j){ setState("failed"); banner("الرد مش مفهوم. جرّبي تاني.",'err',true); return; }
+    applyPlan(j);
+  }catch(e){
+    setState("failed");
+    var pb2=$("#planBody"); if(pb2) pb2.innerHTML='<div class="empty">مفيش خطة.</div>';
+    banner(e&&e.name==="AbortError"?"مصنع الريلز خد وقت أطول من دقيقتين. جرّبي تاني.":"مش عارفين نوصل للرندر دلوقتي. جرّبي تاني بعد شوية.",'err',true);
+  }finally{ clearTimeout(tq); clearTimeout(tr); }
 }
-var txt=await r.text(),j=null;try{j=JSON.parse(txt)}catch(e){}
-if(!r.ok){box.innerHTML='<p style="color:#b91c1c;font-weight:800">مصنع الريلز رد بخطأ ('+r.status+'). جرّبي تاني.</p><pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,400))+'</pre>';return;}
-if(!j){box.innerHTML='<p style="color:#b91c1c;font-weight:800">الرد مش مفهوم. جرّبي تاني.</p><pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,400))+'</pre>';return;}
-var vid=findVideo(j);
-box.innerHTML='<p style="font-weight:800;color:#0f766e">خلصنا ✅</p>';
-if(vid){var v=document.createElement("video");v.controls=true;v.src=vid;v.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(v);
-var a=document.createElement("a");a.href=vid;a.download="";a.textContent="⬇ نزّلي الريل";a.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(a);}
-box.insertAdjacentHTML("beforeend",planHtml(j));
-if(j.plan_text){var dt=document.createElement("details");dt.style.cssText="margin-top:10px";var sm=document.createElement("summary");sm.textContent="النص الكامل للخطة";sm.style.cssText="cursor:pointer;font-weight:800;color:#0f766e;font-size:13px;padding:6px 0";dt.appendChild(sm);var pre=document.createElement("pre");pre.textContent=j.plan_text;pre.style.cssText="white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;font-size:12.5px";dt.appendChild(pre);box.appendChild(dt);}
-if(!vid&&!j.scenes&&!j.plan&&!j.plan_text&&!j.caption_post){box.insertAdjacentHTML("beforeend",'<pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,800))+'</pre>');}
-}catch(e){
-box.innerHTML='<p style="color:#b91c1c;font-weight:800">'+(e&&e.name==="AbortError"?"مصنع الريلز خد وقت أطول من دقيقتين. جرّبي تاني.":"مقدرناش نوصل لمصنع الريلز. اتأكدي من النت وجرّبي تاني.")+'</p>';
-}finally{clearInterval(tick);if(btn){btn.disabled=false;btn.textContent="اعملي الريل";}}}
-function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل: "+JSON.stringify(data()))}
+
+/* ====== استلام الصوت النضيف من المزيل ====== */
+function gotReel(v,fromLast){
+  if(!v||!v.blob){ var b0=$("#gotBox"); if(b0) b0.innerHTML='<p style="font-weight:800;color:#92400e">مفيش صوت وصل من المزيل. افتحي المزيل تاني وجرّبي.</p>'; return; }
+  try{ var f=new File([v.blob],v.name,{type:v.blob.type||"audio/mpeg"}),dt=new DataTransfer(); dt.items.add(f); $("#audio").files=dt.files; }catch(e){}
+  var box=$("#gotBox"), u=URL.createObjectURL(v.blob);
+  box.innerHTML='<p style="font-weight:800;color:var(--p-700);margin:10px 0 4px">✅ الريل اترفع بدون موسيقى: '+esc(v.name)+'</p><audio controls src="'+u+'" style="width:100%"></audio>'+
+    '<a href="'+u+'" download="'+esc(v.name)+'" class="btn btn-ghost btn-sm" style="margin-top:8px;text-decoration:none">⬇ نزّلي الصوت</a>'+
+    (fromLast?'<p style="font-size:11.5px;color:var(--ink-3);margin:6px 0 0">ده آخر صوت نضيف اتحفظ هنا، فمش بيضيع لو الصفحة اتحدّثت.</p>':'');
+}
+(function(){
+  if(!window.indexedDB) return;
+  var got=/[?&]got=1/.test(location.search);
+  var q=indexedDB.open("hamsa-handoff",1); q.onupgradeneeded=function(){ q.result.createObjectStore("f") };
+  q.onsuccess=function(){
+    var db=q.result;
+    if(!got){ var g0=db.transaction("f").objectStore("f").get("last"); g0.onsuccess=function(){ if(g0.result) gotReel(g0.result,true) }; return; }
+    var g=db.transaction("f").objectStore("f").get("reel");
+    g.onsuccess=function(){ var v=g.result; if(!v||!v.blob) return; gotReel(v,false);
+      var d=db.transaction("f","readwrite"); d.objectStore("f").delete("reel"); try{history.replaceState(null,"",location.pathname)}catch(e){} };
+  };
+})();
+
+/* ====== مساعد الأفكار ====== */
+function ask(){ var o=$("#out"); if(o) o.textContent="طلب التعديل: "+($("#chat")?$("#chat").value:"")+"\n\nالسياق: "+JSON.stringify({topic:verseText(),duration:picked.duration,colors:picked.colors,font:picked.font,frame:picked.frame},null,2); }
+
+/* ====== التشغيل ====== */
+$("#go").addEventListener("click",function(){ if(busy) return; if($("#go").textContent==="ريل تاني"){ var b=$("#resultBox"); if(b) b.innerHTML=""; } make(); });
+paintConn(); drawColors(); syncPreview();
+if(!hookUrl()) setState("nowebhook");
 </script>
 <script>
-/* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
-   بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
-   بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 22;
+/* ====== بطاقة التثبيت ====== */
+(function(){
+var bar=document.getElementById('stInstall'),btn=document.getElementById('stInstallBtn'),x=document.getElementById('stInstallX'),dp=null;
+function hide(){bar.style.display='none';}
+function installed(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}}
+function dismissed(){try{return +localStorage.getItem('stInstallHide')>Date.now();}catch(e){return false;}}
+if(installed())return;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!dismissed()&&!installed())bar.style.display='flex';});
+try{ if(!/android/i.test(navigator.userAgent)&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!dismissed()&&!installed()) bar.style.display='flex'; }catch(e){}
+btn.addEventListener('click',function(){ if(dp){ dp.prompt(); dp=null; hide(); return; } alert('على الآيفون: من Safari دوسي زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية».'); });
+x.addEventListener('click',function(){hide();try{localStorage.setItem('stInstallHide',String(Date.now()+3*864e5));}catch(e){}});
+window.addEventListener('appinstalled',hide);
+})();
+</script>
+<script>
+/* التحديث: الشريط بيطلع بس لو فيه نسخة أحدث فعلًا. «حدّث دلوقتي» بيمسح كاش النسخة القديمة ويريلود مرة واحدة. */
+var HAMSA_VERSION = 23;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
   function markSkip(v){try{sessionStorage.setItem('st-upd-skip',String(v))}catch(e){}}
-  function busy(){
+  function busyNow(){
     var a=document.activeElement;
     if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return true;
     var auds=document.querySelectorAll('audio');
@@ -345,11 +577,8 @@ var HAMSA_VERSION = 22;
     return false;
   }
   function clearAppCaches(){
-    try{
-      if(!window.caches) return Promise.resolve();
-      return caches.keys().then(function(ks){
-        return Promise.all(ks.filter(function(k){return /^basma-v/i.test(k)}).map(function(k){return caches.delete(k)}));
-      }).catch(function(){});
+    try{ if(!window.caches) return Promise.resolve();
+      return caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){return /^basma-v/i.test(k)}).map(function(k){return caches.delete(k)})); }).catch(function(){});
     }catch(e){ return Promise.resolve(); }
   }
   function doUpdate(v){
@@ -365,7 +594,7 @@ var HAMSA_VERSION = 22;
   function showUpdate(v){
     if(shown)return; shown=true;
     var t=document.createElement('div'); t.id='hamsaUpdate';
-    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;background:#0f766e;color:#fff;border-radius:999px;padding:10px 12px 10px 16px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-family:inherit';
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99999;background:#0f766e;color:#fff;border-radius:999px;padding:10px 12px 10px 16px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-family:inherit';
     var s=document.createElement('span'); s.textContent='✨ فيه تحديث جديد'; t.appendChild(s);
     var b=document.createElement('button'); b.textContent='حدّث دلوقتي';
     b.style.cssText='border:0;background:#fff;color:#0f766e;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;font-family:inherit';
@@ -374,7 +603,7 @@ var HAMSA_VERSION = 22;
     x.style.cssText='border:0;background:transparent;color:#fff;font-size:16px;opacity:.8;cursor:pointer;padding:4px 6px;font-family:inherit';
     x.onclick=function(){markSkip(v);t.style.display='none'}; t.appendChild(x);
     document.body.appendChild(t);
-    setTimeout(function(){ if(!busy()&&!skipped(v)) doUpdate(v); },12000);
+    setTimeout(function(){ if(!busyNow()&&!skipped(v)) doUpdate(v); },12000);
   }
   function check(){
     fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
@@ -384,9 +613,7 @@ var HAMSA_VERSION = 22;
     }).catch(function(){});
   }
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('sw.js').then(function(reg){
-      setInterval(function(){ reg.update().catch(function(){}); },5*60*1000);
-    }).catch(function(){});
+    navigator.serviceWorker.register('sw.js').then(function(reg){ setInterval(function(){ reg.update().catch(function(){}); },5*60*1000); }).catch(function(){});
   }
   setTimeout(check,3000); setInterval(check,60000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
