@@ -318,6 +318,7 @@ function slugName(t){
   return (x||"hamsa-reel").slice(0,40);
 }
 var lastTexts={cap:"",desc:"",tags:""};
+var lastVideo=null;
 async function makeBundle(){
   var base=slugName(val("title")),files=[];
   var au=document.getElementById("audio");
@@ -426,6 +427,7 @@ if(/^video\//.test(ctype)||/application\/octet-stream/.test(ctype)){
   var vb=await r.blob();
   if(!vb||!vb.size) throw new Error("empty video");
   var vu=URL.createObjectURL(vb);
+  lastVideo=vu;
   box.innerHTML='<p style="font-weight:800;color:#0f766e">خلصنا ✅</p>';
   var vv=document.createElement("video");vv.controls=true;vv.src=vu;vv.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(vv);
   var va=document.createElement("a");va.href=vu;va.download="hamsa-reel.mp4";va.textContent="⬇ نزّلي الريل";
@@ -437,7 +439,7 @@ if(!r.ok){box.innerHTML='<p style="color:#b91c1c;font-weight:800">مصنع ال�
 if(!j){box.innerHTML='<p style="color:#b91c1c;font-weight:800">الرد مش مفهوم. جرّبي تاني.</p><pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,400))+'</pre>';return;}
 var vid=findVideo(j);
 box.innerHTML='<p style="font-weight:800;color:#0f766e">خلصنا ✅</p>';
-if(vid){var v=document.createElement("video");v.controls=true;v.src=vid;v.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(v);
+if(vid){lastVideo=vid;var v=document.createElement("video");v.controls=true;v.src=vid;v.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(v);
 var a=document.createElement("a");a.href=vid;a.download="";a.textContent="⬇ نزّلي الريل";a.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(a);}
 box.insertAdjacentHTML("beforeend",planHtml(j));
 paintTexts(box,j);
@@ -477,7 +479,7 @@ function ask(){
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 32;
+var HAMSA_VERSION = 33;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
