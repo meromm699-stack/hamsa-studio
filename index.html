@@ -27,9 +27,7 @@ a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radi
 <button class="big soft" onclick="searchLib()">دوّر في المكتبة</button>
 <a class="btn gold" href="https://meromm699-stack.github.io/hamsat-vocal/?back=studio" target="_blank">شيل الموسيقى</a>
 <input type="file" accept="audio/*" id="audio">
-<h3 style="margin:14px 0 6px">أو اختاري ريل من المكتبة</h3>
-<div id="libList" style="max-height:260px;overflow:auto"><p style="opacity:.7">بنحمّل الريلز…</p></div>
-<p id="libMsg" style="opacity:.8"></p><div id="gotBox"></div></section>
+<div id="gotBox"></div></section>
 
 <section><h2>الألوان — اختاري ٣ أو ٤</h2><div class="chips" id="colorPick"></div><p id="colorCount"></p></section>
 <section><h2>الشخصية</h2><div class="chips" data-group="character"></div>
@@ -137,15 +135,6 @@ try{Object.assign(picked,JSON.parse(localStorage.getItem("hamsa-identity")||"{}"
 try{drawPreview()}catch(e){}
 try{paintHook()}catch(e){}
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
-var LIB="https://meromm699-stack.github.io/maktabat-hamsa/",VOCAL="https://meromm699-stack.github.io/hamsat-vocal/",libReels=[];
-fetch(LIB+"data.json").then(r=>r.json()).then(d=>{libReels=(d.reels||[]).filter(x=>x.file);drawLib()}).catch(()=>{document.getElementById("libList").innerHTML='<p>مقدرناش نحمّل المكتبة دلوقتي. جرّبي تاني.</p>'});
-function drawLib(){const box=document.getElementById("libList");box.innerHTML="";const m=libReels.slice(0,30);if(!m.length){box.innerHTML="<p>مفيش ريل بالاسم ده.</p>";return}m.forEach(x=>{const b=document.createElement("button");b.className="big soft";b.style.cssText="display:block;width:100%;text-align:right;margin:4px 0";b.textContent=(x.topic||"ريل")+" — @"+x.handle+(x.duration?" — "+Math.round(x.duration)+" ث":"");b.onclick=()=>pickReel(x);box.appendChild(b)})}
-function pickReel(x){if(!title.value)title.value=x.topic||"";
-var u=VOCAL+"?src="+encodeURIComponent(LIB+"assets/audio/"+x.file).replace(/%3A/g,":").replace(/%2F/g,"/")+"&back=studio";
-var m=document.getElementById("libMsg");m.textContent="بنفتح مزيل الموسيقى ويشيل الموسيقى لوحده…";
-var w=null;try{w=open(u,"_blank")}catch(e){}
-if(!w){m.innerHTML='المتصفح منع فتح تاب المزيل. <a href="'+u+'" target="_blank" rel="noopener">دوسي هنا تفتحيه</a>';return}
-m.innerHTML='اتفتح المزيل في تاب جديد. لو ما فتحش: <a href="'+u+'" target="_blank" rel="noopener">دوسي هنا</a>'}
 function gotReel(v,fromLast){if(!v||!v.blob){var b0=document.getElementById("gotBox");if(b0)b0.innerHTML='<p style="font-weight:800;color:#92400e">مفيش صوت وصل من المزيل. افتحي المزيل تاني وجرّبي.</p>';return;}
 try{const f=new File([v.blob],v.name,{type:v.blob.type||"audio/mpeg"}),dt=new DataTransfer();dt.items.add(f);document.getElementById("audio").files=dt.files}catch(e){}
 const box=document.getElementById("gotBox"),u=URL.createObjectURL(v.blob);
@@ -204,7 +193,7 @@ function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل:
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 17;
+var HAMSA_VERSION = 18;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
