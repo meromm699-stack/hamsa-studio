@@ -1,0 +1,80 @@
+name: Render Hamsa Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'render_payload JSON (the render_payload object, or the whole hamsa-studio webhook response)'
+        required: true
+        type: string
+      name:
+        description: 'output file name without .mp4 (optional)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -2
+
+      - name: Write payload
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+        run: |
+          set -euo pipefail
+          mkdir -p renders
+          printf '%s' "$PAYLOAD" > payload.json
+          python3 -c "import json;d=json.load(open('payload.json'));p=d.get('render_payload') or d;print('scenes:',len(p.get('scenes') or []),'total:',p.get('total_seconds'))"
+
+      - name: Render MP4
+        env:
+          OUTNAME: ${{ inputs.name }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          NAME="${OUTNAME:-reel-$STAMP}"
+          NAME=$(printf '%s' "$NAME" | tr -c 'A-Za-z0-9._-' '-')
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          python3 render/render.py --payload payload.json --out "renders/$NAME.mp4" --fontsdir render/fonts | tee render-stats.json
+
+      - name: Publish to Pages branch
+        run: |
+          set -euo pipefail
+          git config user.name "hamsa-render-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "renders/$NAME.mp4"
+          git commit -m "render: $NAME"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
+
+      - name: Summary
+        run: |
+          set -euo pipefail
+          URL="https://meromm699-stack.github.io/hamsa-studio/renders/$NAME.mp4"
+          {
+            echo "### Reel rendered"
+            echo ""
+            echo "- video: $URL"
+            echo "- stats: $(cat render-stats.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ env.NAME }}
+          path: renders/${{ env.NAME }}.mp4
+          retention-days: 14
