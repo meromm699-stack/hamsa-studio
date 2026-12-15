@@ -98,4 +98,54 @@ function show(t){out.textContent=t}
 function suggest(){show("اقتراحات نجاح: هوك وجع محدد من أول ثانية، ألوان "+picked.colors.join("، ")+"، مدة "+picked.duration+"، صوت "+picked.nature+"، غلاف كلمتين، ودعوة ابعتيه لحد محتاجه.")}
 function make(){show("طلبك جاهز للورك فلو:\n"+JSON.stringify(data(),null,2)+"\n\nاربطي وصلة الاستوديو من التطبيق هنا في Muse، أو ابعتي الطلب ده لمصنع الريلز في n8n.")}
 function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل: "+JSON.stringify(data()))}
+</script>
+<script>
+/* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
+   بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
+   بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
+var HAMSA_VERSION = 9;
+(function(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      setInterval(function(){ reg.update().catch(function(){}); },5*60*1000);
+      reg.addEventListener('updatefound',function(){
+        var w=reg.installing; if(!w)return;
+        w.addEventListener('statechange',function(){
+          if(w.state==='installed'&&navigator.serviceWorker.controller) showUpdate();
+        });
+      });
+    }).catch(function(){});
+  }
+  var shown=false,reloading=false;
+  function busy(){
+    var a=document.activeElement;
+    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return true;
+    var auds=document.querySelectorAll('audio');
+    for(var i=0;i<auds.length;i++){ if(!auds[i].paused) return true; }
+    return false;
+  }
+  function doUpdate(){
+    if(reloading)return; reloading=true;
+    if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistration().then(function(reg){ if(reg) return reg.update().catch(function(){}); }).catch(function(){}); }
+    setTimeout(function(){ location.reload(); },1500);
+  }
+  function showUpdate(){
+    if(shown)return; shown=true;
+    var t=document.createElement('div'); t.id='hamsaUpdate';
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;background:#0f766e;color:#fff;border-radius:999px;padding:11px 16px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-family:inherit';
+    var s=document.createElement('span'); s.textContent='✨ فيه تحديث جديد'; t.appendChild(s);
+    var b=document.createElement('button'); b.textContent='حدّث دلوقتي';
+    b.style.cssText='border:0;background:#fff;color:#0f766e;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;font-family:inherit';
+    b.onclick=doUpdate; t.appendChild(b); document.body.appendChild(t);
+    setTimeout(function(){ if(!busy()) doUpdate(); },12000);
+  }
+  window.showUpdate=showUpdate;
+  function check(){
+    fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.v&&parseInt(d.v,10)>HAMSA_VERSION){ showUpdate(); }
+    }).catch(function(){});
+  }
+  setTimeout(check,3000); setInterval(check,60000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+})();
 </script></body></html>
