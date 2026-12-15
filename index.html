@@ -287,6 +287,7 @@ document.querySelectorAll("[data-group]").forEach(function(box){
 
 /* ====== المعاينة الحية والكابشن ====== */
 var verseEl=$("#verse");
+if(verseEl) verseEl.addEventListener("input",syncPreview);
 function verseText(){ return verseEl?verseEl.value.trim():"" }
 function capLine(){ var v=verseText(); return v?("«"+v+"» 🤍"):"«اكتبي الآية…» 🤍" }
 function syncPreview(){
@@ -313,6 +314,9 @@ function syncPreview(){
 }
 function save(){ try{ localStorage.setItem("hamsa-identity",JSON.stringify(picked)); }catch(e){} }
 try{ var st=JSON.parse(localStorage.getItem("hamsa-identity")||"{}"); Object.keys(st).forEach(function(k){ if(k in picked) picked[k]=st[k]; }); }catch(e){}
+/* تنظيف القيم القديمة اللي كانت نصوص مش أرقام */
+if(["15","20","30","45"].indexOf(String(picked.duration))<0) picked.duration="20";
+document.querySelectorAll("#durSeg button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.d===String(picked.duration))); });
 try{ if(picked.logoColors&&picked.logoColors.length){ picked.logoColors.forEach(function(x){ if(!colorOptions.some(function(y){return y[0]===x[0]})) colorOptions.unshift(x); }); } }catch(e){}
 
 /* ====== ألوان اللوجو ====== */
@@ -565,7 +569,7 @@ window.addEventListener('appinstalled',hide);
 </script>
 <script>
 /* التحديث: الشريط بيطلع بس لو فيه نسخة أحدث فعلًا. «حدّث دلوقتي» بيمسح كاش النسخة القديمة ويريلود مرة واحدة. */
-var HAMSA_VERSION = 24;
+var HAMSA_VERSION = 25;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
