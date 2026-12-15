@@ -110,6 +110,13 @@ def ass_escape(text):
     return str(text).replace("\\", "/").replace("{", "(").replace("}", ")").replace("\n", " ").strip()
 
 
+def normalize(text):
+    t = "".join(ch for ch in str(text) if ch not in MARKS)
+    for ch in "؟?،,.:;!«»\"'()[]-–—":
+        t = t.replace(ch, " ")
+    return " ".join(t.split())
+
+
 def scene_timings(scenes):
     if all(s.get("start_at") is not None and s.get("end_at") is not None for s in scenes):
         return [(float(s["start_at"]), float(s["end_at"])) for s in scenes]
@@ -141,9 +148,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     target_w = 0.78 * W
     cache = {}
     out = [header]
+    main_sizes = []
+    hook_norm = normalize(hook)
     for scene, (start, end) in zip(scenes, times):
         raw = ass_escape(scene.get("on_screen_text") or "")
         if not raw:
+            continue
+        scene_norm = normalize(raw)
+        if hook_norm and len(scene_norm) >= 8 and (scene_norm in hook_norm or hook_norm in scene_norm):
             continue
         vis = visible_len(raw)
         n_lines = 1 if vis <= 13 else (2 if vis <= 30 else 3)
@@ -155,25 +167,35 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             widths.append(cache[ln])
         widest = max(widths)
         fs = int(target_w * 100 / widest) if widest else 110
-        max_by_height = int((0.62 * H) / (1.45 * len(lines)))
+        max_by_height = int((0.44 * H) / (1.45 * len(lines)))
         fs = max(48, min(fs, max_by_height, 480))
         body = "\\N".join(lines)
         tag = (
-            f"{{\\fs{fs}\\fad(400,300)\\fscx96\\fscy96"
+            f"{{\\an5\\pos({W // 2},{int(H * 0.68)})\\fs{fs}\\fad(400,300)\\fscx96\\fscy96"
             f"\\t(0,400,\\fscx100\\fscy100)}}"
         )
+        main_sizes.append(fs)
         out.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Hamsa,,0,0,0,,{tag}{body}\n")
     if hook:
         total = times[-1][1] if times else 1
         hook_txt = ass_escape(hook)
-        hook_lines = split_lines(hook_txt, 2) if visible_len(hook_txt) > 34 else [hook_txt]
-        hw = max(measure_width(l, os.path.dirname(fontfile) or ".", font_name, tmpdir) or 1 for l in hook_lines)
-        hfs = int((0.74 * W) * 100 / hw)
-        hfs = max(34, min(hfs, 72))
-        hook_txt = "\\N".join(hook_lines)
+        base = sorted(main_sizes)[len(main_sizes) // 2] if main_sizes else 110
+        target = max(34, int(0.65 * base))
+        chosen, chosen_fs = [hook_txt], None
+        for n in (1, 2):
+            lines = split_lines(hook_txt, n) if n > 1 else [hook_txt]
+            widest = max(measure_width(l, os.path.dirname(fontfile) or ".", font_name, tmpdir) or 1 for l in lines)
+            fs_fit = int((0.76 * W) * 100 / widest)
+            fs_fit = min(fs_fit, int((0.30 * H) / (1.45 * len(lines))))
+            if fs_fit >= target:
+                chosen, chosen_fs = lines, target
+                break
+            chosen, chosen_fs = lines, fs_fit
+        hfs = max(34, chosen_fs or target)
+        hook_txt = "\\N".join(chosen)
         out.append(
             f"Dialogue: 0,{ass_time(0)},{ass_time(total)},Hook,,0,0,0,,"
-            f"{{\\fs{hfs}\\fad(500,400)}}{hook_txt}\n"
+            f"{{\\an8\\pos({W // 2},{int(H * 0.10)})\\fs{hfs}\\fad(500,400)}}{hook_txt}\n"
         )
     if handle:
         total = times[-1][1] if times else 1
