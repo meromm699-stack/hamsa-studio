@@ -68,7 +68,7 @@ a.btn:active,button.big:active{transform:scale(.995)}
 <div class="fld"><label for="sourceText">الآية أو النص <span>اختياري</span></label><textarea id="sourceText" rows="2" placeholder="لو عايزة آية أو نص معيّن"></textarea></div>
 <div class="fld"><label for="reciter">الصوت <span>اختياري</span></label><input id="reciter" placeholder="مين اللي بيقول؟ أو نوع الصوت"></div>
 <div class="fld"><label for="notes">ملاحظات <span>اختياري</span></label><textarea id="notes" rows="2" placeholder="أي حاجة تحبيها في الريل"></textarea></div>
-<div class="fld"><label for="audio">الصوت النضيف من المزيل</label><input type="file" accept="audio/*" id="audio"></div>
+<div class="fld"><label for="audio">الصوت النضيف من المزيل</label><input type="file" accept="audio/*" id="audio"><small>لو رفعتي ريل هنا، بنشيل منه الموسيقى لوحدنا ونرجّعهالك نضيف.</small></div>
 <div id="gotBox"></div></section>
 
 <section><h2>الألوان — اختاري ٣ أو ٤</h2><div class="chips" id="colorPick"></div><p id="colorCount"></p></section>
@@ -227,6 +227,37 @@ try{ if(picked.logoColors&&picked.logoColors.length){ picked.logoColors.forEach(
 try{drawPreview()}catch(e){}
 try{paintHook()}catch(e){}
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
+/* ====== حفظ حقول الفورم (عشان ما تضيعش لو رحنا للمزيل ورجعنا) ====== */
+(function(){
+  var ids=["title","sourceText","reciter","notes"];
+  function save(){ var o={}; ids.forEach(function(i){var e=document.getElementById(i); if(e)o[i]=e.value}); try{localStorage.setItem("hamsa-form",JSON.stringify(o))}catch(e){} }
+  ids.forEach(function(i){ var e=document.getElementById(i); if(e) e.addEventListener("input",save); });
+  try{ var o=JSON.parse(localStorage.getItem("hamsa-form")||"{}"); ids.forEach(function(i){ var e=document.getElementById(i); if(e&&o[i]&&!e.value) e.value=o[i]; }); }catch(e){}
+})();
+
+/* ====== رفع ريل في الاستوديو → المزيل لوحده → رجوع بالصوت النضيف ====== */
+(function(){
+  var au=document.getElementById("audio"); if(!au) return;
+  au.addEventListener("change",function(){
+    var f=au.files&&au.files[0]; if(!f) return;
+    var box=document.getElementById("gotBox");
+    if(box) box.innerHTML='<p style="font-weight:700;color:#0f766e">⏳ بنشيل الموسيقى من الريل… هرجعك للاستوديو لوحده.</p>';
+    try{
+      var q=indexedDB.open("hamsa-handoff",1);
+      q.onupgradeneeded=function(){ q.result.createObjectStore("f") };
+      q.onsuccess=function(){
+        var tx=q.result.transaction("f","readwrite");
+        tx.objectStore("f").put({blob:f,name:f.name,t:Date.now()},"pending");
+        tx.oncomplete=function(){ location.href="https://meromm699-stack.github.io/hamsat-vocal/?handoff=1&back=studio"; };
+        tx.onerror=function(){ if(box) box.innerHTML='<p style="color:#b91c1c;font-weight:700">مقدرناش نجهّز الملف للمزيل. جرّبي تاني.</p>'; };
+      };
+      q.onerror=function(){ if(box) box.innerHTML='<p style="color:#b91c1c;font-weight:700">مقدرناش نجهّز الملف للمزيل. جرّبي تاني.</p>'; };
+    }catch(e){
+      if(box) box.innerHTML='<p style="color:#b91c1c;font-weight:700">المتصفح مش مسامح نخزّن الملف. افتحي مزيل الموسيقى من اللينك وارفعيه هناك.</p>';
+    }
+  });
+})();
+
 function gotReel(v,fromLast){if(!v||!v.blob){var b0=document.getElementById("gotBox");if(b0)b0.innerHTML='<p style="font-weight:800;color:#92400e">مفيش صوت وصل من المزيل. افتحي المزيل تاني وجرّبي.</p>';return;}
 try{const f=new File([v.blob],v.name,{type:v.blob.type||"audio/mpeg"}),dt=new DataTransfer();dt.items.add(f);document.getElementById("audio").files=dt.files}catch(e){}
 const box=document.getElementById("gotBox"),u=URL.createObjectURL(v.blob);
@@ -354,7 +385,7 @@ function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل:
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 29;
+var HAMSA_VERSION = 30;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
