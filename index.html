@@ -17,16 +17,33 @@ input,textarea{width:100%;padding:13px;border:2px solid #d8e6e2;border-radius:14
 a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;margin:9px 0}
 .teal{background:#0f766e;color:#fff}.gold{background:#d97706;color:#fff}.soft{background:#fef3c7;color:#92400e}
 #out{white-space:pre-wrap;line-height:1.9}.steps{line-height:2}
+
+.fld{margin:10px 0}
+.fld label{display:block;font-weight:800;font-size:13.5px;margin:0 0 4px;color:#14332f}
+.fld label span{font-weight:700;font-size:11.5px;color:#6b7280}
+.fld label b{color:#b45309}
+.fld small{display:block;font-size:11.5px;color:#6b7280;margin-top:3px}
+.linkbtn{display:block;width:100%;background:transparent;border:0;color:#0f766e;font:inherit;font-weight:700;font-size:13px;text-decoration:underline;padding:8px 0;cursor:pointer}
+.plan{border:1px solid #e5ded0;border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+.plan h3{margin:0 0 6px;font-size:17px;color:#0f766e}
+.plan .meta{font-size:12.5px;color:#6b7280;margin-bottom:8px}
+.scene{border-top:1px dashed #e5ded0;padding:8px 0;font-size:13.5px}
+.scene .t{font-weight:800;color:#14332f;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.scene .c{margin-top:3px;color:#374151}
+.cap{margin-top:10px;background:#f0fdfa;border-radius:12px;padding:10px;font-size:13.5px;white-space:pre-wrap}
 </style></head><body><main>
 <h1>استوديو همسة 🌿</h1>
 <p class="clarify">إنتي تختاري الريل وتدوسي اعملي الريل. مصنع الريلز يعمل الخطة والمشاهد والكلمات. مراجع الكلمات يظبط الهوك والكلمات. مساعد ChatGPT يجاوبك لو عاوزة تعديل أو فكرة. والتطبيق يجمع كل ده ويعرضه عليكي للمراجعة قبل النشر.</p>
 
-<section><h2>اختاري الريل</h2>
+<section><h2>الريل</h2>
 <a class="btn teal" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio">مكتبة همسة</a>
-<input id="title" placeholder="عنوان الريل"><input id="reciter" placeholder="مين اللي قايله؟">
+<div class="fld"><label for="title">الموضوع <b>*</b></label><input id="title" placeholder="إيه اللي الريل هيتكلم عنه؟"><small>أهم حقل — منه بيتعمل الهوك والخطة.</small></div>
+<div class="fld"><label for="sourceText">الآية أو النص <span>اختياري</span></label><textarea id="sourceText" rows="2" placeholder="لو عايزة آية أو نص معيّن"></textarea></div>
+<div class="fld"><label for="reciter">الصوت <span>اختياري</span></label><input id="reciter" placeholder="مين اللي بيقول؟ أو نوع الصوت"></div>
+<div class="fld"><label for="notes">ملاحظات <span>اختياري</span></label><textarea id="notes" rows="2" placeholder="أي حاجة تحبيها في الريل"></textarea></div>
 <button class="big soft" onclick="searchLib()">دوّر في المكتبة</button>
 <a class="btn gold" href="https://meromm699-stack.github.io/hamsat-vocal/?back=studio" target="_blank">شيل الموسيقى</a>
-<input type="file" accept="audio/*" id="audio">
+<div class="fld"><label for="audio">الصوت النضيف من المزيل</label><input type="file" accept="audio/*" id="audio"></div>
 <div id="gotBox"></div></section>
 
 <section><h2>الألوان — اختاري ٣ أو ٤</h2><div class="chips" id="colorPick"></div><p id="colorCount"></p></section>
@@ -45,10 +62,11 @@ a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radi
   </div>
 </div>
 <p style="font-size:12px;opacity:.7;margin:6px 2px 0">المعاينة بتتغيّر مع كل اختيار — الخط والإطار والألوان.</p></section>
-<section><h2>ملاحظاتك</h2><textarea id="notes" rows="3" placeholder="ملاحظات بسيطة"></textarea>
-<p id="hookState" style="font-size:13px;font-weight:800;margin:8px 0 0"></p>
-<button class="big soft" onclick="suggest()">اقتراحات نجاح ليكي</button>
-<button class="big teal" onclick="make()">اعملي الريل</button></section>
+<section><h2>اعملي الريل</h2>
+<p id="hookState" style="font-size:13px;font-weight:800;margin:0 0 8px"></p>
+<button class="big teal" id="makeBtn" onclick="make()">اعملي الريل</button>
+<button class="linkbtn" onclick="suggest()">اقتراحات نجاح ليكي</button>
+<div id="out"></div></section>
 
 <section><h2>كلمي ChatGPT</h2><input id="chat" placeholder="قصري الهوك / غيري الألوان / ظبطي الوصف">
 <button class="big gold" onclick="ask()">ابعت</button><div id="out"></div></section>
@@ -81,7 +99,7 @@ window.addEventListener('appinstalled',hide);
    حطّي اللينك بين العلامتين "" وهيشتغل على طول. للتجربة بس:
    زوّدي ?n8n=<اللينك> في رابط الصفحة.
    ============================================================ */
-const N8N_WEBHOOK = "";
+const N8N_WEBHOOK = "https://server10.ahmedelserafy.com/webhook/hamsa-studio";
 function hookUrl(){try{var p=new URLSearchParams(location.search).get("n8n");if(p)return p}catch(e){}return N8N_WEBHOOK}
 function paintHook(){var el=document.getElementById("hookState");if(!el)return;var u=hookUrl();
 el.textContent=u?"مصنع الريلز (n8n) موصول ✅":"مصنع الريلز (n8n) مش موصول — الزرار مش هيولّد ريل لحد ما اللينك يتحط";
@@ -94,7 +112,7 @@ frame:[["سافرون بنجمة في كل ركن"],["رفيع بسيط"],["ده
 nature:[["موج بحر"],["مطر هادي"],["عصافير"],["هوا هادي"],["بدون"]],
 duration:[["على حسب الصوت"],["قصير"],["متوسط"],["طويل"]]};
 const picked={colors:["فيروزي","سافرون","كريمي"]};
-const colorOptions=[["فيروزي","#0f766e"],["سافرون","#f59e0b"],["كريمي","#fff7e8"],["نبيتي","#7f1d1d"],["دهبي","#d4af37"],["أخضر هادي","#4d7c0f"],["سماوي","#0284c7"],["ليلكي","#7c3aed"],["وردي ناعم","#f9a8d4"],["أسود","#111827"],["أبيض","#ffffff"],["بني دافي","#92400e"]];
+const colorOptions=[["فيروزي","#0f766e"],["سافرون","#f59e0b"],["كريمي","#fff7e8"],["نبيتي","#7f1d1d"],["دهبي","#d4af37"],["أخضر هادي","#4d7c0f"],["سماوي","#0284c7"],["ليلكي","#7c3aed"],["وردي ناعم","#f9a8d4"],["أسود","#111827"],["أبيض","#ffffff"],["بني دافي","#92400e"],["زيتوني","#3f6212"],["تركواز","#14b8a6"],["مرجاني","#fb7185"],["سماوي فاتح","#7dd3fc"],["بنفسجي غامق","#5b21b6"],["نحاسي","#b45309"],["كحلي","#1e3a8a"],["رمادي حجري","#57534e"],["زيتي فاتح","#a3b18a"],["خمري","#831843"],["أزرق فاتح","#bfdbfe"],["ذهبي فاتح","#fde68a"]];
 const colorBox=document.getElementById("colorPick");
 function drawColors(){colorBox.innerHTML="";colorOptions.forEach(([name,color])=>{const b=document.createElement("button");b.className="chip"+(picked.colors.includes(name)?" on":"");b.innerHTML=`<span class="sw" style="background:${color}"></span>`+name;b.onclick=()=>{if(picked.colors.includes(name)){if(picked.colors.length<=3)return alert("اختاري ٣ ألوان على الأقل");picked.colors=picked.colors.filter(x=>x!==name)}else{if(picked.colors.length>=4)return alert("٤ ألوان بالكتير، شيلي لون الأول");picked.colors.push(name)}localStorage.setItem("hamsa-identity",JSON.stringify(picked));drawColors();drawPreview()};colorBox.appendChild(b)});document.getElementById("colorCount").textContent="اخترتي "+picked.colors.length+" من ٤: "+picked.colors.join("، ")}
 drawColors();
@@ -131,7 +149,56 @@ document.querySelectorAll("[data-group]").forEach(box=>{
   box.appendChild(b);
  });
 });
+/* ألوان اللوجو: بنقرا الصورة على canvas وبنطلع الألوان الغالبة، وبنعمل منها ٣ درجات */
+function rgb2hex(r,g,b){return "#"+[r,g,b].map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ("0"+v.toString(16)).slice(-2)}).join("")}
+function hex2rgb(h){h=String(h||"").replace("#","");if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]}
+function mix(hex,to,amt){var a=hex2rgb(hex),b=hex2rgb(to);return rgb2hex(a[0]+(b[0]-a[0])*amt,a[1]+(b[1]-a[1])*amt,a[2]+(b[2]-a[2])*amt)}
+function addLogoColors(primary){
+  var light=mix(primary,"#ffffff",0.45), dark=mix(primary,"#000000",0.35);
+  var set=[["لوجو","#"+String(primary).replace("#","")],["لوجو فاتح",light],["لوجو غامق",dark]];
+  // بنشيل ألوان اللوجو القديمة الأول
+  for(var i=colorOptions.length-1;i>=0;i--){ if(/^لوجو/.test(colorOptions[i][0])) colorOptions.splice(i,1); }
+  set.forEach(function(x){ colorOptions.unshift(x); });
+  picked.logoColors=set;
+  picked.colors=set.map(function(x){return x[0]});
+  try{localStorage.setItem("hamsa-identity",JSON.stringify(picked))}catch(e){}
+  drawColors(); drawPreview();
+}
+function extractLogoColors(file){
+  var img=new Image(), url=URL.createObjectURL(file);
+  img.onload=function(){
+    try{
+      var c=document.createElement("canvas"), w=64, h=Math.max(1,Math.round(64*img.height/Math.max(1,img.width)));
+      c.width=w; c.height=h;
+      var ctx=c.getContext("2d"); ctx.drawImage(img,0,0,w,h);
+      var d=ctx.getImageData(0,0,w,h).data, buckets={}, best=null, bestN=0;
+      for(var i=0;i<d.length;i+=4){
+        var r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];
+        if(a<128) continue;
+        var mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+        if(mx>245&&mn>235) continue;      // أبيض
+        if(mx<22) continue;               // أسود
+        if(mx-mn<18) continue;            // رمادي باهت
+        var k=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+        buckets[k]=buckets[k]||{n:0,r:0,g:0,b:0};
+        var o=buckets[k]; o.n++; o.r+=r; o.g+=g; o.b+=b;
+        if(o.n>bestN){bestN=o.n;best=o}
+      }
+      URL.revokeObjectURL(url);
+      if(!best){ var h2=document.getElementById("hookState"); if(h2) h2.textContent="مقدرناش نطلع ألوان من اللوجو — اختاري الألوان بإيدك"; return; }
+      addLogoColors(rgb2hex(best.r/best.n,best.g/best.n,best.b/best.n));
+    }catch(e){ URL.revokeObjectURL(url); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); };
+  img.src=url;
+}
+(function(){
+  var lg=document.getElementById("logo");
+  if(!lg) return;
+  lg.addEventListener("change",function(){ if(lg.files&&lg.files[0]) extractLogoColors(lg.files[0]); });
+})();
 try{Object.assign(picked,JSON.parse(localStorage.getItem("hamsa-identity")||"{}"))}catch(e){}
+try{ if(picked.logoColors&&picked.logoColors.length){ picked.logoColors.forEach(function(x){ if(!colorOptions.some(function(y){return y[0]===x[0]})) colorOptions.unshift(x); }); drawColors(); } }catch(e){}
 try{drawPreview()}catch(e){}
 try{paintHook()}catch(e){}
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
@@ -149,51 +216,78 @@ const d=db.transaction("f","readwrite");d.objectStore("f").delete("reel");try{hi
 function searchLib(){location.href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio"}
 function show(t){out.textContent=t}
 function suggest(){show("اقتراحات نجاح: هوك وجع محدد من أول ثانية، ألوان "+picked.colors.join("، ")+"، مدة "+picked.duration+"، صوت "+picked.nature+"، غلاف كلمتين، ودعوة ابعتيه لحد محتاجه.")}
+function val(id){var e=document.getElementById(id);return e?(e.value||"").trim():""}
+function esc(s){return String(s==null?"":s).replace(/[<>&]/g,function(c){return c==="<"?"&lt;":c===">"?"&gt;":"&amp;"})}
+function findVideo(j){
+  var keys=["video_url","videoUrl","output_video","mp4","video","videoFile"],d=j&&j.data,i,c;
+  for(i=0;i<keys.length;i++){c=j&&j[keys[i]];if(typeof c==="string"&&/^https?:/i.test(c))return c}
+  if(d){for(i=0;i<keys.length;i++){c=d[keys[i]];if(typeof c==="string"&&/^https?:/i.test(c))return c}}
+  var rp=j&&j.render_payload;
+  if(rp){for(i=0;i<keys.length;i++){c=rp[keys[i]];if(typeof c==="string"&&/^https?:/i.test(c))return c}}
+  return null;
+}
+function planHtml(j){
+  var sc=j.scenes||j.plan||[];
+  if(typeof sc==="string"){try{sc=JSON.parse(sc)}catch(e){sc=[]}}
+  if(!Array.isArray(sc))sc=[];
+  var h='<div class="plan">';
+  if(j.title)h+='<h3>'+esc(j.title)+'</h3>';
+  if(j.hook)h+='<div class="c" style="margin-bottom:8px">'+esc(j.hook)+'</div>';
+  var meta=[];
+  if(j.total_seconds)meta.push('المدة: '+Math.round(j.total_seconds)+' ث');
+  if(j.scenes_count)meta.push('المشاهد: '+j.scenes_count);
+  if(meta.length)h+='<div class="meta">'+meta.join(" · ")+'</div>';
+  sc.forEach(function(x){
+    var cap=x.captions||x.caption||x.text||"";
+    if(Array.isArray(cap))cap=cap.join(" / ");
+    h+='<div class="scene"><span class="t">'+esc(x.start_at||x.start||"")+' — '+esc(x.end_at||x.end||"")+'</span><div class="c">'+esc(cap)+'</div></div>';
+  });
+  if(j.caption_post)h+='<div class="cap"><b>كابشن النشر:</b>\n'+esc(j.caption_post)+'</div>';
+  h+='</div>';
+  return h;
+}
 async function make(){
-/* لو لينك n8n مش متحط، بنقولها صريح — الزرار مش بيوعد بحاجة مش موجودة */
-var u=hookUrl(),box=document.getElementById("out"),req=data(),audioEl=document.getElementById("audio");
-var hasAudio=!!(audioEl&&audioEl.files&&audioEl.files.length);
+var u=hookUrl(),box=document.getElementById("out"),topic=val("title");
 if(!u){
-show("مصنع الريلز (n8n) مش موصول، فمفيش ريل هيتعمل دلوقتي.\n\n"+
-"المطلوب: لينك webhook من n8n يتحط في إعداد N8N_WEBHOOK في أول كود الصفحة.\n\n"+
-"الصوت النضيف: "+(hasAudio?("موجود — "+audioEl.files[0].name):"مش موجود")+"\n\nالطلب:\n"+JSON.stringify(req,null,2));
-var c=document.createElement("button");c.type="button";c.textContent="انسخي الطلب";
-c.style.cssText="display:block;margin:10px 0 0;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer";
-c.onclick=function(){try{navigator.clipboard.writeText(JSON.stringify(req,null,2)).then(function(){c.textContent="✓ اتنسخ"},function(){c.textContent="مقدرناش ننسخ"})}catch(e){}};
-box.appendChild(c);return;}
-var t0=Date.now();box.textContent="⏳ بيتم عمل الريل… (0 ث)";
-var tick=setInterval(function(){box.textContent="⏳ بيتم عمل الريل… ("+Math.round((Date.now()-t0)/1000)+" ث)"},1000);
+box.innerHTML='<p style="font-weight:800;color:#b45309">مصنع الريلز مش موصول، فمفيش ريل هيتعمل دلوقتي.</p><p style="font-size:13px">المطلوب لينك webhook يتحط في إعداد N8N_WEBHOOK في أول كود الصفحة.</p>';
+return;}
+if(!topic){
+box.innerHTML='<p style="font-weight:800;color:#b91c1c">اكتبي الموضوع الأول — هو اللي الريل بيتبني عليه.</p>';
+try{document.getElementById("title").focus()}catch(e){} return;}
+var req={topic:topic},st=val("sourceText"),vs=val("reciter"),nt=val("notes");
+if(st)req.source_text=st;
+if(vs)req.voice_style=vs;
+if(nt)req.notes=nt;
+req.style={colors:(picked.colors||[]).slice(),character:picked.character,font:picked.font,frame:picked.frame,nature:picked.nature,duration:picked.duration};
+var btn=document.getElementById("makeBtn");
+if(btn){btn.disabled=true;btn.textContent="⏳ بنجهّز الريل…";}
+var t0=Date.now();
+box.innerHTML='<p style="font-weight:800;color:#0f766e">⏳ بنبعت الطلب لمصنع الريلز… <span id="el">0</span> ث</p><p style="font-size:12.5px;color:#6b7280">ممكن ياخد من ٦ لـ ٨ ثواني.</p>';
+var tick=setInterval(function(){var e=document.getElementById("el");if(e)e.textContent=String(Math.round((Date.now()-t0)/1000))},1000);
 try{
 var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},120000);
 var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req),signal:ctl.signal});
 clearTimeout(to);
 var txt=await r.text(),j=null;try{j=JSON.parse(txt)}catch(e){}
-if(!r.ok){show("مصنع الريلز رد بخطأ ("+r.status+"). جرّبي تاني بعد شوية.\n\n"+txt.slice(0,300));return;}
-/* الفيديو بس: مفاتيح واضحة، أو لينك آخره امتداد فيديو — مش أي "url" في الرد */
-var vid=null,keys=["video_url","videoUrl","output_video","mp4","video","videoFile"],d=j&&j.data;
-for(var ki=0;ki<keys.length;ki++){var cv=j&&j[ki];if(typeof cv==="string"&&/^https?:/i.test(cv)){vid=cv;break}}
-if(!vid&&d){for(var kj=0;kj<keys.length;kj++){var dv=d[keys[kj]];if(typeof dv==="string"&&/^https?:/i.test(dv)){vid=dv;break}}}
-if(!vid){var pool=[j,d];for(var pi=0;pi<pool.length&&!vid;pi++){var o=pool[pi];if(!o||typeof o!=="object")continue;for(var kk in o){var vv=o[kk];if(typeof vv==="string"&&/^https?:/i.test(vv)&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(vv)){vid=vv;break}}}}
-if(typeof vid==="string"&&/^https?:/i.test(vid)){
-show("خلص الريل ✅");
-var v=document.createElement("video");v.controls=true;v.src=vid;v.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(v);
-var a=document.createElement("a");a.href=vid;a.download="";a.textContent="⬇ نزّلي الريل";
-a.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(a);return;}
-var plan=j&&(j.scenes||j.plan||j.storyboard||(j.data&&(j.data.scenes||j.data.plan)));
-if(plan){show("الخطة وصلت ✅ (مفيش فيديو في الرد)");
-var pre=document.createElement("pre");pre.textContent=typeof plan==="string"?plan:JSON.stringify(plan,null,2);
-pre.style.cssText="white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;margin-top:8px;font-size:12.5px";box.appendChild(pre);return;}
-show("الرد وصل، بس مش فيه فيديو ولا خطة معروفة:\n"+txt.slice(0,800));
+if(!r.ok){box.innerHTML='<p style="color:#b91c1c;font-weight:800">مصنع الريلز رد بخطأ ('+r.status+'). جرّبي تاني.</p><pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,400))+'</pre>';return;}
+if(!j){box.innerHTML='<p style="color:#b91c1c;font-weight:800">الرد مش مفهوم. جرّبي تاني.</p><pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,400))+'</pre>';return;}
+var vid=findVideo(j);
+box.innerHTML='<p style="font-weight:800;color:#0f766e">خلصنا ✅</p>';
+if(vid){var v=document.createElement("video");v.controls=true;v.src=vid;v.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(v);
+var a=document.createElement("a");a.href=vid;a.download="";a.textContent="⬇ نزّلي الريل";a.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(a);}
+box.insertAdjacentHTML("beforeend",planHtml(j));
+if(j.plan_text){var pre=document.createElement("pre");pre.textContent=j.plan_text;pre.style.cssText="white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;margin-top:10px;font-size:12.5px";box.appendChild(pre);}
+if(!vid&&!j.scenes&&!j.plan&&!j.plan_text&&!j.caption_post){box.insertAdjacentHTML("beforeend",'<pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,800))+'</pre>');}
 }catch(e){
-show(e&&e.name==="AbortError"?"مصنع الريلز خد وقت أطول من دقيقتين. جرّبي تاني.":"مقدرناش نوصل لمصنع الريلز. اتأكدي من اللينك والنت.\n"+((e&&e.message)||""));
-}finally{clearInterval(tick);}}
+box.innerHTML='<p style="color:#b91c1c;font-weight:800">'+(e&&e.name==="AbortError"?"مصنع الريلز خد وقت أطول من دقيقتين. جرّبي تاني.":"مقدرناش نوصل لمصنع الريلز. اتأكدي من النت وجرّبي تاني.")+'</p>';
+}finally{clearInterval(tick);if(btn){btn.disabled=false;btn.textContent="اعملي الريل";}}}
 function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل: "+JSON.stringify(data()))}
 </script>
 <script>
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 18;
+var HAMSA_VERSION = 20;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
