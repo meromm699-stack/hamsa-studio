@@ -1,14 +1,16 @@
 name: Render Hamsa Reel
 
 on:
+  repository_dispatch:
+    types: [render_reel]
   workflow_dispatch:
     inputs:
       payload:
-        description: 'render_payload JSON (the render_payload object, or the whole hamsa-studio webhook response)'
+        description: 'render_payload JSON'
         required: true
         type: string
       name:
-        description: 'output file name without .mp4 (optional)'
+        description: 'output file name without .mp4'
         required: false
         type: string
         default: ''
@@ -25,47 +27,54 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Resolve payload and name
+        env:
+          IN_PAYLOAD: ${{ inputs.payload }}
+          IN_NAME: ${{ inputs.name }}
+          EVENT_PAYLOAD: ${{ toJson(github.event.client_payload.payload) }}
+          EVENT_NAME: ${{ github.event.client_payload.name }}
+        run: |
+          set -euo pipefail
+          if [ -n "${IN_PAYLOAD:-}" ]; then PAYLOAD="$IN_PAYLOAD"; else PAYLOAD="$EVENT_PAYLOAD"; fi
+          if [ -n "${IN_NAME:-}" ]; then NAME="$IN_NAME"; else NAME="${EVENT_NAME:-}"; fi
+          if [ -z "${NAME:-}" ]; then NAME="reel-$(date -u +%Y%m%d-%H%M%S)"; fi
+          NAME=$(printf '%s' "$NAME" | tr -c 'A-Za-z0-9._-' '-')
+          printf '%s' "$PAYLOAD" > payload.json
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          python3 -c "import json;d=json.load(open('payload.json'));p=d.get('render_payload') or d;print('scenes:',len(p.get('scenes') or []),'total:',p.get('total_seconds'))"
+
       - name: Install ffmpeg
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
-          ffmpeg -version | head -2
-
-      - name: Write payload
-        env:
-          PAYLOAD: ${{ inputs.payload }}
-        run: |
-          set -euo pipefail
-          mkdir -p renders
-          printf '%s' "$PAYLOAD" > payload.json
-          python3 -c "import json;d=json.load(open('payload.json'));p=d.get('render_payload') or d;print('scenes:',len(p.get('scenes') or []),'total:',p.get('total_seconds'))"
 
       - name: Render MP4
-        env:
-          OUTNAME: ${{ inputs.name }}
         run: |
           set -euo pipefail
-          STAMP=$(date -u +%Y%m%d-%H%M%S)
-          NAME="${OUTNAME:-reel-$STAMP}"
-          NAME=$(printf '%s' "$NAME" | tr -c 'A-Za-z0-9._-' '-')
-          echo "NAME=$NAME" >> "$GITHUB_ENV"
-          python3 render/render.py --payload payload.json --out "renders/$NAME.mp4" --fontsdir render/fonts | tee render-stats.json
+          python3 render/render.py --payload payload.json --out "out/$NAME.mp4" --fontsdir render/fonts | tee render-stats.json
 
-      - name: Publish to Pages branch
+      - name: Publish to renders branch
         run: |
           set -euo pipefail
+          cp "out/$NAME.mp4" "/tmp/$NAME.mp4"
           git config user.name "hamsa-render-bot"
           git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin renders >/dev/null 2>&1; then
+            git fetch origin renders && git checkout -B renders origin/renders
+          else
+            git checkout -B renders
+          fi
+          mkdir -p renders
+          cp "/tmp/$NAME.mp4" "renders/$NAME.mp4"
           git add "renders/$NAME.mp4"
           git commit -m "render: $NAME"
-          git pull --rebase --autostash origin main || true
-          git push origin HEAD:main
+          git push origin renders
 
       - name: Summary
         run: |
           set -euo pipefail
-          URL="https://meromm699-stack.github.io/hamsa-studio/renders/$NAME.mp4"
+          URL="https://cdn.jsdelivr.net/gh/meromm699-stack/hamsa-studio@renders/renders/$NAME.mp4"
           {
             echo "### Reel rendered"
             echo ""
@@ -76,5 +85,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: reel-${{ env.NAME }}
-          path: renders/${{ env.NAME }}.mp4
+          path: out/${{ env.NAME }}.mp4
           retention-days: 14
