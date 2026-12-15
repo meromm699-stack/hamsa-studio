@@ -28,7 +28,6 @@ a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radi
 <a class="btn gold" href="https://meromm699-stack.github.io/hamsat-vocal/?back=studio" target="_blank">شيل الموسيقى</a>
 <input type="file" accept="audio/*" id="audio">
 <h3 style="margin:14px 0 6px">أو اختاري ريل من المكتبة</h3>
-<input id="libq" placeholder="ابحثي بالموضوع أو اسم الحساب" oninput="drawLib()">
 <div id="libList" style="max-height:260px;overflow:auto"><p style="opacity:.7">بنحمّل الريلز…</p></div>
 <p id="libMsg" style="opacity:.8"></p><div id="gotBox"></div></section>
 
@@ -95,7 +94,7 @@ try{Object.assign(picked,JSON.parse(localStorage.getItem("hamsa-identity")||"{}"
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
 var LIB="https://meromm699-stack.github.io/maktabat-hamsa/",VOCAL="https://meromm699-stack.github.io/hamsat-vocal/",libReels=[];
 fetch(LIB+"data.json").then(r=>r.json()).then(d=>{libReels=(d.reels||[]).filter(x=>x.file);drawLib()}).catch(()=>{document.getElementById("libList").innerHTML='<p>مقدرناش نحمّل المكتبة دلوقتي. جرّبي تاني.</p>'});
-function drawLib(){const q=(document.getElementById("libq").value||"").trim().toLowerCase(),box=document.getElementById("libList");box.innerHTML="";const m=libReels.filter(x=>!q||((x.topic||"")+" "+x.handle).toLowerCase().includes(q)).slice(0,30);if(!m.length){box.innerHTML="<p>مفيش ريل بالاسم ده.</p>";return}m.forEach(x=>{const b=document.createElement("button");b.className="big soft";b.style.cssText="display:block;width:100%;text-align:right;margin:4px 0";b.textContent=(x.topic||"ريل")+" — @"+x.handle+(x.duration?" — "+Math.round(x.duration)+" ث":"");b.onclick=()=>pickReel(x);box.appendChild(b)})}
+function drawLib(){const box=document.getElementById("libList");box.innerHTML="";const m=libReels.slice(0,30);if(!m.length){box.innerHTML="<p>مفيش ريل بالاسم ده.</p>";return}m.forEach(x=>{const b=document.createElement("button");b.className="big soft";b.style.cssText="display:block;width:100%;text-align:right;margin:4px 0";b.textContent=(x.topic||"ريل")+" — @"+x.handle+(x.duration?" — "+Math.round(x.duration)+" ث":"");b.onclick=()=>pickReel(x);box.appendChild(b)})}
 function pickReel(x){if(!title.value)title.value=x.topic||"";
 var u=VOCAL+"?src="+encodeURIComponent(LIB+"assets/audio/"+x.file).replace(/%3A/g,":").replace(/%2F/g,"/")+"&back=studio";
 var m=document.getElementById("libMsg");m.textContent="بنفتح مزيل الموسيقى ويشيل الموسيقى لوحده…";
@@ -123,7 +122,7 @@ function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل:
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 11;
+var HAMSA_VERSION = 12;
 (function(){
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
