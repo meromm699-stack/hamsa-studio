@@ -49,10 +49,15 @@ jobs:
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
 
+      - name: Fetch scene images (Pollinations, free)
+        run: |
+          set -euo pipefail
+          python3 render/fetch_images.py --payload payload.json --outdir images
+
       - name: Render MP4
         run: |
           set -euo pipefail
-          python3 render/render.py --payload payload.json --out "out/$NAME.mp4" --fontsdir render/fonts | tee render-stats.json
+          python3 render/render.py --payload payload.json --out "out/$NAME.mp4" --fontsdir render/fonts --images-dir images | tee render-stats.json
 
       - name: Publish to renders branch
         run: |
