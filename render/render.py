@@ -1,25 +1,37 @@
 #!/usr/bin/env python3
 """Render a Hamsa reel (1080x1920 MP4) from an n8n render_payload.
 
-ffmpeg + libass only. Each scene becomes an animated dark gradient, the Arabic
-on-screen text is burned with libass (correct harakat and letter joining) using
-Noto Naskh Arabic, timings come from scene start_at/end_at when present,
-otherwise from seconds. Silent AAC track is added so players behave.
+ffmpeg + libass only.
+- background: Hamsa palette gradient (emerald / sand / clay family) + a very
+  subtle Islamic star lattice + fine grain
+- text: burned with libass (correct Arabic joining and harakat) in Noto Naskh
+  Arabic, sized so the longest line fills ~78% of the frame width, max 3 lines,
+  vertically centred, with a 0.4s fade+scale-in and a 0.3s fade-out
+- timings from scene start_at/end_at (fallback: seconds)
+- silent AAC track
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
+# Hamsa palette: emerald / sand / clay, all dark enough for white text
 PALETTES = [
-    ("0x0B1220", "0x1B3A4B"),
-    ("0x101B2E", "0x243B55"),
-    ("0x0E1B1E", "0x1F3D3A"),
-    ("0x141026", "0x2A2447"),
-    ("0x1A1113", "0x3A2530"),
-    ("0x07131C", "0x123A4A"),
+    ("0x0A241E", "0x11402F"),  # emerald deep
+    ("0x10322A", "0x17483A"),  # emerald mid
+    ("0x0D2C26", "0x134639"),  # teal emerald
+    ("0x1B2620", "0x28382E"),  # sage
+    ("0x262014", "0x342D1F"),  # sand dark
+    ("0x2C1F18", "0x3C2A21"),  # clay dark
 ]
+
+MARKS = "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0653\u0654\u0655\u0670\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc\u06dd\u06de\u06df\u06e0\u06e1\u06e2\u06e3\u06e4\u06e5\u06e6\u06e7\u06e8\u06e9\u06ea\u06eb\u06ec\u06ed"
+
+
+def visible_len(text):
+    return len("".join(ch for ch in str(text) if ch not in MARKS))
 
 
 def run(cmd):
@@ -31,37 +43,60 @@ def run(cmd):
     return r
 
 
-def wrap_text(text, max_chars):
+def measure_width(text, fontsdir, font_name, tmpdir, fs=100):
+    """Render the line through libass at fs=100 on a wide canvas and measure it."""
+    safe = ass_escape(text).replace("\\", "/")
+    probe = os.path.join(tmpdir, "probe.ass")
+    png = os.path.join(tmpdir, "probe.png")
+    with open(probe, "w", encoding="utf-8") as fh:
+        fh.write(f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: 3000
+PlayResY: 400
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Probe,{font_name},{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.00,Probe,,0,0,0,,{safe}
+""")
+    subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+         "-i", "color=c=black:s=3000x400:d=1", "-frames:v", "1",
+         "-vf", f"ass={probe}:fontsdir={fontsdir}", png],
+        capture_output=True, text=True,
+    )
+    r = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", png, "-vf", "bbox", "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    found = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", r.stderr)
+    return int(found[-1][0]) if found else None
+
+
+def split_lines(text, n):
     words = str(text).split()
+    if n <= 1 or len(words) <= 1:
+        return [str(text)]
+    total = sum(visible_len(w) for w in words) + len(words) - 1
+    target = total / n
     lines, cur = [], ""
-    for w in words:
+    for i, w in enumerate(words):
         cand = (cur + " " + w).strip()
-        if visible_len(cand) <= max_chars or not cur:
-            cur = cand
-        else:
+        remaining_words = len(words) - i
+        remaining_lines = n - len(lines) - 1
+        if cur and visible_len(cand) > target and remaining_lines > 0 and remaining_words >= remaining_lines:
             lines.append(cur)
             cur = w
+        else:
+            cur = cand
     if cur:
         lines.append(cur)
     return lines
-
-
-MARKS = "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0653\u0654\u0655\u0670\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc\u06dd\u06de\u06df\u06e0\u06e1\u06e2\u06e3\u06e4\u06e5\u06e6\u06e7\u06e8\u06e9\u06ea\u06eb\u06ec\u06ed"
-
-
-def visible_len(text):
-    return len("".join(ch for ch in str(text) if ch not in MARKS))
-
-
-def pick_fontsize(text):
-    n = visible_len(text)
-    if n <= 18:
-        return 96
-    if n <= 28:
-        return 84
-    if n <= 40:
-        return 72
-    return 62
 
 
 def ass_time(t):
@@ -72,14 +107,7 @@ def ass_time(t):
 
 
 def ass_escape(text):
-    return (
-        str(text)
-        .replace("\\", "/")
-        .replace("{", "(")
-        .replace("}", ")")
-        .replace("\n", " ")
-        .strip()
-    )
+    return str(text).replace("\\", "/").replace("{", "(").replace("}", ")").replace("\n", " ").strip()
 
 
 def scene_timings(scenes):
@@ -93,41 +121,65 @@ def scene_timings(scenes):
     return out
 
 
-def build_ass(scenes, times, handle, font_name, path):
+def build_ass(scenes, times, handle, font_name, path, fontfile, tmpdir, W, H, hook=""):
     header = f"""[Script Info]
 ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1920
+PlayResX: {W}
+PlayResY: {H}
 WrapStyle: 2
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Hamsa,{font_name},96,&H00FFFFFF,&H00FFFFFF,&H00202020,&H90000000,0,0,0,0,100,100,0,0,1,4,3,5,90,90,90,1
-Style: Handle,DejaVu Sans,36,&H99FFFFFF,&H99FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,120,1
+Style: Hamsa,{font_name},110,&H00FFFFFF,&H00FFFFFF,&H00101412,&H90000000,0,0,0,0,100,100,0,0,1,5,4,5,60,60,60,1
+Style: Handle,DejaVu Sans,30,&H80FFFFFF,&H80FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,60,60,100,1
+Style: Hook,{font_name},44,&H005CB4E2,&H005CB4E2,&H00140C06,&H90000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,288,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    lines = [header]
+    target_w = 0.78 * W
+    cache = {}
+    out = [header]
     for scene, (start, end) in zip(scenes, times):
-        text = ass_escape(scene.get("on_screen_text") or "")
-        if not text:
+        raw = ass_escape(scene.get("on_screen_text") or "")
+        if not raw:
             continue
-        fs = pick_fontsize(text)
-        wrapped = wrap_text(text, 20 if fs >= 84 else 26)
-        body = "\\N".join(wrapped)
-        lines.append(
-            f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Hamsa,,0,0,0,,"
-            f"{{\\fs{fs}}}{body}\n"
+        vis = visible_len(raw)
+        n_lines = 1 if vis <= 13 else (2 if vis <= 30 else 3)
+        lines = split_lines(raw, n_lines)
+        widths = []
+        for ln in lines:
+            if ln not in cache:
+                cache[ln] = measure_width(ln, os.path.dirname(fontfile) or ".", font_name, tmpdir) or 1
+            widths.append(cache[ln])
+        widest = max(widths)
+        fs = int(target_w * 100 / widest) if widest else 110
+        max_by_height = int((0.62 * H) / (1.45 * len(lines)))
+        fs = max(48, min(fs, max_by_height, 480))
+        body = "\\N".join(lines)
+        tag = (
+            f"{{\\fs{fs}\\fad(400,300)\\fscx96\\fscy96"
+            f"\\t(0,400,\\fscx100\\fscy100)}}"
+        )
+        out.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Hamsa,,0,0,0,,{tag}{body}\n")
+    if hook:
+        total = times[-1][1] if times else 1
+        hook_txt = ass_escape(hook)
+        hook_lines = split_lines(hook_txt, 2) if visible_len(hook_txt) > 34 else [hook_txt]
+        hw = max(measure_width(l, os.path.dirname(fontfile) or ".", font_name, tmpdir) or 1 for l in hook_lines)
+        hfs = int((0.74 * W) * 100 / hw)
+        hfs = max(34, min(hfs, 72))
+        hook_txt = "\\N".join(hook_lines)
+        out.append(
+            f"Dialogue: 0,{ass_time(0)},{ass_time(total)},Hook,,0,0,0,,"
+            f"{{\\fs{hfs}\\fad(500,400)}}{hook_txt}\n"
         )
     if handle:
         total = times[-1][1] if times else 1
-        lines.append(
-            f"Dialogue: 0,{ass_time(0)},{ass_time(total)},Handle,,0,0,0,,{ass_escape(handle)}\n"
-        )
+        out.append(f"Dialogue: 0,{ass_time(0)},{ass_time(total)},Handle,,0,0,0,,{ass_escape(handle)}\n")
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("".join(lines))
+        fh.write("".join(out))
     return path
 
 
@@ -136,8 +188,11 @@ def main():
     ap.add_argument("--payload", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--fontsdir", default="fonts")
+    ap.add_argument("--fontfile", default=None, help="TTF used to measure text width")
     ap.add_argument("--font-name", default="Noto Naskh Arabic")
+    ap.add_argument("--pattern", default=None)
     ap.add_argument("--handle", default=None)
+    ap.add_argument("--hook", default=None)
     ap.add_argument("--workdir", default=None)
     args = ap.parse_args()
 
@@ -151,6 +206,11 @@ def main():
     H = int(p.get("height") or 1920)
     FPS = int(p.get("fps") or 30)
     handle = args.handle if args.handle is not None else (p.get("handle") or "")
+    hook = args.hook if args.hook is not None else (p.get("hook") or "")
+
+    fontfile = args.fontfile or os.path.join(args.fontsdir, "NotoNaskhArabic-Regular.ttf")
+    if not os.path.exists(fontfile):
+        raise SystemExit(f"font not found: {fontfile}")
 
     times = scene_timings(scenes)
     total = round(times[-1][1], 2)
@@ -158,23 +218,41 @@ def main():
     workdir = args.workdir or os.path.join(os.path.dirname(os.path.abspath(args.out)), "_work")
     os.makedirs(workdir, exist_ok=True)
     ass_path = os.path.join(workdir, "reel.ass")
-    build_ass(scenes, times, handle, args.font_name, ass_path)
+    build_ass(scenes, times, handle, args.font_name, ass_path, fontfile, workdir, W, H, hook)
 
+    pattern = args.pattern
+    if pattern is None:
+        cand = os.path.join(os.path.dirname(fontfile), "..", "pattern.png")
+        pattern = cand if os.path.exists(cand) else None
+
+    n = len(times)
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
     for i, (start, end) in enumerate(times):
         dur = max(round(end - start, 2), 0.5)
         c0, c1 = PALETTES[i % len(PALETTES)]
         cmd += ["-f", "lavfi", "-i",
-                f"gradients=s={W}x{H}:c0={c0}:c1={c1}:speed=0.015:d={dur}:r={FPS}"]
-    n = len(times)
+                f"gradients=s={W}x{H}:c0={c0}:c1={c1}:speed=0.008:d={dur}:r={FPS}"]
+    idx = n
+    if pattern and os.path.exists(pattern):
+        cmd += ["-loop", "1", "-framerate", str(FPS), "-t", str(total), "-i", pattern]
+        pat_idx = idx
+        idx += 1
+    else:
+        pat_idx = None
+    audio_idx = idx
     cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+
     concat_inputs = "".join(f"[{i}:v]" for i in range(n))
-    fc = (
-        f"{concat_inputs}concat=n={n}:v=1:a=0[bg];"
-        f"[bg]ass={ass_path}:fontsdir={args.fontsdir}[txt];"
-        f"[txt]fade=t=in:st=0:d=0.4,fade=t=out:st={max(total-0.6,0)}:d=0.6[v]"
-    )
-    cmd += ["-filter_complex", fc, "-map", "[v]", "-map", f"{n}:a",
+    fc = f"{concat_inputs}concat=n={n}:v=1:a=0[bg];"
+    last = "[bg]"
+    if pat_idx is not None:
+        fc += f"[bg][{pat_idx}:v]overlay=shortest=1[ov];"
+        last = "[ov]"
+    fc += f"{last}noise=alls=4:allf=t+u[gr];"
+    fc += f"[gr]ass={ass_path}:fontsdir={args.fontsdir}[txt];"
+    fc += f"[txt]fade=t=in:st=0:d=0.4,fade=t=out:st={max(total-0.6,0)}:d=0.6[v]"
+
+    cmd += ["-filter_complex", fc, "-map", "[v]", "-map", f"{audio_idx}:a",
             "-t", str(total), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-pix_fmt", "yuv420p", "-r", str(FPS),
             "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", args.out]
@@ -197,6 +275,7 @@ def main():
         "scenes": len(scenes),
         "total_seconds": p.get("total_seconds"),
         "captions": len(p.get("captions") or []),
+        "pattern": bool(pat_idx is not None),
     }, ensure_ascii=False))
 
 
