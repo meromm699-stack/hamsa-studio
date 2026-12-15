@@ -157,7 +157,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not raw:
             continue
         scene_norm = normalize(raw)
-        if i == 0 and hook_norm and len(scene_norm) >= 8 and (scene_norm in hook_norm or hook_norm in scene_norm):
+        if hook_norm and len(scene_norm) >= 8 and (scene_norm in hook_norm or hook_norm in scene_norm):
             continue
         if (i + 1) % 3 == 0:            # كل مشهد تالت: صورة بدون كلام
             continue
@@ -193,8 +193,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         hfs = max(34, chosen_fs or target)
         hook_txt = "\\N".join(chosen)
         out.append(
-            f"Dialogue: 0,{ass_time(0)},{ass_time(total)},Hook,,0,0,0,,"
-            f"{{\\an8\\pos({W // 2},{int(H * 0.10)})\\fs{hfs}\\fad(500,400)}}{hook_txt}\n"
+            f"Dialogue: 0,{ass_time(0)},{ass_time(min(3.2, total))},Hook,,0,0,0,,"
+            f"{{\\an8\\pos({W // 2},{int(H * 0.10)})\\fs{hfs}\\fad(400,400)}}{hook_txt}\n"
         )
     if handle:
         total = times[-1][1] if times else 1
