@@ -148,14 +148,27 @@ const d=db.transaction("f","readwrite");d.objectStore("f").delete("reel");try{hi
 function searchLib(){location.href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio"}
 function show(t){out.textContent=t}
 function suggest(){show("اقتراحات نجاح: هوك وجع محدد من أول ثانية، ألوان "+picked.colors.join("، ")+"، مدة "+picked.duration+"، صوت "+picked.nature+"، غلاف كلمتين، ودعوة ابعتيه لحد محتاجه.")}
-function make(){show("طلبك جاهز للورك فلو:\n"+JSON.stringify(data(),null,2)+"\n\nاربطي وصلة الاستوديو من التطبيق هنا في Muse، أو ابعتي الطلب ده لمصنع الريلز في n8n.")}
+function make(){
+/* الاستوديو بيجهّز الطلب بس — مفيش هنا كود بيولّد الريل. بنقولها بوضوح بدل ما يبان إنه باظ. */
+var req=data();
+var audioEl=document.getElementById("audio");
+var hasAudio=!!(audioEl&&audioEl.files&&audioEl.files.length);
+show("الطلب اتجهّز ✅ — لكن توليد الريل نفسه مش متوصل بالتطبيق بعد.\n\n"+
+"المطلوب عشان الريل يتعمل: وصلة مصنع الريلز (n8n أو Muse) تتوصل بالاستوديو. لحد ما تتوصل، مفيش زرار هنا بيطلّع فيديو.\n\n"+
+"الصوت النضيف: "+(hasAudio?("موجود — "+audioEl.files[0].name):"مش موجود")+"\n\n"+
+"الطلب:\n"+JSON.stringify(req,null,2));
+var box=document.getElementById("out");
+var b=document.createElement("button");b.type="button";b.textContent="انسخي الطلب";
+b.style.cssText="display:block;margin:10px 0 0;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer";
+b.onclick=function(){var t=JSON.stringify(req,null,2);try{navigator.clipboard.writeText(t).then(function(){b.textContent="✓ اتنسخ"},function(){b.textContent="مقدرناش ننسخ"})}catch(e){b.textContent="مقناش ننسخ"}};
+box.appendChild(b);}
 function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل: "+JSON.stringify(data()))}
 </script>
 <script>
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 13;
+var HAMSA_VERSION = 14;
 (function(){
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
