@@ -307,8 +307,9 @@ function syncPreview(){
   if(s2) s2.classList.add("done");
   if(s3) s3.classList.add("done");
   if(s4) s4.classList.add("done");
+  /* الزرار عمره ما بيبقى مقفول — لو الآية ناقصة بيظهر بانر عند الضغط */
   var go=$("#go");
-  if(go&&!busy) go.disabled=(n<5)||!hookUrl();
+  if(go&&!busy) go.disabled=false;
 }
 function save(){ try{ localStorage.setItem("hamsa-identity",JSON.stringify(picked)); }catch(e){} }
 try{ var st=JSON.parse(localStorage.getItem("hamsa-identity")||"{}"); Object.keys(st).forEach(function(k){ if(k in picked) picked[k]=st[k]; }); }catch(e){}
@@ -397,7 +398,7 @@ function setState(st){
   else if(st==="rendering"){ busy=true; go.disabled=true; go.textContent="بيترندر…"; setStatus('<span class="spin"></span> <span id="statusText">بنجهّز الفيديو، ثانية ونخلص</span>'); }
   else if(st==="done"){ busy=false; go.disabled=false; go.textContent="ريل تاني"; setStatus('<span class="dot" style="color:var(--p-600)"></span> <span id="statusText">الريل جاهز</span>'); }
   else if(st==="failed"){ busy=false; go.disabled=false; go.textContent="جرّبي تاني"; setStatus('<span class="dot" style="color:var(--d-600)"></span> <span id="statusText">حصلت مشكلة</span>'); }
-  else if(st==="nowebhook"){ busy=false; go.disabled=true; go.textContent="مش متوصل"; setStatus('<span class="dot" style="color:var(--s-700)"></span> <span id="statusText">محتاج ربط الـwebhook</span>'); }
+  else if(st==="nowebhook"){ busy=false; go.disabled=false; go.textContent="اعملي الريل"; setStatus('<span class="dot" style="color:var(--s-700)"></span> <span id="statusText">محتاج ربط الـwebhook</span>'); }
   else { busy=false; go.disabled=false; go.textContent="اعملي الريل"; setStatus('<span class="dot" style="color:var(--p-600)"></span> <span id="statusText">جاهز</span>'); }
 }
 function skeleton(){
@@ -564,7 +565,7 @@ window.addEventListener('appinstalled',hide);
 </script>
 <script>
 /* التحديث: الشريط بيطلع بس لو فيه نسخة أحدث فعلًا. «حدّث دلوقتي» بيمسح كاش النسخة القديمة ويريلود مرة واحدة. */
-var HAMSA_VERSION = 23;
+var HAMSA_VERSION = 24;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
