@@ -285,10 +285,62 @@ function searchLib(){location.href="https://meromm699-stack.github.io/maktabat-h
 function show(t){out.textContent=t}
 function suggest(){show("اقتراحات نجاح: هوك وجع محدد من أول ثانية، ألوان "+picked.colors.join("، ")+"، مدة "+picked.duration+"، صوت "+picked.nature+"، غلاف كلمتين، ودعوة ابعتيه لحد محتاجه.")}
 /* الكابشن والوصف والهاشتاجات — من حقول الرد، كل واحد بزرار نسخ */
+/* ====== تنزيل الكل: zip من غير أي مكتبة (stored) ====== */
+var CRC_T=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++){c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1)}t[n]=c>>>0}return t})();
+function crc32(u8){var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++){c=CRC_T[(c^u8[i])&0xFF]^(c>>>8)}return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  files.forEach(function(f){
+    var nb=enc.encode(f.name),data=f.data,crc=crc32(data);
+    var lh=new Uint8Array(30+nb.length),dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,0,true);dv.setUint16(10,0,true);dv.setUint16(12,0,true);
+    dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
+    dv.setUint16(26,nb.length,true);dv.setUint16(28,0,true);lh.set(nb,30);
+    parts.push(lh,data);
+    var cd=new Uint8Array(46+nb.length),d2=new DataView(cd.buffer);
+    d2.setUint32(0,0x02014b50,true);d2.setUint16(4,20,true);d2.setUint16(6,20,true);d2.setUint16(8,0x0800,true);
+    d2.setUint16(10,0,true);d2.setUint16(12,0,true);d2.setUint16(14,0,true);
+    d2.setUint32(16,crc,true);d2.setUint32(20,data.length,true);d2.setUint32(24,data.length,true);
+    d2.setUint16(28,nb.length,true);d2.setUint16(30,0,true);d2.setUint16(32,0,true);
+    d2.setUint16(34,0,true);d2.setUint16(36,0,true);d2.setUint32(38,0,true);d2.setUint32(42,offset,true);
+    cd.set(nb,46);central.push(cd);
+    offset+=lh.length+data.length;
+  });
+  var cdSize=central.reduce(function(a,b){return a+b.length},0);
+  var eo=new Uint8Array(22),d3=new DataView(eo.buffer);
+  d3.setUint32(0,0x06054b50,true);d3.setUint16(8,files.length,true);d3.setUint16(10,files.length,true);
+  d3.setUint32(12,cdSize,true);d3.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[eo]),{type:"application/zip"});
+}
+function slugName(t){
+  var x=String(t||"").trim().replace(/[\\/:*?"<>|#]+/g," ").replace(/\s+/g,"-").replace(/^-+|-+$/g,"");
+  return (x||"hamsa-reel").slice(0,40);
+}
+var lastTexts={cap:"",desc:"",tags:""};
+async function makeBundle(){
+  var base=slugName(val("title")),files=[];
+  var au=document.getElementById("audio");
+  if(au&&au.files&&au.files[0]){
+    try{ var ab=await au.files[0].arrayBuffer(); var nm=au.files[0].name||"audio.mp3"; var ext=(nm.split(".").pop()||"mp3").toLowerCase(); if(["mp3","wav","m4a","ogg"].indexOf(ext)<0) ext="mp3"; files.push({name:base+"."+ext,data:new Uint8Array(ab)}); }catch(e){}
+  }
+  if(lastVideo){
+    try{ var vr=await fetch(lastVideo); if(vr.ok){ var vb=await vr.arrayBuffer(); files.push({name:base+".mp4",data:new Uint8Array(vb)}); } }catch(e){}
+  }
+  var txt="الكابشن:\n"+(lastTexts.cap||"")+"\n\nالوصف:\n"+(lastTexts.desc||"")+"\n\nالهاشتاجات:\n"+(lastTexts.tags||"")+"\n";
+  files.push({name:base+".txt",data:new TextEncoder().encode(txt)});
+  return {blob:zipStore(files),base:base,count:files.length};
+}
+window.__makeBundle=makeBundle;
+async function downloadAll(){
+  var b=await makeBundle();
+  var a=document.createElement("a");a.href=URL.createObjectURL(b.blob);a.download=b.base+".zip";a.click();
+}
 function paintTexts(box,j){
 var p=(j&&j.plan&&typeof j.plan==="object")?j.plan:{};
 var cap=p.caption||p.caption_post||j.caption||"", desc=p.description||j.description||"", tags=p.hashtags||j.hashtags||"";
 if(Array.isArray(tags)) tags=tags.join(" ");
+lastTexts={cap:cap,desc:desc,tags:tags};
 if(!cap&&!desc&&!tags) return;
 var h='<div class="txs">';
 if(cap) h+='<div class="txrow"><div class="txlab">الكابشن</div><p class="txv">'+esc(cap)+'</p><button class="cpbtn" type="button" data-t="cap">⧉ انسخي الكابشن</button></div>';
@@ -296,7 +348,10 @@ if(desc) h+='<div class="txrow"><div class="txlab">الوصف</div><p class="txv
 if(tags){var arr=String(tags).split(/\s+/).filter(Boolean);
 h+='<div class="txrow"><div class="txlab">الهاشتاجات</div><div class="tags">'+arr.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join("")+'</div><button class="cpbtn" type="button" data-t="tags">⧉ انسخي الهاشتاجات</button></div>';}
 h+='</div>';
+h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="cpbtn" type="button" id="dlAll" style="background:#0f766e;color:#fff;border-color:#0f766e">⬇ نزّلي الكل</button><button class="cpbtn" type="button" id="cpCap">⧉ انسخي الكابشن</button></div>';
 box.insertAdjacentHTML("beforeend",h);
+var da=box.querySelector("#dlAll"); if(da) da.onclick=function(){ downloadAll(); };
+var cc=box.querySelector("#cpCap"); if(cc) cc.onclick=function(){ var o=cc.textContent; try{navigator.clipboard.writeText(cap).then(function(){cc.textContent="✓ اتنسخ";setTimeout(function(){cc.textContent=o},1500)},function(){cc.textContent="مقدرناش ننسخ"})}catch(e){} };
 box.querySelectorAll(".cpbtn").forEach(function(b){
   b.onclick=function(){
     var k=b.getAttribute("data-t"), t=k==="cap"?cap:(k==="desc"?desc:tags);
@@ -422,7 +477,7 @@ function ask(){
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 31;
+var HAMSA_VERSION = 32;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
