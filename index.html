@@ -124,6 +124,12 @@ table.scenes tr:last-child td{border-bottom:0}
 details.more{border-top:1px solid var(--n-100);margin-top:12px;padding-top:10px}
 details.more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--p-700)}
 .hidden{display:none!important}
+
+.txrow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;border-top:1px dashed var(--n-200);padding:10px 0}
+.txrow:first-child{border-top:0}
+.txlab{flex:0 0 74px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.txv{flex:1;min-width:120px;margin:0;font-size:13px;color:var(--ink);line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{flex:1;min-width:120px;display:flex;gap:5px;flex-wrap:wrap}
 </style></head><body>
 <header class="appbar"><div class="appbar-in">
   <div class="brand"><div class="logo">ه</div><div><div class="brand-t">همسة</div><div class="brand-s">مصنع الريلز</div></div></div>
@@ -428,20 +434,41 @@ function resultCard(kind,url,plan){
       '<div class="acts"><a class="btn btn-primary btn-sm" href="'+url+'" download="hamsa-reel.mp4">⬇ نزّلي الفيديو</a>'+
       '<button class="btn btn-ghost btn-sm" type="button" id="rcCopy">⧉ انسخي الكابشن</button>'+
       '<button class="btn btn-ghost btn-sm" type="button" id="rcAgain">↻ ريل تاني</button></div></div></div>'+
-      '<p style="font-size:11.5px;color:var(--p-700);margin:8px 0 0">الرندر متوصل · الفيديو جاهز للتحميل</p>';
+      '<p style="font-size:11.5px;color:var(--p-700);margin:8px 0 0">الرندر متوصل · الفيديو جاهز للتحميل</p><div id="textsBox"></div>';
   } else {
     box.innerHTML='<div class="result planonly"><div class="thumb"></div>'+
       '<div style="flex:1"><div class="t">خطة جاهزة</div><div class="s">الخطة والكابشن جاهزين</div>'+
       '<div class="acts"><button class="btn btn-primary btn-sm" type="button" id="rcCopy">⧉ انسخي الكابشن</button>'+
       '<button class="btn btn-ghost btn-sm" type="button" id="rcPlan">⬇ نزّلي الخطة</button>'+
       '<button class="btn btn-ghost btn-sm" type="button" id="rcAgain">↻ ريل تاني</button></div></div></div>'+
-      '<p style="font-size:11.5px;color:var(--s-700);margin:8px 0 0">الرندر مش متفعّل — الخطة والكابشن شغالين عادي</p>';
+      '<p style="font-size:11.5px;color:var(--s-700);margin:8px 0 0">الرندر مش متفعّل — الخطة والكابشن شغالين عادي</p><div id="textsBox"></div>';
   }
   var c=$("#rcCopy"); if(c) c.onclick=function(){ copyCaption(); };
   var a=$("#rcAgain"); if(a) a.onclick=function(){ var b=$("#resultBox"); if(b) b.innerHTML=""; var p=$("#planBody"); if(p) p.innerHTML='<div class="empty"><div class="ic">🎬</div>لسه مفيش خطة — اكتبي آية جديدة ودوسي «اعملي الريل».</div>'; window.scrollTo({top:0,behavior:"smooth"}); };
   var d=$("#rcPlan"); if(d) d.onclick=function(){ downloadPlan(); };
   /* على الموبايل بنوّديها على النتيجة على طول */
   try{ if(window.innerWidth<=960){ setTimeout(function(){ var el=document.getElementById("resultBox"); if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },250); } }catch(e){}
+}
+/* الكابشن والوصف والهاشتاجات — من حقول الرد، وكل واحد ليه زرار نسخ */
+function paintTexts(p){
+  var box=$("#textsBox"); if(!box) return;
+  p=p||{};
+  var cap=p.caption||p.caption_post||"", desc=p.description||"", tags=p.hashtags||p.tags||"";
+  if(Array.isArray(tags)) tags=tags.join(" ");
+  var h="";
+  if(cap) h+='<div class="txrow"><div class="txlab">الكابشن</div><p class="txv">'+esc(cap)+'</p><button class="btn btn-ghost btn-sm" type="button" data-copy="cap">⧉ انسخي الكابشن</button></div>';
+  if(desc) h+='<div class="txrow"><div class="txlab">الوصف</div><p class="txv">'+esc(desc)+'</p><button class="btn btn-ghost btn-sm" type="button" data-copy="desc">⧉ انسخي الوصف</button></div>';
+  if(tags){ var arr=String(tags).split(/\s+/).filter(Boolean);
+    h+='<div class="txrow"><div class="txlab">الهاشتاجات</div><div class="tags">'+arr.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("")+'</div><button class="btn btn-ghost btn-sm" type="button" data-copy="tags">⧉ انسخي الهاشتاجات</button></div>'; }
+  box.innerHTML=h;
+  box.querySelectorAll("[data-copy]").forEach(function(b){
+    b.onclick=function(){
+      var k=b.getAttribute("data-copy");
+      var txt=k==="cap"?cap:(k==="desc"?desc:tags);
+      if(!txt) return;
+      try{ navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ ✅"); },function(){ toast("مقدرناش ننسخ"); }); }catch(e){ toast("مقدرناش ننسخ"); }
+    };
+  });
 }
 function copyCaption(){
   var txt=(lastPlan&&lastPlan.caption)||($("#caption")&&$("#caption").value)||capLine();
@@ -477,8 +504,8 @@ function applyPlan(j){
   if(capPost){ var ct=$("#capText"); if(ct) ct.textContent=capPost; var cp=$("#caption"); if(cp&&!cp.dataset.touched) cp.value=capPost+"\n"+tags; var pc=$("#phoneCap"); if(pc) pc.textContent=capPost; }
   var sub=$("#planSub"); if(sub) sub.textContent="وصلت من مصنع الريلز";
   var vid=findVideo(j);
-  if(vid){ lastVideo=vid; resultCard("video",vid,p); setState("done"); }
-  else { resultCard("plan",null,p); setState("done"); setStatus('<span class="dot" style="color:var(--s-700)"></span> <span id="statusText">الخطة جاهزة</span>'); }
+  if(vid){ lastVideo=vid; resultCard("video",vid,p); paintTexts(p); setState("done"); }
+  else { resultCard("plan",null,p); paintTexts(p); setState("done"); setStatus('<span class="dot" style="color:var(--s-700)"></span> <span id="statusText">الخطة جاهزة</span>'); }
 }
 
 /* ====== الطلب ====== */
@@ -571,7 +598,7 @@ window.addEventListener('appinstalled',hide);
 </script>
 <script>
 /* التحديث: الشريط بيطلع بس لو فيه نسخة أحدث فعلًا. «حدّث دلوقتي» بيمسح كاش النسخة القديمة ويريلود مرة واحدة. */
-var HAMSA_VERSION = 26;
+var HAMSA_VERSION = 27;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
