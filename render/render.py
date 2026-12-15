@@ -157,7 +157,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not raw:
             continue
         scene_norm = normalize(raw)
-        if hook_norm and len(scene_norm) >= 8 and (scene_norm in hook_norm or hook_norm in scene_norm):
+        if i == 0 and hook_norm and len(scene_norm) >= 8 and (scene_norm in hook_norm or hook_norm in scene_norm):
             continue
         if (i + 1) % 3 == 0:            # كل مشهد تالت: صورة بدون كلام
             continue
