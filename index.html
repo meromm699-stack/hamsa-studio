@@ -49,6 +49,26 @@ a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radi
 
 <section><h2>خطوات الريل</h2><ol class="steps"><li>اختاري الريل من المكتبة</li><li>شيل الموسيقى</li><li>اختاري الألوان والشخصية والخط والإطار</li><li>دوسي اعملي الريل</li><li>راجعي الخطة والكلمات</li><li>انشري بعد مراجعتك</li></ol></section>
 </main>
+<div id="stInstall" dir="rtl" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;max-width:92vw;align-items:center;gap:6px;background:#ccfbf1;color:#0f3d3e;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-family:inherit;font-size:15px;line-height:1.4">
+<button id="stInstallBtn" type="button" style="all:unset;white-space:nowrap;cursor:pointer;padding:8px 6px;font-weight:700;color:inherit;-webkit-tap-highlight-color:transparent">📲 ثبّتي التطبيق</button>
+<button id="stInstallX" type="button" aria-label="إغلاق" style="all:unset;cursor:pointer;padding:6px 10px;font-size:18px;opacity:.75;color:inherit;-webkit-tap-highlight-color:transparent">✕</button>
+</div>
+<script>(function(){
+var bar=document.getElementById('stInstall'),btn=document.getElementById('stInstallBtn'),x=document.getElementById('stInstallX'),dp=null;
+function hide(){bar.style.display='none';}
+function installed(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}}
+function dismissed(){try{return +localStorage.getItem('stInstallHide')>Date.now();}catch(e){return false;}}
+if(installed())return;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!dismissed()&&!installed())bar.style.display='flex';});
+/* على الآيفون مفيش beforeinstallprompt — بنوري البطاقة وإحنا بنشرح خطوات التثبيت من Safari */
+try{ if(!/android/i.test(navigator.userAgent)&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!dismissed()&&!installed()) bar.style.display='flex'; }catch(e){}
+btn.addEventListener('click',function(){
+  if(dp){ dp.prompt(); dp=null; hide(); return; }
+  alert('على الآيفون: من Safari دوسي زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية».');
+});
+x.addEventListener('click',function(){hide();try{localStorage.setItem('stInstallHide',String(Date.now()+3*864e5));}catch(e){}});
+window.addEventListener('appinstalled',hide);
+})();</script>
 <script>
 const choices={
 
@@ -103,7 +123,7 @@ function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل:
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 9;
+var HAMSA_VERSION = 10;
 (function(){
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
