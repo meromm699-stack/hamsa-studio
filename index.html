@@ -48,6 +48,7 @@ a.btn,button.big{display:block;width:100%;text-align:center;border:0;border-radi
 </div>
 <p style="font-size:12px;opacity:.7;margin:6px 2px 0">المعاينة بتتغيّر مع كل اختيار — الخط والإطار والألوان.</p></section>
 <section><h2>ملاحظاتك</h2><textarea id="notes" rows="3" placeholder="ملاحظات بسيطة"></textarea>
+<p id="hookState" style="font-size:13px;font-weight:800;margin:8px 0 0"></p>
 <button class="big soft" onclick="suggest()">اقتراحات نجاح ليكي</button>
 <button class="big teal" onclick="make()">اعملي الريل</button></section>
 
@@ -77,6 +78,16 @@ x.addEventListener('click',function(){hide();try{localStorage.setItem('stInstall
 window.addEventListener('appinstalled',hide);
 })();</script>
 <script>
+/* ============================================================
+   الإعداد الوحيد اللي محتاج لينك: webhook مصنع الريلز في n8n
+   حطّي اللينك بين العلامتين "" وهيشتغل على طول. للتجربة بس:
+   زوّدي ?n8n=<اللينك> في رابط الصفحة.
+   ============================================================ */
+const N8N_WEBHOOK = "";
+function hookUrl(){try{var p=new URLSearchParams(location.search).get("n8n");if(p)return p}catch(e){}return N8N_WEBHOOK}
+function paintHook(){var el=document.getElementById("hookState");if(!el)return;var u=hookUrl();
+el.textContent=u?"مصنع الريلز (n8n) موصول ✅":"مصنع الريلز (n8n) مش موصول — الزرار مش هيولّد ريل لحد ما اللينك يتحط";
+el.style.color=u?"#0f766e":"#b45309";}
 const choices={
 
 character:[["محجبة من غير وش"],["محجبة من الضهر"],["إيدين بس"],["من غير شخصية"],["شخصيتي المرفوعة"]],
@@ -124,6 +135,7 @@ document.querySelectorAll("[data-group]").forEach(box=>{
 });
 try{Object.assign(picked,JSON.parse(localStorage.getItem("hamsa-identity")||"{}"))}catch(e){}
 try{drawPreview()}catch(e){}
+try{paintHook()}catch(e){}
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
 var LIB="https://meromm699-stack.github.io/maktabat-hamsa/",VOCAL="https://meromm699-stack.github.io/hamsat-vocal/",libReels=[];
 fetch(LIB+"data.json").then(r=>r.json()).then(d=>{libReels=(d.reels||[]).filter(x=>x.file);drawLib()}).catch(()=>{document.getElementById("libList").innerHTML='<p>مقدرناش نحمّل المكتبة دلوقتي. جرّبي تاني.</p>'});
@@ -148,27 +160,47 @@ const d=db.transaction("f","readwrite");d.objectStore("f").delete("reel");try{hi
 function searchLib(){location.href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio"}
 function show(t){out.textContent=t}
 function suggest(){show("اقتراحات نجاح: هوك وجع محدد من أول ثانية، ألوان "+picked.colors.join("، ")+"، مدة "+picked.duration+"، صوت "+picked.nature+"، غلاف كلمتين، ودعوة ابعتيه لحد محتاجه.")}
-function make(){
-/* الاستوديو بيجهّز الطلب بس — مفيش هنا كود بيولّد الريل. بنقولها بوضوح بدل ما يبان إنه باظ. */
-var req=data();
-var audioEl=document.getElementById("audio");
+async function make(){
+/* لو لينك n8n مش متحط، بنقولها صريح — الزرار مش بيوعد بحاجة مش موجودة */
+var u=hookUrl(),box=document.getElementById("out"),req=data(),audioEl=document.getElementById("audio");
 var hasAudio=!!(audioEl&&audioEl.files&&audioEl.files.length);
-show("الطلب اتجهّز ✅ — لكن توليد الريل نفسه مش متوصل بالتطبيق بعد.\n\n"+
-"المطلوب عشان الريل يتعمل: وصلة مصنع الريلز (n8n أو Muse) تتوصل بالاستوديو. لحد ما تتوصل، مفيش زرار هنا بيطلّع فيديو.\n\n"+
-"الصوت النضيف: "+(hasAudio?("موجود — "+audioEl.files[0].name):"مش موجود")+"\n\n"+
-"الطلب:\n"+JSON.stringify(req,null,2));
-var box=document.getElementById("out");
-var b=document.createElement("button");b.type="button";b.textContent="انسخي الطلب";
-b.style.cssText="display:block;margin:10px 0 0;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer";
-b.onclick=function(){var t=JSON.stringify(req,null,2);try{navigator.clipboard.writeText(t).then(function(){b.textContent="✓ اتنسخ"},function(){b.textContent="مقدرناش ننسخ"})}catch(e){b.textContent="مقناش ننسخ"}};
-box.appendChild(b);}
+if(!u){
+show("مصنع الريلز (n8n) مش موصول، فمفيش ريل هيتعمل دلوقتي.\n\n"+
+"المطلوب: لينك webhook من n8n يتحط في إعداد N8N_WEBHOOK في أول كود الصفحة.\n\n"+
+"الصوت النضيف: "+(hasAudio?("موجود — "+audioEl.files[0].name):"مش موجود")+"\n\nالطلب:\n"+JSON.stringify(req,null,2));
+var c=document.createElement("button");c.type="button";c.textContent="انسخي الطلب";
+c.style.cssText="display:block;margin:10px 0 0;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer";
+c.onclick=function(){try{navigator.clipboard.writeText(JSON.stringify(req,null,2)).then(function(){c.textContent="✓ اتنسخ"},function(){c.textContent="مقدرناش ننسخ"})}catch(e){}};
+box.appendChild(c);return;}
+var t0=Date.now();box.textContent="⏳ بيتم عمل الريل… (0 ث)";
+var tick=setInterval(function(){box.textContent="⏳ بيتم عمل الريل… ("+Math.round((Date.now()-t0)/1000)+" ث)"},1000);
+try{
+var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},120000);
+var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req),signal:ctl.signal});
+clearTimeout(to);
+var txt=await r.text(),j=null;try{j=JSON.parse(txt)}catch(e){}
+if(!r.ok){show("مصنع الريلز رد بخطأ ("+r.status+"). جرّبي تاني بعد شوية.\n\n"+txt.slice(0,300));return;}
+var vid=j&&(j.video_url||j.videoUrl||j.url||j.output||j.video||j.mp4||(j.data&&(j.data.video_url||j.data.url)));
+if(typeof vid==="string"&&/^https?:/i.test(vid)){
+show("خلص الريل ✅");
+var v=document.createElement("video");v.controls=true;v.src=vid;v.style.cssText="width:100%;border-radius:14px;margin-top:8px";box.appendChild(v);
+var a=document.createElement("a");a.href=vid;a.download="";a.textContent="⬇ نزّلي الريل";
+a.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(a);return;}
+var plan=j&&(j.scenes||j.plan||j.storyboard||(j.data&&(j.data.scenes||j.data.plan)));
+if(plan){show("الخطة وصلت ✅ (مفيش فيديو في الرد)");
+var pre=document.createElement("pre");pre.textContent=typeof plan==="string"?plan:JSON.stringify(plan,null,2);
+pre.style.cssText="white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;margin-top:8px;font-size:12.5px";box.appendChild(pre);return;}
+show("الرد وصل، بس مش فيه فيديو ولا خطة معروفة:\n"+txt.slice(0,800));
+}catch(e){
+show(e&&e.name==="AbortError"?"مصنع الريلز خد وقت أطول من دقيقتين. جرّبي تاني.":"مقدرناش نوصل لمصنع الريلز. اتأكدي من اللينك والنت.\n"+((e&&e.message)||""));
+}finally{clearInterval(tick);}}
 function ask(){show("طلب التعديل: "+chat.value+"\nسياق الريل: "+JSON.stringify(data()))}
 </script>
 <script>
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 14;
+var HAMSA_VERSION = 15;
 (function(){
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
