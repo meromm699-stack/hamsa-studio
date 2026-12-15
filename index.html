@@ -440,6 +440,8 @@ function resultCard(kind,url,plan){
   var c=$("#rcCopy"); if(c) c.onclick=function(){ copyCaption(); };
   var a=$("#rcAgain"); if(a) a.onclick=function(){ var b=$("#resultBox"); if(b) b.innerHTML=""; var p=$("#planBody"); if(p) p.innerHTML='<div class="empty"><div class="ic">🎬</div>لسه مفيش خطة — اكتبي آية جديدة ودوسي «اعملي الريل».</div>'; window.scrollTo({top:0,behavior:"smooth"}); };
   var d=$("#rcPlan"); if(d) d.onclick=function(){ downloadPlan(); };
+  /* على الموبايل بنوّديها على النتيجة على طول */
+  try{ if(window.innerWidth<=960){ setTimeout(function(){ var el=document.getElementById("resultBox"); if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },250); } }catch(e){}
 }
 function copyCaption(){
   var txt=(lastPlan&&lastPlan.caption)||($("#caption")&&$("#caption").value)||capLine();
@@ -569,7 +571,7 @@ window.addEventListener('appinstalled',hide);
 </script>
 <script>
 /* التحديث: الشريط بيطلع بس لو فيه نسخة أحدث فعلًا. «حدّث دلوقتي» بيمسح كاش النسخة القديمة ويريلود مرة واحدة. */
-var HAMSA_VERSION = 25;
+var HAMSA_VERSION = 26;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
