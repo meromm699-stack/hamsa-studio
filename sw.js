@@ -1,5 +1,5 @@
 // نسخة التطبيق: غيّري الرقم مع كل تحديث (وغيّريه كمان في version.json وفي meta app-version)
-const VER = '33';
+const VER = '34';
 const CACHE = 'basma-v' + VER;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {

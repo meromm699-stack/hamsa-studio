@@ -315,7 +315,7 @@ function zipStore(files){
 }
 function slugName(t){
   var x=String(t||"").trim().replace(/[\\/:*?"<>|#]+/g," ").replace(/\s+/g,"-").replace(/^-+|-+$/g,"");
-  return (x||"hamsa-reel").slice(0,40);
+  return x?("hamsa-reel-"+x).slice(0,60):"hamsa-reel";
 }
 var lastTexts={cap:"",desc:"",tags:""};
 var lastVideo=null;
@@ -479,7 +479,7 @@ function ask(){
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 33;
+var HAMSA_VERSION = 34;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
