@@ -65,9 +65,6 @@ a.btn:active,button.big:active{transform:scale(.995)}
 <section><h2>الريل</h2>
 <a class="btn teal" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio">مكتبة همسة</a>
 <div class="fld"><label for="title">الموضوع <b>*</b></label><input id="title" placeholder="إيه اللي الريل هيتكلم عنه؟"><small>أهم حقل — منه بيتعمل الهوك والخطة.</small></div>
-<div class="fld"><label for="sourceText">الآية أو النص <span>اختياري</span></label><textarea id="sourceText" rows="2" placeholder="لو عايزة آية أو نص معيّن"></textarea></div>
-<div class="fld"><label for="reciter">الصوت <span>اختياري</span></label><input id="reciter" placeholder="مين اللي بيقول؟ أو نوع الصوت"></div>
-<div class="fld"><label for="notes">ملاحظات <span>اختياري</span></label><textarea id="notes" rows="2" placeholder="أي حاجة تحبيها في الريل"></textarea></div>
 <div class="fld"><label for="audio">الصوت النضيف من المزيل</label><input type="file" accept="audio/*" id="audio"><small>لو رفعتي ريل هنا، بنشيل منه الموسيقى لوحدنا ونرجّعهالك نضيف.</small></div>
 <div id="gotBox"></div></section>
 
@@ -241,7 +238,7 @@ try{paintHook()}catch(e){}
 function data(){return{reel_title:title.value,reciter:reciter.value,notes:notes.value,...picked}}
 /* ====== حفظ حقول الفورم (عشان ما تضيعش لو رحنا للمزيل ورجعنا) ====== */
 (function(){
-  var ids=["title","sourceText","reciter","notes"];
+  var ids=["title"];
   function save(){ var o={}; ids.forEach(function(i){var e=document.getElementById(i); if(e)o[i]=e.value}); try{localStorage.setItem("hamsa-form",JSON.stringify(o))}catch(e){} }
   ids.forEach(function(i){ var e=document.getElementById(i); if(e) e.addEventListener("input",save); });
   try{ var o=JSON.parse(localStorage.getItem("hamsa-form")||"{}"); ids.forEach(function(i){ var e=document.getElementById(i); if(e&&o[i]&&!e.value) e.value=o[i]; }); }catch(e){}
@@ -479,7 +476,7 @@ function ask(){
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 34;
+var HAMSA_VERSION = 35;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
