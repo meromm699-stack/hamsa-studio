@@ -43,6 +43,16 @@ def run(cmd):
     return r
 
 
+def download_audio(url, workdir):
+    """Fetch the reel's voice track (e.g. a library mp3) into workdir."""
+    import urllib.request
+    dst = os.path.join(workdir, "voice" + (os.path.splitext(url.split("?")[0])[1] or ".mp3"))
+    req = urllib.request.Request(url, headers={"User-Agent": "hamsa-render/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as r, open(dst, "wb") as fh:
+        fh.write(r.read())
+    return dst
+
+
 def measure_width(text, fontsdir, font_name, tmpdir, fs=100):
     """Render the line through libass at fs=100 on a wide canvas and measure it."""
     safe = ass_escape(text).replace("\\", "/")
@@ -282,7 +292,20 @@ def main():
     else:
         pat_idx = None
     audio_idx = idx
-    cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+    audio_path = None
+    if p.get("audio_url"):
+        try:
+            audio_path = download_audio(str(p["audio_url"]), workdir)
+        except Exception as exc:  # noqa: BLE001 - fall back to silence
+            sys.stderr.write("audio download failed: %s\n" % exc)
+            audio_path = None
+    if audio_path:
+        a_start = float(p.get("audio_start") or 0)
+        cmd += ["-ss", "%.2f" % a_start, "-i", audio_path]
+        if p.get("audio_end"):
+            cmd += ["-t", "%.2f" % (float(p["audio_end"]) - a_start)]
+    else:
+        cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
 
     XF = 0.3
     fc = ";".join(seg_filters) + ";"
@@ -308,7 +331,13 @@ def main():
     total_out = round(sum(e - s0 for s0, e in times) - XF * max(n - 1, 0), 2)
     fc += f"[txt]fade=t=in:st=0:d=0.4,fade=t=out:st={max(total_out - 0.6, 0)}:d=0.6[v]"
 
-    cmd += ["-filter_complex", fc, "-map", "[v]", "-map", f"{audio_idx}:a",
+    if audio_path:
+        fc += (f";[{audio_idx}:a]aresample=44100,apad,"
+               f"afade=t=in:st=0:d=0.8,"
+               f"afade=t=out:st={max(total_out - 1.2, 0):.2f}:d=1.2[a]")
+    else:
+        fc += f";[{audio_idx}:a]anull[a]"
+    cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "[a]",
             "-t", str(total_out), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-pix_fmt", "yuv420p", "-r", str(FPS),
             "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", args.out]
@@ -332,6 +361,7 @@ def main():
         "total_seconds": p.get("total_seconds"),
         "captions": len(p.get("captions") or []),
         "pattern": bool(pat_idx is not None),
+        "audio": "voice" if audio_path else "silent",
     }, ensure_ascii=False))
 
 
