@@ -332,9 +332,12 @@ def main():
     fc += f"[txt]fade=t=in:st=0:d=0.4,fade=t=out:st={max(total_out - 0.6, 0)}:d=0.6[v]"
 
     if audio_path:
-        fc += (f";[{audio_idx}:a]aresample=44100,apad,"
-               f"afade=t=in:st=0:d=0.8,"
-               f"afade=t=out:st={max(total_out - 0.8, 0):.2f}:d=0.8[a]")
+        f_in = float(p.get("audio_fade_in", 0.5))
+        f_out = float(p.get("audio_fade_out", 0.0))
+        af = f"aresample=44100,apad,afade=t=in:st=0:d={f_in:.2f}"
+        if f_out > 0:
+            af += f",afade=t=out:st={max(total_out - f_out, 0):.2f}:d={f_out:.2f}"
+        fc += f";[{audio_idx}:a]{af}[a]"
     else:
         fc += f";[{audio_idx}:a]anull[a]"
     cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "[a]",
