@@ -59,6 +59,12 @@ a.btn:active,button.big:active{transform:scale(.995)}
 .tags{flex:1;min-width:120px;display:flex;gap:5px;flex-wrap:wrap}
 .tag{font-size:11.5px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #ccece6;border-radius:999px;padding:3px 9px}
 .cpbtn{border:1px solid #d8e6e2;background:#fff;color:#0f766e;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.vidbox{border:1px solid #d8e6e2;background:#fff;border-radius:14px;padding:12px;margin-top:10px}
+.vstat{font-size:13px;font-weight:700;color:#0f766e;display:flex;align-items:center;gap:8px}
+.spin2{width:14px;height:14px;border-radius:50%;border:2px solid #ccece6;border-top-color:#0f766e;animation:sp2 .8s linear infinite;display:inline-block}
+@keyframes sp2{to{transform:rotate(360deg)}}
+.vskel{height:120px;border-radius:12px;background:linear-gradient(90deg,#f1f5f4,#fbfefd,#f1f5f4);background-size:200% 100%;animation:sh2 1.3s infinite;margin-top:10px}
+@keyframes sh2{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style></head><body><main>
 <h1>استوديو همسة 🌿</h1>
 
@@ -334,6 +340,44 @@ async function downloadAll(){
   var b=await makeBundle();
   var a=document.createElement("a");a.href=URL.createObjectURL(b.blob);a.download=b.base+".zip";a.click();
 }
+/* ====== فيديو الريل: بولينج على لينك الرندر لحد ما يجهز ====== */
+function stamp(){var d=new Date();var p=function(n){return ("0"+n).slice(-2)};return ""+d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+"-"+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())}
+function videoUrls(name){
+  return [
+    "https://cdn.jsdelivr.net/gh/meromm699-stack/hamsa-studio@renders/renders/"+name+".mp4",
+    "https://cdn.jsdelivr.net/gh/meromm699-stack/hamsa-studio@main/renders/"+name+".mp4",
+    "https://meromm699-stack.github.io/hamsa-studio/renders/"+name+".mp4"
+  ];
+}
+var pollTimer=null;
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+function showVideo(url,name){
+  stopPoll(); lastVideo=url;
+  var sec=document.getElementById("vidSec"); if(!sec) return;
+  sec.innerHTML='<div class="vidbox"><div class="vstat">✅ الريل جاهز</div>'+
+    '<video src="'+url+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px;margin-top:8px;background:#000"></video>'+
+    '<a class="cpbtn" href="'+url+'" download="'+esc(name||"hamsa-reel")+'.mp4" style="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-color:#0f766e;text-decoration:none">⬇ نزّلي الفيديو</a></div>';
+}
+function startVideoPoll(name){
+  var sec=document.getElementById("vidSec"); if(!sec) return;
+  stopPoll();
+  var t0=Date.now();
+  sec.innerHTML='<div class="vidbox"><div class="vstat"><span class="spin2"></span> الريل بيترندر… <span id="vidEl">٠</span> ث</div><div class="vskel"></div><p style="font-size:11.5px;opacity:.7;margin:8px 0 0">بنستنى الفيديو يخلص — الصفحة بتحدّث لوحدها.</p></div>';
+  var el=setInterval(function(){ var e=document.getElementById("vidEl"); if(e) e.textContent=ar(Math.round((Date.now()-t0)/1000)); },1000);
+  var check=async function(){
+    var urls=videoUrls(name);
+    for(var i=0;i<urls.length;i++){
+      try{ var r=await fetch(urls[i],{method:"HEAD",cache:"no-store"}); if(r&&r.ok){ clearInterval(el); showVideo(urls[i],name); return; } }catch(e){}
+    }
+    if(Date.now()-t0>300000){
+      clearInterval(el); stopPoll();
+      sec.innerHTML='<div class="vidbox"><div class="vstat" style="color:#92400e">الريل لسه بيترندر — خد وقت أطول من المعتاد.</div><button class="cpbtn" type="button" id="vidRetry" style="margin-top:8px">↻ حدّثي</button></div>';
+      var b=document.getElementById("vidRetry"); if(b) b.onclick=function(){ startVideoPoll(name); };
+    }
+  };
+  check();
+  pollTimer=setInterval(check,15000);
+}
 function paintTexts(box,j){
 var p=(j&&j.plan&&typeof j.plan==="object")?j.plan:{};
 var cap=p.caption||p.caption_post||j.caption||"", desc=p.description||j.description||"", tags=p.hashtags||j.hashtags||"";
@@ -404,7 +448,8 @@ return;}
 if(!topic){
 box.innerHTML='<p style="font-weight:800;color:#b91c1c">اكتبي الموضوع الأول — هو اللي الريل بيتبني عليه.</p>';
 try{document.getElementById("title").focus()}catch(e){} return;}
-var req={topic:topic},st=val("sourceText"),vs=val("reciter"),nt=val("notes");
+var reqName="reel-"+stamp();
+var req={topic:topic,reel_name:reqName},st=val("sourceText"),vs=val("reciter"),nt=val("notes");
 if(st)req.source_text=st;
 if(vs)req.voice_style=vs;
 if(nt)req.notes=nt;
@@ -440,6 +485,10 @@ if(vid){lastVideo=vid;var v=document.createElement("video");v.controls=true;v.sr
 var a=document.createElement("a");a.href=vid;a.download="";a.textContent="⬇ نزّلي الريل";a.style.cssText="display:inline-block;margin-top:8px;background:#0f766e;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";box.appendChild(a);}
 box.insertAdjacentHTML("beforeend",planHtml(j));
 paintTexts(box,j);
+try{
+  var rn=j.reel_name||j.render_name||j.name||(j.render&&j.render.name)||reqName;
+  if(rn){ box.insertAdjacentHTML("beforeend",'<div id="vidSec"></div>'); startVideoPoll(String(rn)); }
+}catch(e){}
 if(j.plan_text){var dt=document.createElement("details");dt.style.cssText="margin-top:10px";var sm=document.createElement("summary");sm.textContent="النص الكامل للخطة";sm.style.cssText="cursor:pointer;font-weight:800;color:#0f766e;font-size:13px;padding:6px 0";dt.appendChild(sm);var pre=document.createElement("pre");pre.textContent=j.plan_text;pre.style.cssText="white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;font-size:12.5px";dt.appendChild(pre);box.appendChild(dt);}
 if(!vid&&!j.scenes&&!j.plan&&!j.plan_text&&!j.caption_post){box.insertAdjacentHTML("beforeend",'<pre style="white-space:pre-wrap;font-size:12px">'+esc(txt.slice(0,800))+'</pre>');}
 }catch(e){
@@ -476,7 +525,7 @@ function ask(){
 /* التحديث التلقائي: بنسجّل عامل الخدمة، وبنقارن رقم النسخة اللي على السيرفر
    بالنسخة اللي شغالة عندها. لو فيه أحدث، بيطلع شريط «فيه تحديث» والتطبيق
    بيحدّث نفسه من غير ما تعمل حاجة. رقم HAMSA_VERSION بيزيد مع كل نسخة. */
-var HAMSA_VERSION = 35;
+var HAMSA_VERSION = 36;
 (function(){
   var shown=false,reloading=false;
   function skipped(v){try{return sessionStorage.getItem('st-upd-skip')===String(v)}catch(e){return false}}
