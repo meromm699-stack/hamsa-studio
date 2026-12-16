@@ -334,7 +334,7 @@ def main():
     if audio_path:
         fc += (f";[{audio_idx}:a]aresample=44100,apad,"
                f"afade=t=in:st=0:d=0.8,"
-               f"afade=t=out:st={max(total_out - 1.2, 0):.2f}:d=1.2[a]")
+               f"afade=t=out:st={max(total_out - 0.8, 0):.2f}:d=0.8[a]")
     else:
         fc += f";[{audio_idx}:a]anull[a]"
     cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "[a]",
