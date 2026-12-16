@@ -17,10 +17,9 @@ import urllib.parse
 import urllib.request
 
 STYLE = (
-    "muted emerald green and sand tones, deep green shadows, soft cinematic light, "
-    "calm spiritual atmosphere, minimal, film grain, shallow depth of field, "
-    "no people faces, no text, no letters, no words, no watermark, no logo, "
-    "vertical 9:16 composition"
+    "wide-angle landscape photograph, sharp focus, everything in focus, high detail, "
+    "muted emerald green and warm sand tones, soft natural daylight, no people, no buildings, "
+    "no text, no letters, no words, no watermark, no logo, vertical 9:16 composition"
 )
 
 
