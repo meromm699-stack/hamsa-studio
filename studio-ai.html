@@ -445,7 +445,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 01:38</p>
+  <p class="build-stamp">2026-12-18 · بناء 01:41</p>
 </div>
 
 <script>
@@ -726,6 +726,13 @@ body{
     }
     return best||{size:min,lines:wrapText(whole,min,maxW,'700',VERSE_FONT)};
   }
+  function fitVerseN(text,maxW,start,min,maxLines){
+    for(var s=start;s>=min;s-=4){
+      var l=wrapText(text,s,maxW,'700',VERSE_FONT);
+      if(l.length<=maxLines) return {size:s,lines:l};
+    }
+    return {size:min,lines:wrapText(text,min,maxW,'700',VERSE_FONT)};
+  }
   function layoutWords(lines,size,weight,fam){
     font(mctx,size,weight,fam);
     var out=[],space=mctx.measureText(' ').width;
@@ -916,10 +923,10 @@ body{
     var lh=sc.lh, block=v.lines.length*lh;
     var srcH=sc.srcH||0, gap=sc.gap||0;
     var total=block+(sc.src?gap+srcH:0);
-    var top=sc.top!==undefined?sc.top:(H*0.40-total/2);
+    var top=sc.top!==undefined?sc.top:(H*0.47-total/2);
     var drift=-12*cl(u/(sc.dur||3));
     var baseY=top+lh*0.80+drift;
-    drawBlock(c,v.lines,baseY,v.size,'700',VERSE_FONT,st.ink,cl(u-0.06),1,26,lh,0.42);
+    drawBlock(c,v.lines,baseY,v.size,'700',VERSE_FONT,st.ink,(u-0.06),1,26,lh,0.42);
     font(c,v.size,'700',VERSE_FONT);
     var mk=v.size*0.62, mkg=Math.max(14,v.size*0.12);
     var aIn=easeOut(cl((u-0.18)/0.45)), aOut=easeOut(cl((u-0.18-0.42*(v.lines.length-1))/0.45));
@@ -942,18 +949,18 @@ body{
     var withHeart=sc.k==='l1';
     var heartH=withHeart?(sc.heartH||96):0, gap=withHeart?(sc.gap||Math.max(26,fit.size*0.5)):0;
     var total=heartH+(withHeart?gap:0)+blockH;
-    var top=sc.top!==undefined?sc.top:(H*0.70-total/2);
+    var top=sc.top!==undefined?sc.top:(H*0.64-total/2);
     var pulse=1+0.045*Math.sin((sc.t||0)*3.1);
     if(withHeart)heart(c,CX,top+heartH*0.45,Math.min(56,heartH*0.5),st,0.95*easeOut(cl(u/0.5)),pulse);
     if(!withHeart)ornament(c,top-24,st,0.5*easeOut(cl(u/0.45)),150);
     var baseY=top+heartH+(withHeart?gap:0)+lh*0.80;
-    drawBlock(c,fit.lines,baseY,fit.size,'600',LINE_FONT,st.ink,cl(u-0.04),1,22,lh,0.3);
+    drawBlock(c,fit.lines,baseY,fit.size,'600',LINE_FONT,st.ink,(u-0.04),1,22,lh,0.3);
   }
   function sceneTags(c,u,st,sc){
     var a=easeOut(cl(u/0.6));
     heart(c,CX,H*0.66,44,st,a*0.9,1+0.05*Math.sin(u*3.2));
     var tf=sc.tf;
-    drawBlock(c,tf.lines,H*0.755,tf.size,'600',LINE_FONT,st.gold,cl(u-0.10),1,18,tf.size*1.62,0.28);
+    drawBlock(c,tf.lines,H*0.755,tf.size,'600',LINE_FONT,st.gold,(u-0.10),1,18,tf.size*1.62,0.28);
     ornament(c,H*0.865,st,0.55*easeOut(cl(u/0.7)),170);
   }
   var SCENE_FN={intro:sceneIntro,verse:sceneVerse,l1:sceneLine,l2:sceneLine,tags:sceneTags};
@@ -1002,18 +1009,21 @@ body{
     var scenes=[{k:'intro',d:1.5}];
     var srcSize=0,srcH=0,gapV=0;
     var band=H*0.50;
-    var vsize=vfit.size, vlines=vfit.lines, lhv=vsize*1.62;
+    var maxLines=verse.length>80?3:2;
+    var fitN=fitVerseN(verse,W-2*SAFE,Math.min(vfit.size,150),56,maxLines);
+    var vsize=fitN.size, vlines=fitN.lines, lhv=vsize*1.62;
     var guard=0;
     while(guard++<40){
       lhv=vsize*1.62;
       srcSize=Math.max(28,vsize*0.30); srcH=src?srcSize*1.7:0; gapV=src?Math.max(24,vsize*0.42):0;
       var need=vlines.length*lhv+(src?gapV+srcH:0);
       if(need<=band)break;
-      vsize-=4; if(vsize<56){vsize=56;break}
-      vlines=fitVerse(verse,W-2*SAFE,vsize,56).lines;
+      vsize-=4; if(vsize<=56){vsize=56;vlines=wrapText(verse,56,W-2*SAFE,'700',VERSE_FONT);break}
+      var f2=fitVerseN(verse,W-2*SAFE,vsize,56,maxLines+1);
+      vsize=f2.size; vlines=f2.lines;
     }
     var vtotal=vlines.length*lhv+(src?gapV+srcH:0);
-    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,top:H*0.40-vtotal/2});
+    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,top:H*0.47-vtotal/2});
     if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,78,44,'600',LINE_FONT)});
     if(lines[1])scenes.push({k:'l2',d:Math.max(2.1,Math.min(4.8,0.058*lines[1].length+1.6)),fit:fitLines(lines[1],W-2*SAFE,3,78,44,'600',LINE_FONT)});
     scenes.push({k:'tags',d:2.7,tf:fitLines(tags,W-2*SAFE,2,44,30,'600',LINE_FONT)});
