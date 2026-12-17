@@ -445,7 +445,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 01:32</p>
+  <p class="build-stamp">2026-12-18 · بناء 01:36</p>
 </div>
 
 <script>
@@ -768,11 +768,11 @@ body{
     for(var i=0;i<11;i++){
       var ang=-Math.PI/2 + (i-5)*0.115 + Math.sin(t*0.5+i)*0.012;
       var w=0.028+0.012*Math.sin(t*0.9+i*1.7);
-      c.globalAlpha=0.055+0.03*Math.sin(t*0.7+i);
+      c.globalAlpha=0.035+0.02*Math.sin(t*0.7+i);
       c.fillStyle=st.sun;
       c.beginPath(); c.moveTo(sx,sy);
-      c.lineTo(sx+Math.cos(ang-w)*900, sy+Math.sin(ang-w)*900);
-      c.lineTo(sx+Math.cos(ang+w)*900, sy+Math.sin(ang+w)*900);
+      c.lineTo(sx+Math.cos(ang-w)*560, sy+Math.sin(ang-w)*560);
+      c.lineTo(sx+Math.cos(ang+w)*560, sy+Math.sin(ang+w)*560);
       c.closePath(); c.fill();
     }
     c.restore();
@@ -787,7 +787,7 @@ body{
     c.beginPath(); c.moveTo(0,hor); c.lineTo(W,hor); c.stroke(); c.globalAlpha=1;
     // قوس
     var ax=150, aw=W-300, top=H*0.175, r=aw/2;
-    c.globalAlpha=.28; c.strokeStyle=st.ink; c.lineWidth=3;
+    c.globalAlpha=.10; c.strokeStyle=st.ink; c.lineWidth=2;
     c.beginPath();
     c.moveTo(ax,H);
     c.lineTo(ax,top+r);
@@ -811,6 +811,14 @@ body{
       c.stroke();
     });
     c.globalAlpha=1;
+    c.save();
+    c.translate(CX,H*0.40); c.scale(1,0.62);
+    var scrim=c.createRadialGradient(0,0,80,0,0,700);
+    scrim.addColorStop(0,'rgba(10,14,18,.40)');
+    scrim.addColorStop(0.6,'rgba(10,14,18,.24)');
+    scrim.addColorStop(1,'rgba(10,14,18,0)');
+    c.fillStyle=scrim; c.beginPath(); c.arc(0,0,700,0,6.2832); c.fill();
+    c.restore();
     // فينييت
     var vg=c.createRadialGradient(CX,H*0.46,300,CX,H*0.46,1250);
     vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.34)');
@@ -874,6 +882,21 @@ body{
     }
   }
 
+  function quoteMark(c,x,y,size,dirRight,color,alpha){
+    c.save();
+    c.globalAlpha=alpha; c.strokeStyle=color; c.lineWidth=Math.max(3,size*0.045);
+    c.lineCap='round'; c.lineJoin='round';
+    var w=size*0.26, h=size*0.30, gap=size*0.34, d=dirRight?1:-1;
+    for(var i=0;i<2;i++){
+      var x0=x+i*gap*d;
+      c.beginPath();
+      c.moveTo(x0+w*d, y-h);
+      c.lineTo(x0, y);
+      c.lineTo(x0+w*d, y+h);
+      c.stroke();
+    }
+    c.restore();
+  }
   function sceneIntro(c,u,st,sc){
     var a=easeOut(cl(u/0.55));
     var scale=0.94+0.06*easeBack(cl(u/0.7));
@@ -895,22 +918,19 @@ body{
     var drift=-12*cl(u/(sc.dur||3));
     drawBlock(c,v.lines,baseY+drift,v.size,'700',VERSE_FONT,st.ink,cl(u-0.06),1,26,lh,0.42);
     font(c,v.size,'700',VERSE_FONT);
-    var mk=c.measureText('\u00ab').width, gap=Math.max(10,v.size*0.10);
-    var aIn=easeOut(cl((u-0.16)/0.45)), aOut=easeOut(cl((u-0.16-0.42*(v.lines.length-1))/0.45));
+    var mk=v.size*0.62, gap=Math.max(16,v.size*0.16);
+    var aIn=easeOut(cl((u-0.18)/0.45)), aOut=easeOut(cl((u-0.18-0.42*(v.lines.length-1))/0.45));
     var w1=c.measureText(v.lines[0]).width, wN=c.measureText(v.lines[v.lines.length-1]).width;
-    c.textAlign='center';c.direction='ltr';c.fillStyle=st.ink;
-    c.shadowColor='rgba(0,0,0,.42)';c.shadowBlur=20;c.shadowOffsetY=5;
-    c.globalAlpha=aIn;c.fillText('\u00ab',CX+w1/2+gap+mk/2,baseY+drift);
-    c.globalAlpha=aOut;c.fillText('\u00bb',CX-wN/2-gap-mk/2,baseY+drift+lh*(v.lines.length-1));
-    c.shadowBlur=0;c.shadowOffsetY=0;
-    // اسم السورة تحت الآية
+    quoteMark(c,CX+w1/2+gap+mk*0.30,baseY+drift-v.size*0.10,mk,true,st.ink,aIn*0.92);
+    quoteMark(c,CX-wN/2-gap-mk*0.30,baseY+drift+lh*(v.lines.length-1)-v.size*0.10,mk,false,st.ink,aOut*0.92);
     if(sc.src){
       var sa=easeOut(cl((u-0.75)/0.5));
-      c.globalAlpha=sa*0.85;c.fillStyle=st.dim;c.direction='rtl';
+      c.save();
+      c.globalAlpha=sa*0.88;c.fillStyle=st.dim;c.direction='rtl';c.textAlign='center';
       c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=16;
       font(c,Math.max(30,v.size*0.30),'600',LINE_FONT);
-      c.fillText(sc.src,CX,baseY+drift+lh*(v.lines.length-1)+v.size*0.78);
-      c.shadowBlur=0;
+      c.fillText(sc.src,CX,baseY+drift+lh*(v.lines.length-1)+v.size*0.80);
+      c.restore();
     }
     c.globalAlpha=1;
   }
