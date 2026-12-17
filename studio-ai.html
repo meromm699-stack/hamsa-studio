@@ -448,7 +448,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 02:00</p>
+  <p class="build-stamp">2026-12-18 · بناء 02:05</p>
 </div>
 
 <script>
@@ -906,7 +906,10 @@ body{
     c.fillStyle=mg; c.fillRect(0,0,W,surf);
     for(var i=0;i<9;i++){
       var y=surf+18+i*34, w2=W*(0.55+0.06*Math.sin(t*0.6+i));
-      c.globalAlpha=0.20-i*0.018; c.strokeStyle='#BFE3EA'; c.lineWidth=2.2;
+      var lg=c.createLinearGradient(CX-w2/2,0,CX+w2/2,0);
+      lg.addColorStop(0,'rgba(191,227,234,0)'); lg.addColorStop(.22,'rgba(191,227,234,1)');
+      lg.addColorStop(.78,'rgba(191,227,234,1)'); lg.addColorStop(1,'rgba(191,227,234,0)');
+      c.globalAlpha=0.20-i*0.018; c.strokeStyle=lg; c.lineWidth=2.2;
       c.beginPath();
       for(var x=0;x<=w2;x+=24){
         var yy=y+Math.sin(x*0.012+t*1.2+i*0.6)*(5+i*0.7);
