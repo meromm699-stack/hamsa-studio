@@ -431,7 +431,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 23:33</p>
+  <p class="build-stamp">2026-12-17 · بناء 23:36</p>
 </div>
 
 <script>
@@ -674,9 +674,9 @@ body{
   }
   function fitVerse(text,maxW,start,min){
     var VF='"Noto Naskh Arabic", Amiri, serif';
-    var s,one=78, words=String(text).split(' ');
+    var s,one=92, words=String(text).split(' ');
     if(words.length<4){ for(s=start;s>=one;s-=4){ setFont(s,'700','"Noto Naskh Arabic", Amiri, serif'); if(mctx.measureText(text).width<=maxW) return {size:s,lines:[text]}; } }
-    for(s=start;s>=60;s-=4){
+    for(s=start;s>=66;s-=4){
       setFont(s,'700','"Noto Naskh Arabic", Amiri, serif');
       var total=mctx.measureText(text).width, acc=0, cut=words.length;
       for(var i=0;i<words.length;i++){ acc+=mctx.measureText(words[i]+' ').width; if(acc>=total/2){ cut=i+1; break; } }
@@ -741,7 +741,7 @@ body{
   }
   function sceneVerse(u,t,T,st,verse){
     var a=alphaInOut(u,.16,.16);
-    var vfit=fitVerse(verse||' ',860,92,46);
+    var vfit=fitVerse(verse||' ',880,108,54);
     var vLH=vfit.size*1.95, block=vfit.lines.length*vLH;
     var y0=(H-block)/2+vLH*.55;
     ornament(y0-vLH*.95,st,a*.85,200);
