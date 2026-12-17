@@ -4310,12 +4310,12 @@ function drawScene(ctx, scene, p, t, W, H, u, vert, land, tpl, d, alpha) {
   var acc = adAccent(),
     inE = easeOut(p / 0.22),
     cx = W / 2;
-  var prodW = (land ? 470 : 630) * u,
-    prodH = (land ? 610 : 800) * u;
+  var prodW = (land ? 700 : 1010) * u,
+    prodH = (land ? 900 : 1290) * u;
   if (scene === 0) {
     var zoom = lerp(0.82, 1.02, easeOut(p)) * (0.96 + 0.04 * Math.sin(t * 2));
     var px = land ? W * 0.27 : cx,
-      py = land ? H * 0.52 : H * (vert ? 0.575 : 0.60);
+      py = land ? H * 0.52 : H * (vert ? 0.605 : 0.62);
     var tx = land ? W * 0.70 : cx,
       ty = land ? H * 0.42 : H * (vert ? 0.245 : 0.20);
     ctx.save();
@@ -4437,7 +4437,7 @@ function drawScene(ctx, scene, p, t, W, H, u, vert, land, tpl, d, alpha) {
     ctx.restore();
     var onAcc = tpl.kind === "sale" || tpl.kind === "perfume" || tpl.kind === "watch" ? "#1a1206" : "#ffffff";
     drawText(ctx, show ? d.price : d.features[0] || d.hook, cx, barY, barW * 0.86, (show ? 60 : 52) * u, onAcc, 700, 2, 1.2);
-    drawProduct(ctx, cx, H * (land ? 0.84 : vert ? 0.735 : 0.78), (land ? 300 : 380) * u, (land ? 360 : 470) * u, Math.sin(t * 1.6) * 0.05, t, tpl);
+    drawProduct(ctx, cx, H * (land ? 0.82 : vert ? 0.70 : 0.76), (land ? 560 : 720) * u, (land ? 700 : 900) * u, Math.sin(t * 1.6) * 0.05, t, tpl);
     drawText(ctx, d.product, cx, H * (land ? 0.13 : vert ? 0.165 : 0.14), W * 0.85, 58 * u, tpl.muted, 600, 1, 1.3);
   } else {
     var py5 = land ? H * 0.50 : H * (vert ? 0.40 : 0.42);
