@@ -445,7 +445,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 01:41</p>
+  <p class="build-stamp">2026-12-18 · بناء 01:43</p>
 </div>
 
 <script>
@@ -756,7 +756,7 @@ body{
   function buildBg(st){ /* مش محتاجين كاش: المشهد بيتـرسم كل فريم */ }
   function drawScene(c,t,total,st){
     var p=cl(t/total);
-    var hor=H*0.615;
+    var hor=H*0.68;
     var sky=c.createLinearGradient(0,0,0,hor);
     sky.addColorStop(0,st.sky1); sky.addColorStop(1,st.sky2);
     c.fillStyle=sky; c.fillRect(0,0,W,hor+2);
@@ -825,6 +825,12 @@ body{
     scrim.addColorStop(0.6,'rgba(10,14,18,.24)');
     scrim.addColorStop(1,'rgba(10,14,18,0)');
     c.fillStyle=scrim; c.beginPath(); c.arc(0,0,700,0,6.2832); c.fill();
+    c.restore();
+    c.save();
+    c.translate(CX,H*0.78); c.scale(1,0.42);
+    var sc2=c.createRadialGradient(0,0,60,0,0,620);
+    sc2.addColorStop(0,'rgba(8,11,14,.46)'); sc2.addColorStop(0.62,'rgba(8,11,14,.26)'); sc2.addColorStop(1,'rgba(8,11,14,0)');
+    c.fillStyle=sc2; c.beginPath(); c.arc(0,0,620,0,6.2832); c.fill();
     c.restore();
     // فينييت
     var vg=c.createRadialGradient(CX,H*0.46,300,CX,H*0.46,1250);
@@ -949,7 +955,7 @@ body{
     var withHeart=sc.k==='l1';
     var heartH=withHeart?(sc.heartH||96):0, gap=withHeart?(sc.gap||Math.max(26,fit.size*0.5)):0;
     var total=heartH+(withHeart?gap:0)+blockH;
-    var top=sc.top!==undefined?sc.top:(H*0.64-total/2);
+    var top=sc.top!==undefined?sc.top:(H*0.785-total/2);
     var pulse=1+0.045*Math.sin((sc.t||0)*3.1);
     if(withHeart)heart(c,CX,top+heartH*0.45,Math.min(56,heartH*0.5),st,0.95*easeOut(cl(u/0.5)),pulse);
     if(!withHeart)ornament(c,top-24,st,0.5*easeOut(cl(u/0.45)),150);
@@ -958,9 +964,9 @@ body{
   }
   function sceneTags(c,u,st,sc){
     var a=easeOut(cl(u/0.6));
-    heart(c,CX,H*0.66,44,st,a*0.9,1+0.05*Math.sin(u*3.2));
+    heart(c,CX,H*0.795,44,st,a*0.9,1+0.05*Math.sin(u*3.2));
     var tf=sc.tf;
-    drawBlock(c,tf.lines,H*0.755,tf.size,'600',LINE_FONT,st.gold,(u-0.10),1,18,tf.size*1.62,0.28);
+    drawBlock(c,tf.lines,H*0.865,tf.size,'600',LINE_FONT,st.gold,(u-0.10),1,18,tf.size*1.62,0.28);
     ornament(c,H*0.865,st,0.55*easeOut(cl(u/0.7)),170);
   }
   var SCENE_FN={intro:sceneIntro,verse:sceneVerse,l1:sceneLine,l2:sceneLine,tags:sceneTags};
