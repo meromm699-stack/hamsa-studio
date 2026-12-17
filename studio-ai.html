@@ -430,7 +430,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 22:58</p>
+  <p class="build-stamp">2026-12-17 · بناء 23:00</p>
 </div>
 
 <script>
@@ -808,7 +808,16 @@ body{
     go.disabled=true; go.textContent='بيتسجّل…'; load.classList.add('on');
     var audioEl=null,actx=null;
     try{
-      try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
+      try{
+        if(document.fonts){
+          await document.fonts.load('700 84px Amiri');
+          await document.fonts.load('600 46px Cairo');
+          await document.fonts.ready;
+        }
+        ctx.save(); ctx.direction='rtl'; setFont(84,'700','Amiri, serif'); ctx.fillStyle='#000';
+        ctx.fillText('وَمَن',8,120); setFont(46,'600','Cairo, sans-serif'); ctx.fillText('سيبها',8,220); ctx.restore();
+        await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});
+      }catch(e){}
       var f=$('rl-audio').files[0];
       if(f){
         audioEl=new Audio(URL.createObjectURL(f)); audioEl.preload='auto';
@@ -830,7 +839,9 @@ body{
       var rec=new MediaRecorder(stream,opt), chunks=[];
       rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
       var stopped=new Promise(function(r){ rec.onstop=r; });
-      draw(0,T); await new Promise(function(r){setTimeout(r,150)});
+      draw(0,T); await new Promise(function(r){setTimeout(r,120)});
+      draw(0,T); await new Promise(function(r){setTimeout(r,120)});
+      draw(0,T); await new Promise(function(r){setTimeout(r,120)});
       rec.start(120);
       if(audioEl){ try{ await actx.resume(); await audioEl.play(); }catch(e){} }
       var t0=performance.now();
