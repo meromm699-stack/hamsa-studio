@@ -5,7 +5,7 @@
   "lang": "ar",
   "dir": "rtl",
   "start_url": "https://meromm699-stack.github.io/hamsa-studio/studio-ai.html",
-  "scope": "https://meromm699-stack.github.io/hamsa-studio/",
+  "scope": "https://meromm699-stack.github.io/hamsa-studio/studio-ai.html",
   "display": "standalone",
   "background_color": "#FBF4E8",
   "theme_color": "#204557",
@@ -22,5 +22,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "/hamsa-studio/studio"
 }
