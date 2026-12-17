@@ -445,7 +445,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 01:36</p>
+  <p class="build-stamp">2026-12-18 · بناء 01:38</p>
 </div>
 
 <script>
@@ -913,35 +913,40 @@ body{
   }
   function sceneVerse(c,u,st,sc){
     var v=sc.vfit;
-    var lh=v.size*1.62,block=v.lines.length*lh;
-    var baseY=H*0.40-block/2+lh*0.62;
+    var lh=sc.lh, block=v.lines.length*lh;
+    var srcH=sc.srcH||0, gap=sc.gap||0;
+    var total=block+(sc.src?gap+srcH:0);
+    var top=sc.top!==undefined?sc.top:(H*0.40-total/2);
     var drift=-12*cl(u/(sc.dur||3));
-    drawBlock(c,v.lines,baseY+drift,v.size,'700',VERSE_FONT,st.ink,cl(u-0.06),1,26,lh,0.42);
+    var baseY=top+lh*0.80+drift;
+    drawBlock(c,v.lines,baseY,v.size,'700',VERSE_FONT,st.ink,cl(u-0.06),1,26,lh,0.42);
     font(c,v.size,'700',VERSE_FONT);
-    var mk=v.size*0.62, gap=Math.max(16,v.size*0.16);
+    var mk=v.size*0.62, mkg=Math.max(14,v.size*0.12);
     var aIn=easeOut(cl((u-0.18)/0.45)), aOut=easeOut(cl((u-0.18-0.42*(v.lines.length-1))/0.45));
     var w1=c.measureText(v.lines[0]).width, wN=c.measureText(v.lines[v.lines.length-1]).width;
-    quoteMark(c,CX+w1/2+gap+mk*0.30,baseY+drift-v.size*0.10,mk,true,st.ink,aIn*0.92);
-    quoteMark(c,CX-wN/2-gap-mk*0.30,baseY+drift+lh*(v.lines.length-1)-v.size*0.10,mk,false,st.ink,aOut*0.92);
+    quoteMark(c,CX+w1/2+mkg+mk*0.28,baseY-v.size*0.12,mk,true,st.ink,aIn*0.9);
+    quoteMark(c,CX-wN/2-mkg-mk*0.28,baseY+lh*(v.lines.length-1)-v.size*0.12,mk,false,st.ink,aOut*0.9);
     if(sc.src){
       var sa=easeOut(cl((u-0.75)/0.5));
       c.save();
-      c.globalAlpha=sa*0.88;c.fillStyle=st.dim;c.direction='rtl';c.textAlign='center';
-      c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=16;
-      font(c,Math.max(30,v.size*0.30),'600',LINE_FONT);
-      c.fillText(sc.src,CX,baseY+drift+lh*(v.lines.length-1)+v.size*0.80);
+      c.globalAlpha=sa*0.9;c.fillStyle=st.dim;c.direction='rtl';c.textAlign='center';
+      c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=16;
+      font(c,sc.srcSize,'600',LINE_FONT);
+      c.fillText(sc.src,CX,top+block+gap+sc.srcSize*0.80+drift);
       c.restore();
     }
     c.globalAlpha=1;
   }
   function sceneLine(c,u,st,sc){
-    var fit=sc.fit,lh=fit.size*1.55;
+    var fit=sc.fit, lh=sc.lh||fit.size*1.55, blockH=fit.lines.length*lh;
     var withHeart=sc.k==='l1';
+    var heartH=withHeart?(sc.heartH||96):0, gap=withHeart?(sc.gap||Math.max(26,fit.size*0.5)):0;
+    var total=heartH+(withHeart?gap:0)+blockH;
+    var top=sc.top!==undefined?sc.top:(H*0.70-total/2);
     var pulse=1+0.045*Math.sin((sc.t||0)*3.1);
-    var blockH=fit.lines.length*lh;
-    var baseY=H*0.735-blockH*0.5;
-    if(withHeart)heart(c,CX,baseY-lh*1.5,50,st,0.95*easeOut(cl(u/0.5)),pulse);
-    if(!withHeart)ornament(c,baseY-lh*1.15,st,0.5*easeOut(cl(u/0.45)),150);
+    if(withHeart)heart(c,CX,top+heartH*0.45,Math.min(56,heartH*0.5),st,0.95*easeOut(cl(u/0.5)),pulse);
+    if(!withHeart)ornament(c,top-24,st,0.5*easeOut(cl(u/0.45)),150);
+    var baseY=top+heartH+(withHeart?gap:0)+lh*0.80;
     drawBlock(c,fit.lines,baseY,fit.size,'600',LINE_FONT,st.ink,cl(u-0.04),1,22,lh,0.3);
   }
   function sceneTags(c,u,st,sc){
@@ -995,7 +1000,20 @@ body{
     if(!tags)tags='#همسة_طمأنينة #سكينة #قرآن';
     var vfit=fitVerse(verse,W-2*SAFE,152,64);
     var scenes=[{k:'intro',d:1.5}];
-    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:vfit,src:src});
+    var srcSize=0,srcH=0,gapV=0;
+    var band=H*0.50;
+    var vsize=vfit.size, vlines=vfit.lines, lhv=vsize*1.62;
+    var guard=0;
+    while(guard++<40){
+      lhv=vsize*1.62;
+      srcSize=Math.max(28,vsize*0.30); srcH=src?srcSize*1.7:0; gapV=src?Math.max(24,vsize*0.42):0;
+      var need=vlines.length*lhv+(src?gapV+srcH:0);
+      if(need<=band)break;
+      vsize-=4; if(vsize<56){vsize=56;break}
+      vlines=fitVerse(verse,W-2*SAFE,vsize,56).lines;
+    }
+    var vtotal=vlines.length*lhv+(src?gapV+srcH:0);
+    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,top:H*0.40-vtotal/2});
     if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,78,44,'600',LINE_FONT)});
     if(lines[1])scenes.push({k:'l2',d:Math.max(2.1,Math.min(4.8,0.058*lines[1].length+1.6)),fit:fitLines(lines[1],W-2*SAFE,3,78,44,'600',LINE_FONT)});
     scenes.push({k:'tags',d:2.7,tf:fitLines(tags,W-2*SAFE,2,44,30,'600',LINE_FONT)});
