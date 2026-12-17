@@ -1,15 +1,16 @@
 {
+  "id": "/hamsa-studio/ads/",
   "name": "اعلانات نادر",
   "short_name": "اعلانات نادر",
   "description": "اعلانات نادر — اصنع إعلان فيديو جاهز للنشر، بلندر وهيجزفيلد وبورتفوليو وعملاء.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/hamsa-studio/ads/",
+  "scope": "/hamsa-studio/ads/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0c0d10",
   "theme_color": "#0c0d10",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "assets/icon-192.png",
@@ -22,6 +23,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
