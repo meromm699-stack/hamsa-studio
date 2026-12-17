@@ -20,7 +20,8 @@
     clinic: 'عيادات', pharmacy: 'صيدليات', restaurant: 'مطاعم وكافيهات',
     salon: 'صالونات وكوافير', retail: 'متاجر ومحلات', office: 'مكاتب وخدمات',
     education: 'مراكز تعليمية', realestate: 'تسويق عقاري', shipping: 'شحن وتوصيل',
-    garage: 'ورش صيانة سيارات', travel: 'سياحة وسفر'
+    garage: 'ورش صيانة سيارات', travel: 'سياحة وسفر',
+    maintenance: 'صيانة أجهزة وخدمات فنية'
   };
 
   /* نسخ النودز على سيرفر مروة — defaultVersion من /types/nodes.json.
@@ -138,7 +139,8 @@
     education: ['كورس', 'كورسات', 'مركز تعليمي', 'طلبه', 'طلاب', 'مدرسه', 'سنتر', 'شهاده'],
     realestate: ['عقار', 'عقاري', 'شقه', 'وحدات', 'وحده', 'معاينه', 'كمبوند', 'real estate'],
     shipping: ['شحن', 'توصيل', 'اوردر', 'مندوب', 'دليفري', 'بوليصة', 'shipping'],
-    garage: ['ورشه', 'سياره', 'سيارات', 'صيانه', 'قطع غيار', 'ميكانيكا', 'garage'],
+    garage: ['ورشه', 'سياره', 'سيارات', 'قطع غيار', 'ميكانيكا', 'garage', 'سمكره', 'دهان سيارات'],
+    maintenance: ['تكييف', 'تكييفات', 'صيانه أجهزه', 'صيانة أجهزة', 'أجهزه منزليه', 'اجهزه منزليه', 'اجهزة منزلية', 'تصليح', 'فني', 'فنيين', 'بوتاجاز', 'غساله', 'غسالة', 'ثلاجه', 'ثلاجة', 'سخان', 'ميكروويف', 'كهربائي', 'سباك', 'صيانه'],
     travel: ['سفر', 'تاشيره', 'تذاكر', 'رحله', 'رحلات', 'عمره', 'حج', 'فندق', 'travel']
   };
 
@@ -282,10 +284,13 @@
     return norm([t.name, t.problem_ar, t.solution_ar, (t.tags || []).join(' ')].join(' '));
   }
 
+  var SECTOR_ALIAS = { maintenance: 'garage' };
+
   function scoreTemplate(t, facts) {
     var score = 0, why = [];
     if (facts.sectors.length) {
       if (facts.sectors.indexOf(t.sector) !== -1) { score += 34; why.push('نفس القطاع: ' + SECTOR_LABEL[t.sector]); }
+      else if (facts.sectors.some(function (x) { return SECTOR_ALIAS[x] === t.sector; })) { score += 30; why.push('قطاع قريب: ' + SECTOR_LABEL[t.sector]); }
       else { score -= 9; }
     }
     var hitIntents = [];
