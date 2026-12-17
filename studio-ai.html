@@ -430,7 +430,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 23:09</p>
+  <p class="build-stamp">2026-12-17 · بناء 23:14</p>
 </div>
 
 <script>
@@ -644,8 +644,8 @@ body{
   var cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
   var ctx=cv.getContext('2d');
   var mcv=document.createElement('canvas'); var mctx=mcv.getContext('2d');
-  var tcv=document.createElement('canvas'); tcv.width=W; tcv.height=H; var tctx=tcv.getContext('2d');
   var W=1080,H=1920,CX=540;
+  var tcv=document.createElement('canvas'); tcv.width=W; tcv.height=H; var tctx=tcv.getContext('2d');
 
   var STYLES={
     cream:{bg1:'#FBF4E8',bg2:'#F4E3C6',ink:'#204557',soft:'rgba(28,70,84,.70)',gold:'#C99A45',glow:'rgba(246,215,138,.55)',dot:'rgba(201,154,69,.35)',heart:'#E7BDB4',heartLine:'rgba(201,154,69,.55)'},
@@ -746,7 +746,9 @@ body{
     tctx.clearRect(0,0,W,H); tctx.textAlign='center'; tctx.direction='rtl';
     tctx.font='700 '+vfit.size+'px Amiri, serif'; tctx.fillStyle=st.ink;
     for(var i=0;i<vfit.lines.length;i++) tctx.fillText(vfit.lines[i],CX,y0+vLH*i);
-    ctx.globalAlpha=a; ctx.drawImage(tcv,0,0); ctx.globalAlpha=1;
+    ctx.globalAlpha=a;
+    try{ ctx.drawImage(tcv,0,0); }catch(e){ dFont(vfit.size,'700','Amiri, serif'); for(var i2=0;i2<vfit.lines.length;i2++) ctx.fillText(vfit.lines[i2],CX,y0+vLH*i2); }
+    ctx.globalAlpha=1;
   }
   function sceneLine(u,t,T,st,line,withHeart){
     var a=alphaInOut(u,.18,.18);
