@@ -294,10 +294,31 @@ details.score-det summary{font-size:14px;color:var(--amber);padding:6px 0;min-he
 }
 @media print{.tabs,.btn,#toast{display:none!important}section.tab{display:block!important}
   body{background:#fff;color:#111}.card,.shot{background:#fff;border-color:#ccc}}
+
+/* ---- v2: مجموعات التابات ---- */
+.tabs{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:10px 0 12px;margin-bottom:18px;position:static}
+.tabs::-webkit-scrollbar{display:none}
+.tabgroup{flex:0 0 auto;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:9px 10px 10px;min-width:236px}
+.tg-title{font-size:12px;font-weight:700;color:var(--gold);margin:0 2px 7px;letter-spacing:.4px}
+.tg-items{display:flex;flex-wrap:wrap;gap:6px}
+.tabgroup button{padding:7px 12px;font-size:13px;border-radius:999px;background:var(--panel2);
+  border:1px solid var(--line);color:var(--ink);font-family:inherit;font-weight:600;cursor:pointer}
+.tabgroup button.on{background:var(--gold);border-color:var(--gold);color:#231a06}
+/* ---- v2: RTL ---- */
+.progress{transform:scaleX(-1)}
+#m-time{direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* ---- v2: بصمة البناء ---- */
+.build-stamp{margin:22px 0 8px;text-align:center;font-size:11.5px;color:var(--muted);opacity:.75;letter-spacing:.3px}
 </style>
   
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-192.png">
+
+
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -322,20 +343,29 @@ details.score-det summary{font-size:14px;color:var(--amber);padding:6px 0;min-he
 </header>
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام التطبيق">
-  <button data-tab="maker" class="on" role="tab" aria-selected="true">اصنع إعلانك 🎬</button>
-  <button data-tab="path" role="tab" aria-selected="false">مسار الاحتراف</button>
-  <button data-tab="prompts" role="tab" aria-selected="false">مكتبة البرومبتات</button>
-  <button data-tab="quality" role="tab" aria-selected="false">فحص الجودة</button>
-  <button data-tab="portfolio" role="tab" aria-selected="false">بورتفوليو بتاعي</button>
-  <button data-tab="cert" role="tab" aria-selected="false">شهادة الاختبار ✓</button>
-  <button data-tab="wizard" role="tab" aria-selected="false">معالج الإعلان</button>
-  <button data-tab="script" role="tab" aria-selected="false">سكربت بلندر</button>
-  <button data-tab="library" role="tab" aria-selected="false">المكتبة الجاهزة</button>
-  <button data-tab="check" role="tab" aria-selected="false">قبل الرندر</button>
-  <button data-tab="plan" role="tab" aria-selected="false">خطة ٧ أيام</button>
-  <button data-tab="biz" role="tab" aria-selected="false">الشغل والعملاء</button>
-  <button data-tab="leads" role="tab" aria-selected="false">صياد العملاء 🎯</button>
+  <div class="tabgroup"><div class="tg-title">اصنع</div><div class="tg-items">
+    <button data-tab="maker" class="on" role="tab" aria-selected="true">اصنع إعلانك</button>
+    <button data-tab="wizard" role="tab" aria-selected="false">معالج الإعلان</button>
+  </div></div>
+  <div class="tabgroup"><div class="tg-title">طوّر</div><div class="tg-items">
+    <button data-tab="script" role="tab" aria-selected="false">سكربت بلندر</button>
+    <button data-tab="library" role="tab" aria-selected="false">المكتبة الجاهزة</button>
+    <button data-tab="prompts" role="tab" aria-selected="false">مكتبة البرومبتات</button>
+    <button data-tab="check" role="tab" aria-selected="false">قبل الرندر</button>
+    <button data-tab="quality" role="tab" aria-selected="false">فحص الجودة</button>
+  </div></div>
+  <div class="tabgroup"><div class="tg-title">اعرض</div><div class="tg-items">
+    <button data-tab="portfolio" role="tab" aria-selected="false">بورتفوليو بتاعي</button>
+    <button data-tab="cert" role="tab" aria-selected="false">شهادة الاختبار</button>
+  </div></div>
+  <div class="tabgroup"><div class="tg-title">شغل</div><div class="tg-items">
+    <button data-tab="biz" role="tab" aria-selected="false">الشغل والعملاء</button>
+    <button data-tab="leads" role="tab" aria-selected="false">صياد العملاء</button>
+    <button data-tab="plan" role="tab" aria-selected="false">خطة ٧ أيام</button>
+    <button data-tab="path" role="tab" aria-selected="false">مسار الاحتراف</button>
+  </div></div>
 </nav>
+
 
 <!-- ============ 0) AD MAKER ============ -->
 <section class="tab on" id="tab-maker">
@@ -454,7 +484,7 @@ details.score-det summary{font-size:14px;color:var(--amber);padding:6px 0;min-he
       <div class="lbl" style="margin-top:0">المعاينة الحية</div>
       <canvas id="ad-canvas" width="1080" height="1920" aria-label="معاينة الإعلان المتحرك"></canvas>
       <div class="preview-controls">
-        <button class="btn small" id="m-play">⏸ وقّف</button>
+        <button class="btn small ghost" id="m-play">⏸ وقّف</button>
         <button class="btn small ghost" id="m-restart">من الأول</button>
         <input type="range" id="m-scrub" min="0" max="1000" value="0" aria-label="التنقل في الإعلان">
         <span class="preview-time" id="m-time">13.0 / 15s</span>
@@ -1020,7 +1050,7 @@ def build():
     group.select_set(True)
     bpy.context.view_layer.objects.active = group
     scene.frame_set(1)
-    print("nader ads: scene ready. Replace PRODUCT_replace_me with your model, press Space to preview, Ctrl+F12 to render.")
+    print("اعلانات نادر: scene ready. Replace PRODUCT_replace_me with your model, press Space to preview, Ctrl+F12 to render.")
 
 
 build()
@@ -1550,6 +1580,7 @@ build()
 <footer style="margin-top:34px;color:var(--muted);font-size:14px;text-align:center">
   أول مهمة النهاردة: اعمل أول إعلان من قسم «اصنع إعلانك» وصدّره وانشره، وبعدين كمّل خطة الـ ٧ أيام. بالتوفيق 💪
 </footer>
+<div class="build-stamp">2026-12-17 · بناء 21:58</div>
 </div>
 <div id="toast">اتنسخ ✓</div>
 
@@ -3312,7 +3343,7 @@ function hexToLinear(hex) {
 }
 function buildScript(o) {
   var size = o.size.split("x");
-  var tpl = ['# -*- coding: utf-8 -*-', '"""', 'اعلانات نادر - Blender scene builder (Blender 4.x)', 'Builds: studio backdrop, podium, placeholder product,', '3-point lighting, animated camera, render settings.', 'Run it from the Scripting workspace (Alt+P).', '"""', 'import bpy', 'import math', 'from mathutils import Vector', '', '# ===== Settings (edit if you like) =====', 'SCENE_TYPE = "' + o.scene + '"   # orbit / dolly / float / hero', 'BG_COLOR = ' + hexToLinear(o.bg) + '   # background color (linear RGBA)', 'DURATION_SECONDS = ' + o.duration, 'FPS = 30', 'RES_X = ' + size[0], 'RES_Y = ' + size[1], 'TOTAL_FRAMES = DURATION_SECONDS * FPS', '', '', 'def clear_scene():', '    bpy.ops.object.select_all(action="SELECT")', '    bpy.ops.object.delete(use_global=False)', '    for block in (bpy.data.meshes, bpy.data.cameras, bpy.data.lights):', '        for item in list(block):', '            if item.users == 0:', '                block.remove(item)', '', '', 'def make_material(name, color, metallic=0.0, roughness=0.5):', '    mat = bpy.data.materials.new(name=name)', '    mat.use_nodes = True', '    bsdf = mat.node_tree.nodes["Principled BSDF"]', '    bsdf.inputs["Base Color"].default_value = color', '    bsdf.inputs["Metallic"].default_value = metallic', '    bsdf.inputs["Roughness"].default_value = roughness', '    return mat', '', '', 'def add_backdrop(mat):', '    # Curved studio backdrop (cyclorama): floor bending up into a wall', '    profile = [(-9.0, 0.0), (4.0, 0.0)]', '    for i in range(1, 9):', '        a = math.radians(-90 + i * 11.25)', '        profile.append((2.0 + 2.0 * math.cos(a) + 2.0, 2.0 + 2.0 * math.sin(a)))', '    profile.append((6.0, 9.0))', '    verts = []', '    for (y, z) in profile:', '        verts.append((-9.0, y, z))', '        verts.append((9.0, y, z))', '    faces = []', '    for i in range(len(profile) - 1):', '        a = i * 2', '        faces.append((a, a + 1, a + 3, a + 2))', '    mesh = bpy.data.meshes.new("BackdropMesh")', '    mesh.from_pydata(verts, [], faces)', '    mesh.update()', '    obj = bpy.data.objects.new("Backdrop", mesh)', '    bpy.context.collection.objects.link(obj)', '    obj.data.materials.append(mat)', '    for poly in mesh.polygons:', '        poly.use_smooth = True', '    return obj', '', '', 'def add_light(name, location, energy, size, color):', '    data = bpy.data.lights.new(name=name, type="AREA")', '    data.energy = energy', '    data.shape = "RECTANGLE"', '    data.size = size', '    data.size_y = size * 1.5', '    data.color = color', '    obj = bpy.data.objects.new(name, data)', '    bpy.context.collection.objects.link(obj)', '    obj.location = location', '    direction = Vector((0, 0, 1.0)) - Vector(location)', '    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()', '    return obj', '', '', 'def build():', '    clear_scene()', '    scene = bpy.context.scene', '', '    bg_mat = make_material("BackdropMat", BG_COLOR, roughness=0.95)', '    add_backdrop(bg_mat)', '', '    # Podium', '    bpy.ops.mesh.primitive_cylinder_add(radius=1.1, depth=0.25, location=(0, 0, 0.125))', '    podium = bpy.context.active_object', '    podium.name = "Podium"', '    podium.data.materials.append(make_material("PodiumMat", (0.02, 0.02, 0.025, 1.0), roughness=0.35))', '', '    # Product group (replace the placeholder with your model)', '    group = bpy.data.objects.new("PRODUCT_GROUP", None)', '    bpy.context.collection.objects.link(group)', '    group.location = (0, 0, 0.25)', '', '    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.85))', '    product = bpy.context.active_object', '    product.name = "PRODUCT_replace_me"', '    product.scale = (0.55, 0.55, 1.2)', '    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)', '    bevel = product.modifiers.new(name="SoftEdges", type="BEVEL")', '    bevel.width = 0.06', '    bevel.segments = 3', '    product.data.materials.append(make_material("ProductMat", (0.45, 0.28, 0.06, 1.0), metallic=0.9, roughness=0.25))', '', '    bpy.ops.mesh.primitive_cylinder_add(radius=0.22, depth=0.35, location=(0, 0, 1.62))', '    cap = bpy.context.active_object', '    cap.name = "PRODUCT_cap"', '    cap.data.materials.append(make_material("CapMat", (0.02, 0.02, 0.02, 1.0), roughness=0.3))', '', '    bpy.context.view_layer.update()', '    for obj in (product, cap):', '        obj.parent = group', '        obj.matrix_parent_inverse = group.matrix_world.inverted()', '', '    # 3-point lighting: key / fill / rim', '    add_light("KeyLight", (-4.0, -4.0, 5.0), 800, 3.0, (1.0, 0.88, 0.72))', '    add_light("FillLight", (4.5, -3.0, 2.5), 220, 4.0, (0.85, 0.9, 1.0))', '    add_light("RimLight", (0.0, 4.0, 5.5), 900, 2.0, (1.0, 0.8, 0.55))', '', '    # World background', '    world = bpy.data.worlds.new("AdWorld") if not scene.world else scene.world', '    scene.world = world', '    world.use_nodes = True', '    bg_node = world.node_tree.nodes["Background"]', '    bg_node.inputs[0].default_value = BG_COLOR', '    bg_node.inputs[1].default_value = 0.35', '', '    # Camera + aim target', '    target = bpy.data.objects.new("CameraTarget", None)', '    bpy.context.collection.objects.link(target)', '    target.location = (0, 0, 1.0)', '    cam_data = bpy.data.cameras.new("AdCamera")', '    cam_data.lens = 50', '    cam = bpy.data.objects.new("AdCamera", cam_data)', '    bpy.context.collection.objects.link(cam)', '    scene.camera = cam', '    track = cam.constraints.new(type="TRACK_TO")', '    track.target = target', '    track.track_axis = "TRACK_NEGATIVE_Z"', '    track.up_axis = "UP_Y"', '', '    scene.frame_start = 1', '    scene.frame_end = TOTAL_FRAMES', '    scene.render.fps = FPS', '', '    # ----- Animation -----', '    if SCENE_TYPE == "orbit":', '        # Turntable: product spins a full 360, camera drifts slightly.', '        # (Orbiting the camera would pass behind the backdrop.)', '        cam.location = (0.0, -7.0, 2.2)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (0.9, -6.4, 2.0)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '        group.rotation_euler.z = 0.0', '        group.keyframe_insert(data_path="rotation_euler", frame=1)', '        group.rotation_euler.z = math.radians(360)', '        group.keyframe_insert(data_path="rotation_euler", frame=TOTAL_FRAMES)', '    elif SCENE_TYPE == "dolly":', '        cam.location = (2.4, -8.5, 2.8)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (0.7, -4.3, 1.8)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '    elif SCENE_TYPE == "float":', '        cam.location = (1.6, -6.8, 2.3)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (-1.6, -6.2, 2.0)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '        for frame, z, rot in ((1, 0.25, -0.14), (TOTAL_FRAMES // 2, 0.62, 0.14), (TOTAL_FRAMES, 0.25, -0.14)):', '            group.location.z = z', '            group.rotation_euler.z = rot', '            group.keyframe_insert(data_path="location", frame=frame)', '            group.keyframe_insert(data_path="rotation_euler", frame=frame)', '    else:  # hero', '        cam.location = (0.0, -7.2, 1.9)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (0.0, -6.4, 2.1)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '        group.rotation_euler.z = math.radians(-18)', '        group.keyframe_insert(data_path="rotation_euler", frame=1)', '        group.rotation_euler.z = math.radians(18)', '        group.keyframe_insert(data_path="rotation_euler", frame=TOTAL_FRAMES)', '', '    # ----- Render settings -----', '    try:', '        scene.render.engine = "BLENDER_EEVEE_NEXT"  # Blender 4.2+', '    except TypeError:', '        scene.render.engine = "BLENDER_EEVEE"       # Blender 4.0 / 4.1', '    scene.eevee.taa_render_samples = 64', '    scene.render.resolution_x = RES_X', '    scene.render.resolution_y = RES_Y', '    scene.render.resolution_percentage = 100', '    try:', '        scene.view_settings.view_transform = "AgX"', '    except TypeError:', '        pass', '    scene.render.filepath = "//ad_render_"', '    try:', '        scene.render.image_settings.file_format = "FFMPEG"', '        scene.render.ffmpeg.format = "MPEG4"', '        scene.render.ffmpeg.codec = "H264"', '        scene.render.ffmpeg.audio_codec = "NONE"', '    except (TypeError, AttributeError):', '        scene.render.image_settings.file_format = "PNG"', '', '    bpy.ops.object.select_all(action="DESELECT")', '    group.select_set(True)', '    bpy.context.view_layer.objects.active = group', '    scene.frame_set(1)', '    print("nader ads: scene ready. Replace PRODUCT_replace_me with your model, press Space to preview, Ctrl+F12 to render.")', '', '', 'build()', ''];
+  var tpl = ['# -*- coding: utf-8 -*-', '"""', 'اعلانات نادر - Blender scene builder (Blender 4.x)', 'Builds: studio backdrop, podium, placeholder product,', '3-point lighting, animated camera, render settings.', 'Run it from the Scripting workspace (Alt+P).', '"""', 'import bpy', 'import math', 'from mathutils import Vector', '', '# ===== Settings (edit if you like) =====', 'SCENE_TYPE = "' + o.scene + '"   # orbit / dolly / float / hero', 'BG_COLOR = ' + hexToLinear(o.bg) + '   # background color (linear RGBA)', 'DURATION_SECONDS = ' + o.duration, 'FPS = 30', 'RES_X = ' + size[0], 'RES_Y = ' + size[1], 'TOTAL_FRAMES = DURATION_SECONDS * FPS', '', '', 'def clear_scene():', '    bpy.ops.object.select_all(action="SELECT")', '    bpy.ops.object.delete(use_global=False)', '    for block in (bpy.data.meshes, bpy.data.cameras, bpy.data.lights):', '        for item in list(block):', '            if item.users == 0:', '                block.remove(item)', '', '', 'def make_material(name, color, metallic=0.0, roughness=0.5):', '    mat = bpy.data.materials.new(name=name)', '    mat.use_nodes = True', '    bsdf = mat.node_tree.nodes["Principled BSDF"]', '    bsdf.inputs["Base Color"].default_value = color', '    bsdf.inputs["Metallic"].default_value = metallic', '    bsdf.inputs["Roughness"].default_value = roughness', '    return mat', '', '', 'def add_backdrop(mat):', '    # Curved studio backdrop (cyclorama): floor bending up into a wall', '    profile = [(-9.0, 0.0), (4.0, 0.0)]', '    for i in range(1, 9):', '        a = math.radians(-90 + i * 11.25)', '        profile.append((2.0 + 2.0 * math.cos(a) + 2.0, 2.0 + 2.0 * math.sin(a)))', '    profile.append((6.0, 9.0))', '    verts = []', '    for (y, z) in profile:', '        verts.append((-9.0, y, z))', '        verts.append((9.0, y, z))', '    faces = []', '    for i in range(len(profile) - 1):', '        a = i * 2', '        faces.append((a, a + 1, a + 3, a + 2))', '    mesh = bpy.data.meshes.new("BackdropMesh")', '    mesh.from_pydata(verts, [], faces)', '    mesh.update()', '    obj = bpy.data.objects.new("Backdrop", mesh)', '    bpy.context.collection.objects.link(obj)', '    obj.data.materials.append(mat)', '    for poly in mesh.polygons:', '        poly.use_smooth = True', '    return obj', '', '', 'def add_light(name, location, energy, size, color):', '    data = bpy.data.lights.new(name=name, type="AREA")', '    data.energy = energy', '    data.shape = "RECTANGLE"', '    data.size = size', '    data.size_y = size * 1.5', '    data.color = color', '    obj = bpy.data.objects.new(name, data)', '    bpy.context.collection.objects.link(obj)', '    obj.location = location', '    direction = Vector((0, 0, 1.0)) - Vector(location)', '    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()', '    return obj', '', '', 'def build():', '    clear_scene()', '    scene = bpy.context.scene', '', '    bg_mat = make_material("BackdropMat", BG_COLOR, roughness=0.95)', '    add_backdrop(bg_mat)', '', '    # Podium', '    bpy.ops.mesh.primitive_cylinder_add(radius=1.1, depth=0.25, location=(0, 0, 0.125))', '    podium = bpy.context.active_object', '    podium.name = "Podium"', '    podium.data.materials.append(make_material("PodiumMat", (0.02, 0.02, 0.025, 1.0), roughness=0.35))', '', '    # Product group (replace the placeholder with your model)', '    group = bpy.data.objects.new("PRODUCT_GROUP", None)', '    bpy.context.collection.objects.link(group)', '    group.location = (0, 0, 0.25)', '', '    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.85))', '    product = bpy.context.active_object', '    product.name = "PRODUCT_replace_me"', '    product.scale = (0.55, 0.55, 1.2)', '    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)', '    bevel = product.modifiers.new(name="SoftEdges", type="BEVEL")', '    bevel.width = 0.06', '    bevel.segments = 3', '    product.data.materials.append(make_material("ProductMat", (0.45, 0.28, 0.06, 1.0), metallic=0.9, roughness=0.25))', '', '    bpy.ops.mesh.primitive_cylinder_add(radius=0.22, depth=0.35, location=(0, 0, 1.62))', '    cap = bpy.context.active_object', '    cap.name = "PRODUCT_cap"', '    cap.data.materials.append(make_material("CapMat", (0.02, 0.02, 0.02, 1.0), roughness=0.3))', '', '    bpy.context.view_layer.update()', '    for obj in (product, cap):', '        obj.parent = group', '        obj.matrix_parent_inverse = group.matrix_world.inverted()', '', '    # 3-point lighting: key / fill / rim', '    add_light("KeyLight", (-4.0, -4.0, 5.0), 800, 3.0, (1.0, 0.88, 0.72))', '    add_light("FillLight", (4.5, -3.0, 2.5), 220, 4.0, (0.85, 0.9, 1.0))', '    add_light("RimLight", (0.0, 4.0, 5.5), 900, 2.0, (1.0, 0.8, 0.55))', '', '    # World background', '    world = bpy.data.worlds.new("AdWorld") if not scene.world else scene.world', '    scene.world = world', '    world.use_nodes = True', '    bg_node = world.node_tree.nodes["Background"]', '    bg_node.inputs[0].default_value = BG_COLOR', '    bg_node.inputs[1].default_value = 0.35', '', '    # Camera + aim target', '    target = bpy.data.objects.new("CameraTarget", None)', '    bpy.context.collection.objects.link(target)', '    target.location = (0, 0, 1.0)', '    cam_data = bpy.data.cameras.new("AdCamera")', '    cam_data.lens = 50', '    cam = bpy.data.objects.new("AdCamera", cam_data)', '    bpy.context.collection.objects.link(cam)', '    scene.camera = cam', '    track = cam.constraints.new(type="TRACK_TO")', '    track.target = target', '    track.track_axis = "TRACK_NEGATIVE_Z"', '    track.up_axis = "UP_Y"', '', '    scene.frame_start = 1', '    scene.frame_end = TOTAL_FRAMES', '    scene.render.fps = FPS', '', '    # ----- Animation -----', '    if SCENE_TYPE == "orbit":', '        # Turntable: product spins a full 360, camera drifts slightly.', '        # (Orbiting the camera would pass behind the backdrop.)', '        cam.location = (0.0, -7.0, 2.2)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (0.9, -6.4, 2.0)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '        group.rotation_euler.z = 0.0', '        group.keyframe_insert(data_path="rotation_euler", frame=1)', '        group.rotation_euler.z = math.radians(360)', '        group.keyframe_insert(data_path="rotation_euler", frame=TOTAL_FRAMES)', '    elif SCENE_TYPE == "dolly":', '        cam.location = (2.4, -8.5, 2.8)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (0.7, -4.3, 1.8)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '    elif SCENE_TYPE == "float":', '        cam.location = (1.6, -6.8, 2.3)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (-1.6, -6.2, 2.0)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '        for frame, z, rot in ((1, 0.25, -0.14), (TOTAL_FRAMES // 2, 0.62, 0.14), (TOTAL_FRAMES, 0.25, -0.14)):', '            group.location.z = z', '            group.rotation_euler.z = rot', '            group.keyframe_insert(data_path="location", frame=frame)', '            group.keyframe_insert(data_path="rotation_euler", frame=frame)', '    else:  # hero', '        cam.location = (0.0, -7.2, 1.9)', '        cam.keyframe_insert(data_path="location", frame=1)', '        cam.location = (0.0, -6.4, 2.1)', '        cam.keyframe_insert(data_path="location", frame=TOTAL_FRAMES)', '        group.rotation_euler.z = math.radians(-18)', '        group.keyframe_insert(data_path="rotation_euler", frame=1)', '        group.rotation_euler.z = math.radians(18)', '        group.keyframe_insert(data_path="rotation_euler", frame=TOTAL_FRAMES)', '', '    # ----- Render settings -----', '    try:', '        scene.render.engine = "BLENDER_EEVEE_NEXT"  # Blender 4.2+', '    except TypeError:', '        scene.render.engine = "BLENDER_EEVEE"       # Blender 4.0 / 4.1', '    scene.eevee.taa_render_samples = 64', '    scene.render.resolution_x = RES_X', '    scene.render.resolution_y = RES_Y', '    scene.render.resolution_percentage = 100', '    try:', '        scene.view_settings.view_transform = "AgX"', '    except TypeError:', '        pass', '    scene.render.filepath = "//ad_render_"', '    try:', '        scene.render.image_settings.file_format = "FFMPEG"', '        scene.render.ffmpeg.format = "MPEG4"', '        scene.render.ffmpeg.codec = "H264"', '        scene.render.ffmpeg.audio_codec = "NONE"', '    except (TypeError, AttributeError):', '        scene.render.image_settings.file_format = "PNG"', '', '    bpy.ops.object.select_all(action="DESELECT")', '    group.select_set(True)', '    bpy.context.view_layer.objects.active = group', '    scene.frame_set(1)', '    print("اعلانات نادر: scene ready. Replace PRODUCT_replace_me with your model, press Space to preview, Ctrl+F12 to render.")', '', '', 'build()', ''];
   return tpl.join("\n");
 }
 function $(id) {
@@ -6692,5 +6723,15 @@ if ("serviceWorker" in navigator && window.self === window.top && /^https?:$/.te
   document.addEventListener('click',function(e){ if(e.target && e.target.closest && e.target.closest('#w-go')) apply(); },true);
   apply();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+      reg.update && reg.update();
+      setInterval(function () { reg.update && reg.update(); }, 30 * 60 * 1000);
+    }).catch(function () {});
+  });
+}
 </script>
 </body></html>
