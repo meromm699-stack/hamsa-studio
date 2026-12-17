@@ -430,7 +430,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 23:00</p>
+  <p class="build-stamp">2026-12-17 · بناء 23:02</p>
 </div>
 
 <script>
@@ -643,6 +643,7 @@ body{
   var go=$('rl-go'),load=$('rlLoad'),err=$('rlErr'),res=$('rlRes'),vid=$('rlVideo'),dl=$('rlDl'),cap=$('rlCap');
   var cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
   var ctx=cv.getContext('2d');
+  var mcv=document.createElement('canvas'); var mctx=mcv.getContext('2d');
   var W=1080,H=1920,CX=540;
 
   var STYLES={
@@ -657,11 +658,12 @@ body{
     for(var i=0;i<46;i++)DOTS.push({x:r()*W,y:r()*H,r:1.2+r()*3.4,ph:r()*6.28,sp:.25+r()*.6})})();
 
   function ss(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
-  function setFont(size,weight,fam){ctx.font=(weight||'700')+' '+size+'px '+(fam||'Amiri, serif')}
+  function setFont(size,weight,fam){mctx.font=(weight||'700')+' '+size+'px '+(fam||'Amiri, serif')}
+  function dFont(size,weight,fam){ctx.font=(weight||'700')+' '+size+'px '+(fam||'Amiri, serif')}
   function wrap(text,size,maxW,weight,fam){
     setFont(size,weight,fam); var words=String(text).split(/\s+/),lines=[],cur='';
     for(var i=0;i<words.length;i++){var t=cur?cur+' '+words[i]:words[i];
-      if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=words[i]}else cur=t}
+      if(mctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=words[i]}else cur=t}
     if(cur)lines.push(cur); return lines;
   }
   function fitSize(text,maxW,maxLines,start,min,weight,fam){
@@ -670,14 +672,14 @@ body{
   }
   function fitVerse(text,maxW,start,min){
     var s,one=78, words=String(text).split(' ');
-    if(words.length<4){ for(s=start;s>=one;s-=4){ setFont(s,'700','Amiri, serif'); if(ctx.measureText(text).width<=maxW) return {size:s,lines:[text]}; } }
+    if(words.length<4){ for(s=start;s>=one;s-=4){ setFont(s,'700','Amiri, serif'); if(mctx.measureText(text).width<=maxW) return {size:s,lines:[text]}; } }
     for(s=start;s>=60;s-=4){
       setFont(s,'700','Amiri, serif');
-      var total=ctx.measureText(text).width, acc=0, cut=words.length;
-      for(var i=0;i<words.length;i++){ acc+=ctx.measureText(words[i]+' ').width; if(acc>=total/2){ cut=i+1; break; } }
+      var total=mctx.measureText(text).width, acc=0, cut=words.length;
+      for(var i=0;i<words.length;i++){ acc+=mctx.measureText(words[i]+' ').width; if(acc>=total/2){ cut=i+1; break; } }
       if(cut>=words.length) cut=words.length-1;
       var l1=words.slice(0,cut).join(' '), l2=words.slice(cut).join(' ');
-      if(l2 && ctx.measureText(l1).width<=maxW && ctx.measureText(l2).width<=maxW) return {size:s,lines:[l1,l2]};
+      if(l2 && mctx.measureText(l1).width<=maxW && mctx.measureText(l2).width<=maxW) return {size:s,lines:[l1,l2]};
     }
     return {size:min,lines:wrap(text,min,maxW,'700','Amiri, serif')};
   }
@@ -729,8 +731,8 @@ body{
     var a=alphaInOut(u,.20,.18);
     ornament(880,st,a*.9,240);
     ctx.globalAlpha=a; ctx.fillStyle=st.ink; ctx.textAlign='center'; ctx.direction='rtl';
-    setFont(76,'700','Amiri, serif'); ctx.fillText('همسة طمأنينة',CX,1000);
-    ctx.globalAlpha=a*.8; setFont(30,'600','Cairo, sans-serif'); ctx.fillStyle=st.soft;
+    dFont(76,'700','Amiri, serif'); ctx.fillText('همسة طمأنينة',CX,1000);
+    ctx.globalAlpha=a*.8; dFont(30,'600','Cairo, sans-serif'); ctx.fillStyle=st.soft;
     ctx.fillText('طمأنينة في آية',CX,1062);
     ctx.globalAlpha=1;
   }
@@ -741,7 +743,7 @@ body{
     var y0=(H-block)/2+vLH*.55;
     ornament(y0-vLH*.95,st,a*.85,200);
     ctx.globalAlpha=a; ctx.fillStyle=st.ink; ctx.textAlign='center'; ctx.direction='rtl';
-    setFont(vfit.size,'700','Amiri, serif');
+    dFont(vfit.size,'700','Amiri, serif');
     for(var i=0;i<vfit.lines.length;i++) ctx.fillText(vfit.lines[i],CX,y0+vLH*i);
     ctx.globalAlpha=1;
   }
@@ -754,7 +756,7 @@ body{
     var y0=(H-block)/2+lh*.55+(withHeart?70:0);
     if(!withHeart) ornament(y0-lh*1.2,st,a*.6,160);
     ctx.globalAlpha=a; ctx.fillStyle=st.ink; ctx.textAlign='center'; ctx.direction='rtl';
-    setFont(fit.size,'600','Cairo, sans-serif');
+    dFont(fit.size,'600','Cairo, sans-serif');
     for(var i=0;i<fit.lines.length;i++) ctx.fillText(fit.lines[i],CX,y0+lh*i);
     ctx.globalAlpha=1;
   }
@@ -763,7 +765,7 @@ body{
     var pulse=1+.05*Math.sin(t*3.0);
     heartAt(CX,830,44,st,a*.9,pulse);
     ctx.globalAlpha=a; ctx.fillStyle=st.gold; ctx.textAlign='center'; ctx.direction='rtl';
-    var tf=fitSize(tags,860,2,40,30,'600','Cairo, sans-serif');
+    var tf=fitSize(tags,860,2,40,30,'600','Cairo, sans-serif'); dFont(tf.size,'600','Cairo, sans-serif');
     var lh=tf.size*1.7;
     for(var i=0;i<tf.lines.length;i++) ctx.fillText(tf.lines[i],CX,980+lh*i);
     ornament(1060,st,a*.6,180);
@@ -814,8 +816,8 @@ body{
           await document.fonts.load('600 46px Cairo');
           await document.fonts.ready;
         }
-        ctx.save(); ctx.direction='rtl'; setFont(84,'700','Amiri, serif'); ctx.fillStyle='#000';
-        ctx.fillText('وَمَن',8,120); setFont(46,'600','Cairo, sans-serif'); ctx.fillText('سيبها',8,220); ctx.restore();
+        ctx.save(); ctx.direction='rtl'; dFont(84,'700','Amiri, serif'); ctx.fillStyle='#000';
+        ctx.fillText('وَمَن',8,120); dFont(46,'600','Cairo, sans-serif'); ctx.fillText('سيبها',8,220); ctx.restore();
         await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});
       }catch(e){}
       var f=$('rl-audio').files[0];
