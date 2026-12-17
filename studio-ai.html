@@ -447,7 +447,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 01:50</p>
+  <p class="build-stamp">2026-12-18 · بناء 01:55</p>
 </div>
 
 <script>
@@ -749,6 +749,8 @@ body{
     return out;
   }
 
+  var moonCv=document.createElement('canvas');moonCv.width=200;moonCv.height=200;
+  var bandCv=document.createElement('canvas');bandCv.width=128;bandCv.height=512;
   var ncv=document.createElement('canvas');ncv.width=128;ncv.height=128;
   (function(){var nx=ncv.getContext('2d'),d=nx.createImageData(128,128);
     for(var i=0;i<d.data.length;i+=4){var v=90+Math.random()*110;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
@@ -842,12 +844,17 @@ body{
     c.fillStyle=vgrad(c,0,H,[[0,'#070D16'],[0.55,'#0E1A28'],[1,'#122234']]); c.fillRect(0,0,W,H);
     drawStars(c,t,150,0.9);
     var mx=W-210, my=H*0.20;
-    c.save();
-    c.globalAlpha=.95; c.fillStyle='#F6ECD2';
-    c.beginPath(); c.arc(mx,my,64,0,6.2832); c.fill();
-    c.globalCompositeOperation='destination-out';
-    c.beginPath(); c.arc(mx+34,my-16,60,0,6.2832); c.fill();
-    c.restore();
+    var mg2=c.createRadialGradient(mx,my,10,mx,my,220);
+    mg2.addColorStop(0,'rgba(246,236,210,.22)'); mg2.addColorStop(1,'rgba(246,236,210,0)');
+    c.fillStyle=mg2; c.beginPath(); c.arc(mx,my,220,0,6.2832); c.fill();
+    var mc=moonCv.getContext('2d');
+    mc.clearRect(0,0,200,200);
+    mc.globalCompositeOperation='source-over';
+    mc.fillStyle='#F8F0DA'; mc.beginPath(); mc.arc(100,100,64,0,6.2832); mc.fill();
+    mc.globalCompositeOperation='destination-out';
+    mc.beginPath(); mc.arc(100+30,100-18,60,0,6.2832); mc.fill();
+    mc.globalCompositeOperation='source-over';
+    c.globalAlpha=.97; c.drawImage(moonCv,mx-100,my-100); c.globalAlpha=1;
     var hg=c.createLinearGradient(0,hor-120,0,H);
     hg.addColorStop(0,'rgba(120,160,190,0)'); hg.addColorStop(1,'rgba(120,160,190,.18)');
     c.fillStyle=hg; c.fillRect(0,hor-120,W,H-hor+120);
@@ -907,9 +914,22 @@ body{
       c.stroke();
     }
     c.globalAlpha=1;
-    var refl=c.createLinearGradient(0,surf,0,H);
-    refl.addColorStop(0,'rgba(190,225,232,.22)'); refl.addColorStop(1,'rgba(190,225,232,0)');
-    c.fillStyle=refl; c.fillRect(CX-120,surf,240,H-surf);
+    var bw=520, bh=H-surf;
+    var bc=bandCv.getContext('2d');
+    bc.clearRect(0,0,bandCv.width,bandCv.height);
+    bc.globalCompositeOperation='source-over';
+    var bg2=bc.createLinearGradient(0,0,bandCv.width,0);
+    bg2.addColorStop(0,'rgba(190,225,232,0)');
+    bg2.addColorStop(0.5,'rgba(198,230,236,.55)');
+    bg2.addColorStop(1,'rgba(190,225,232,0)');
+    bc.fillStyle=bg2; bc.fillRect(0,0,bandCv.width,bandCv.height);
+    bc.globalCompositeOperation='destination-in';
+    var bg3=bc.createLinearGradient(0,0,0,bandCv.height);
+    bg3.addColorStop(0,'rgba(0,0,0,.85)'); bg3.addColorStop(0.45,'rgba(0,0,0,.35)'); bg3.addColorStop(1,'rgba(0,0,0,0)');
+    bc.fillStyle=bg3; bc.fillRect(0,0,bandCv.width,bandCv.height);
+    bc.globalCompositeOperation='source-over';
+    c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=.5;
+    c.drawImage(bandCv,CX-bw/2,surf,bw,bh); c.restore();
     c.save(); c.translate(CX,H*0.40); c.scale(1,0.6);
     var sc=c.createRadialGradient(0,0,80,0,0,680);
     sc.addColorStop(0,'rgba(3,10,13,.42)'); sc.addColorStop(1,'rgba(3,10,13,0)');
@@ -1293,7 +1313,9 @@ body{
   });
 
   window.__reelDraw=function(t){var tl=currentTL();return drawFrame(ctx,t,tl)};
+  window.__reelStill=function(t){var tl=currentTL(); if(pctx){drawFrame(pctx,t,tl); return prevEl.toDataURL('image/png')} return null;};
   window.__reelTL=function(){return currentTL()};
+  window.__reelJpeg=function(t,q){var tl=currentTL();drawFrame(ctx,t,tl);return cv.toDataURL('image/jpeg',q||0.94)};
 })();
 </script>
 </body>
