@@ -430,7 +430,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 22:48</p>
+  <p class="build-stamp">2026-12-17 · بناء 22:54</p>
 </div>
 
 <script>
@@ -668,6 +668,20 @@ body{
     var s=start; while(s>min){ var l=wrap(text,s,maxW,weight,fam); if(l.length<=maxLines) return {size:s,lines:l}; s-=4;}
     return {size:min,lines:wrap(text,min,maxW,weight,fam)};
   }
+  function fitVerse(text,maxW,start,min){
+    var s,one=Math.max(64,Math.round(start*.7));
+    for(s=start;s>=one;s-=4){ setFont(s,'700','Amiri, serif'); if(ctx.measureText(text).width<=maxW) return {size:s,lines:[text]}; }
+    var words=String(text).split(' ');
+    for(s=start;s>=min;s-=4){
+      setFont(s,'700','Amiri, serif');
+      var total=ctx.measureText(text).width, acc=0, cut=words.length;
+      for(var i=0;i<words.length;i++){ acc+=ctx.measureText(words[i]+' ').width; if(acc>=total/2){ cut=i+1; break; } }
+      if(cut>=words.length) cut=words.length-1;
+      var l1=words.slice(0,cut).join(' '), l2=words.slice(cut).join(' ');
+      if(l2 && ctx.measureText(l1).width<=maxW && ctx.measureText(l2).width<=maxW) return {size:s,lines:[l1,l2]};
+    }
+    return {size:min,lines:wrap(text,min,maxW,'700','Amiri, serif')};
+  }
   function alphaInOut(u,fin,fout){ return ss(u/fin)*ss((1-u)/fout); }
 
   function bg(p,st,t){
@@ -723,7 +737,7 @@ body{
   }
   function sceneVerse(u,t,T,st,verse){
     var a=alphaInOut(u,.16,.16);
-    var vfit=fitSize(verse||' ',860,5,92,48,'700','Amiri, serif');
+    var vfit=fitVerse(verse||' ',860,92,46);
     var vLH=vfit.size*1.95, block=vfit.lines.length*vLH;
     var y0=(H-block)/2+vLH*.55;
     ornament(y0-vLH*.95,st,a*.85,200);
@@ -735,10 +749,10 @@ body{
   function sceneLine(u,t,T,st,line,withHeart){
     var a=alphaInOut(u,.18,.18);
     var pulse=1+.045*Math.sin(t*3.2);
-    if(withHeart) heartAt(CX,760,52,st,a*.95,pulse);
+    if(withHeart) heartAt(CX,800,54,st,a*.95,pulse);
     var fit=fitSize(line,820,3,60,40,'600','Cairo, sans-serif');
     var lh=fit.size*1.66, block=fit.lines.length*lh;
-    var y0=(H-block)/2+lh*.55+(withHeart?90:0);
+    var y0=(H-block)/2+lh*.55+(withHeart?70:0);
     if(!withHeart) ornament(y0-lh*1.2,st,a*.6,160);
     ctx.globalAlpha=a; ctx.fillStyle=st.ink; ctx.textAlign='center'; ctx.direction='rtl';
     setFont(fit.size,'600','Cairo, sans-serif');
