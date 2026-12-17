@@ -923,9 +923,9 @@ body{
     var vfit=fitVerse(verse,W-2*SAFE,118,56);
     var scenes=[{k:'intro',d:1.5}];
     scenes.push({k:'verse',d:Math.max(2.6,Math.min(7.5,0.062*verse.length+1.9)),vfit:vfit});
-    if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,58,36,'600',LINE_FONT)});
-    if(lines[1])scenes.push({k:'l2',d:Math.max(2.1,Math.min(4.8,0.058*lines[1].length+1.6)),fit:fitLines(lines[1],W-2*SAFE,3,58,36,'600',LINE_FONT)});
-    scenes.push({k:'tags',d:2.7,tf:fitLines(tags,W-2*SAFE,2,40,28,'600',LINE_FONT)});
+    if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,78,44,'600',LINE_FONT)});
+    if(lines[1])scenes.push({k:'l2',d:Math.max(2.1,Math.min(4.8,0.058*lines[1].length+1.6)),fit:fitLines(lines[1],W-2*SAFE,3,78,44,'600',LINE_FONT)});
+    scenes.push({k:'tags',d:2.7,tf:fitLines(tags,W-2*SAFE,2,44,30,'600',LINE_FONT)});
     var T=total;
     var sum=scenes.reduce(function(a,s){return a+s.d},0);
     var MIN=1.55,fixed=0,flex=[];
