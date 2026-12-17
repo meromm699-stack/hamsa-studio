@@ -183,14 +183,14 @@ body{
 .hm-part-copy{position:absolute;top:8px;left:8px;font-family:inherit;font-size:11.5px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer}
 
 /* ---------- شريط الأدوات التسعة ---------- */
-.hm-tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
-  scroll-snap-type:x proximity;padding:6px 2px 10px;margin:8px -2px 0;scrollbar-width:none}
+.hm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 8px;margin:8px 0 0}
+@media (max-width:340px){.hm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hm-tabs::-webkit-scrollbar{display:none}
-.hm-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 14px;
-  border-radius:999px;border:1px solid var(--line);background:#FFFDF7;color:var(--ink);
-  font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;scroll-snap-align:start;
+.hm-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  min-height:66px;padding:10px 6px;border-radius:16px;border:1px solid var(--line);background:#FFFDF7;color:var(--ink);
+  font-family:inherit;font-size:12px;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
-.hm-tab .hm-ic{font-size:15px;line-height:1}
+.hm-tab .hm-ic{font-size:19px;line-height:1}
 .hm-tab.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
 .ai-panel{display:none;padding-top:4px}
 .ai-panel.is-on{display:block}
@@ -247,13 +247,13 @@ body{
     <p class="hm-sub">تسع أدوات شغالة على سيرفرك، والنتيجة بترجع هنا في الصفحة.</p>
 
     <div class="hm-tabs" role="tablist" aria-label="أدوات همسة الذكية">
-      <button class="hm-tab is-on" type="button" data-ai="cap" role="tab" aria-selected="true"><span class="hm-ic">🎬</span><span>كابشن ريلز</span></button>
-      <button class="hm-tab" type="button" data-ai="inq" role="tab" aria-selected="false"><span class="hm-ic">💬</span><span>رد استفسار</span></button>
+      <button class="hm-tab is-on" type="button" data-ai="cap" role="tab" aria-selected="true"><span class="hm-ic">🎬</span><span>كابشن</span></button>
+      <button class="hm-tab" type="button" data-ai="inq" role="tab" aria-selected="false"><span class="hm-ic">💬</span><span>استفسار</span></button>
       <button class="hm-tab" type="button" data-ai="voice" role="tab" aria-selected="false"><span class="hm-ic">🎙️</span><span>فويس</span></button>
-      <button class="hm-tab" type="button" data-ai="asst" role="tab" aria-selected="false"><span class="hm-ic">🤍</span><span>مساعد همسة</span></button>
-      <button class="hm-tab" type="button" data-ai="head" role="tab" aria-selected="false"><span class="hm-ic">🏷️</span><span>عناوين الريل</span></button>
+      <button class="hm-tab" type="button" data-ai="asst" role="tab" aria-selected="false"><span class="hm-ic">🤍</span><span>المساعد</span></button>
+      <button class="hm-tab" type="button" data-ai="head" role="tab" aria-selected="false"><span class="hm-ic">🏷️</span><span>عناوين</span></button>
       <button class="hm-tab" type="button" data-ai="week" role="tab" aria-selected="false"><span class="hm-ic">🗓️</span><span>أفكار الأسبوع</span></button>
-      <button class="hm-tab" type="button" data-ai="reply" role="tab" aria-selected="false"><span class="hm-ic">↩️</span><span>رد التعليقات</span></button>
+      <button class="hm-tab" type="button" data-ai="reply" role="tab" aria-selected="false"><span class="hm-ic">↩️</span><span>تعليقات</span></button>
       <button class="hm-tab" type="button" data-ai="analyze" role="tab" aria-selected="false"><span class="hm-ic">🔍</span><span>تحليل ريل</span></button>
       <button class="hm-tab" type="button" data-ai="ad" role="tab" aria-selected="false"><span class="hm-ic">🎥</span><span>سكريبت إعلان</span></button>
     </div>
@@ -413,7 +413,6 @@ body{
   tabs.forEach(function(b){
     b.addEventListener('click', function(){
       show(b.getAttribute('data-ai'));
-      if (b.scrollIntoView) b.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
     });
   });
   var h = (location.hash || '').replace('#','');
