@@ -1,5 +1,5 @@
 // Service worker for «استوديو همسة» — network-first shell, never caches API calls.
-const CACHE = 'atmt-shell-20261217-1935';
+const CACHE = 'atmt-shell-20261217-2158';
 const BUILD = '20261217-1935';
 const SHELL = './studio-ai.html';
 const ROOT = new URL('./', self.location.href).pathname;
@@ -12,7 +12,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('atmt-shell-') === 0).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
