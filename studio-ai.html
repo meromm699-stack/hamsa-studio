@@ -413,8 +413,7 @@ body{
   tabs.forEach(function(b){
     b.addEventListener('click', function(){
       show(b.getAttribute('data-ai'));
-      var strip = b.parentNode;
-      if (strip && strip.scrollTo) strip.scrollTo({left: b.offsetLeft - 24, behavior:'smooth'});
+      if (b.scrollIntoView) b.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
     });
   });
   var h = (location.hash || '').replace('#','');
