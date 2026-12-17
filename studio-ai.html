@@ -191,6 +191,16 @@ body{
   <meta name="application-name" content="أتمتة">
   <meta name="theme-color" content="#204557">
   <!-- /ICON-BLOCK -->
+  <style>
+  .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
+    background:#204557;color:#FBF6EC;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(32,69,87,.28);
+    font-family:inherit;font-size:14px;line-height:1.5}
+  .pwa-bar.on{display:flex}
+  .pwa-bar .pwa-txt{flex:1}
+  .pwa-bar button{font-family:inherit;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+  .pwa-bar .pwa-go{background:#F6D78A;color:#204557}
+  .pwa-bar .pwa-x{background:transparent;color:#FBF6EC;font-size:18px;padding:4px 8px}
+  </style>
 </head>
 <body>
 <div class="hm-wrap">
@@ -373,6 +383,74 @@ body{
   });
 })();
 </script>
+
+  <!-- PWA-BLOCK -->
+  <div class="pwa-bar" id="pwaBar" role="dialog" aria-live="polite">
+    <div class="pwa-txt" id="pwaTxt"></div>
+    <button class="pwa-go" id="pwaGo" type="button" style="display:none">ثبّتي التطبيق</button>
+    <button class="pwa-x" id="pwaX" type="button" aria-label="إغلاق">×</button>
+  </div>
+  <script>
+  (function(){
+    var bar=document.getElementById('pwaBar'), txt=document.getElementById('pwaTxt'),
+        go=document.getElementById('pwaGo'), x=document.getElementById('pwaX');
+    function show(html, withBtn){
+      txt.innerHTML=html; go.style.display=withBtn?'inline-block':'none'; bar.classList.add('on');
+    }
+    function hide(){ bar.classList.remove('on'); }
+    x.addEventListener('click', hide);
+
+    var deferred=null;
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault(); deferred=e;
+      show('ثبّتي «أتمتة» على شاشتك الرئيسية وتفتحيها في ثانية.', true);
+    });
+    go.addEventListener('click', async function(){
+      if(!deferred) return;
+      deferred.prompt();
+      try { await deferred.userChoice; } catch(e){}
+      deferred=null; hide();
+    });
+    window.addEventListener('appinstalled', hide);
+
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    var isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    if (isIOS && !standalone && isSafari) {
+      var seen=false;
+      try { seen = localStorage.getItem('atmt-ios-hint')==='1'; } catch(e){}
+      if (!seen) {
+        setTimeout(function(){
+          show('لتثبيت «أتمتة»: اضغطي زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية».', false);
+          try { localStorage.setItem('atmt-ios-hint','1'); } catch(e){}
+        }, 2500);
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      var hadController = !!navigator.serviceWorker.controller;
+      window.addEventListener('load', function(){
+        navigator.serviceWorker.register('sw-atmt.js', {scope:'./'}).then(function(reg){
+          reg.update && reg.update();
+          setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
+          reg.addEventListener('updatefound', function(){
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function(){
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) { /* new version ready */ }
+            });
+          });
+        }).catch(function(){});
+      });
+      var reloading=false;
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if (!hadController || reloading) return;
+        reloading=true; location.reload();
+      });
+    }
+  })();
+  </script>
+  <!-- /PWA-BLOCK -->
 
 </body>
 </html>
