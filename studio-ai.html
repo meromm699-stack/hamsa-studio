@@ -424,7 +424,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 22:25</p>
+  <p class="build-stamp">2026-12-17 · بناء 22:27</p>
 </div>
 
 <script>
@@ -745,12 +745,12 @@ body{
     return '';
   }
 
-  function fail(m){ load.classList.remove('is-on'); err.textContent=m; err.classList.add('is-on'); go.disabled=false; go.textContent='اعملي الريل'; }
+  function fail(m){ load.classList.remove('on'); err.textContent=m; err.classList.add('on'); go.disabled=false; go.textContent='اعملي الريل'; }
 
   go.addEventListener('click',async function(){
-    err.classList.remove('is-on'); res.classList.remove('is-on');
+    err.classList.remove('on'); res.classList.remove('on');
     if(!$('rl-verse').value.trim()){ return fail('اكتبي الآية أو الموضوع الأول.'); }
-    go.disabled=true; go.textContent='بيتسجّل…'; load.classList.add('is-on');
+    go.disabled=true; go.textContent='بيتسجّل…'; load.classList.add('on');
     var audioEl=null,actx=null,url=null;
     try{
       try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
@@ -798,7 +798,7 @@ body{
       var ls=($('rl-lines').value||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,2);
       var tags=$('rl-tags')?$('rl-tags').value.trim():'#همسة_طمأنينة #سكينة #قرآن';
       cap.textContent=verse+'\n🤍\n'+(ls.join('\n')?ls.join('\n')+'\n':'')+'\n'+tags;
-      res.classList.add('is-on'); load.classList.remove('is-on');
+      res.classList.add('on'); load.classList.remove('on');
       go.disabled=false; go.textContent='اعملي ريل تاني';
       window.__reelInfo={mime:rec.mimeType||mime,bytes:blob.size,dur:T,size:[W,H]};
     }catch(e){ fail('مش عارفة أسجّل الفيديو هنا: '+(e&&e.message?e.message:e)); }
