@@ -29,6 +29,9 @@
   </div>
 </header>
 
+
+<main id="app"></main>
+
 <details class="card settings" id="ai-setup">
   <summary>⚙️ الإعدادات (اختياري)</summary>
   <h2>مسار الـAI</h2>
@@ -37,8 +40,6 @@
   <div id="ai-status" class="muted"></div>
 </details>
 
-<main id="app"></main>
-
 <footer class="foot">
   <span>المحرّك: مطابقة + تركيب من القوالب. النموذج (اختياري) بيحسّن اختيار القالب بس، ومش بيكتب JSON.</span>
 </footer>
@@ -46,5 +47,6 @@
 <script src="assets/templates.js"></script>
 <script src="assets/engine.js"></script>
 <script src="assets/app.js"></script>
+<script>window.addEventListener("load",function(){var el=document.getElementById("tpl-count");if(el&&window.WF_TEMPLATES){el.textContent=window.WF_TEMPLATES.length;}});</script>
 </body>
 </html>
