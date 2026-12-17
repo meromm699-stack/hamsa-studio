@@ -335,7 +335,6 @@ details.score-det summary{font-size:14px;color:var(--amber);padding:6px 0;min-he
   <button data-tab="plan" role="tab" aria-selected="false">خطة ٧ أيام</button>
   <button data-tab="biz" role="tab" aria-selected="false">الشغل والعملاء</button>
   <button data-tab="leads" role="tab" aria-selected="false">صياد العملاء 🎯</button>
-  <button data-tab="asst" role="tab" aria-selected="false">مساعد همسة 🤍</button>
 </nav>
 
 <!-- ============ 0) AD MAKER ============ -->
@@ -1545,25 +1544,7 @@ build()
     <p class="note" style="margin-bottom:0">الهدف الواقعي: ٢٠ تسجيل و١٠ رسائل مخصصة في اليوم، ٥ أيام في الأسبوع = ٥٠ محادثة. لو رد ١٠٪ وبقى عميل واحد أو اتنين، إنت كده ماشي صح. الاستمرارية أهم من الحماس أول يوم.</p>
   </div>
 </section>
-<!-- ============ ASSISTANT ============ -->
-<section class="tab" id="tab-asst">
-  <h2 class="sec">مساعد همسة 🤍</h2>
-  <p class="sec-sub">نفس مساعد «استوديو همسة» — أفكار وكابشن وسكربتات، والرد بيظهر هنا في الصفحة.</p>
-  <div class="card">
-    <label class="f"><b>الموضوع أو الفكرة</b>
-      <input id="asst-topic" type="text" placeholder="مثال: إعلان لسماعة بلوتوث للشباب"></label>
-    <label class="f"><b>عايزة إيه بالظبط؟</b>
-      <select id="asst-task">
-        <option value="فكرة ريل">فكرة ريل</option>
-        <option value="كابشن">كابشن</option>
-        <option value="سكربت ريل">سكربت ريل</option>
-        <option value="أفكار محتوى">أفكار محتوى</option>
-      </select></label>
-    <div class="btn-row"><button class="btn" id="asst-go" type="button">كلّمي مساعد همسة</button></div>
-    <p class="note" id="asst-err" style="display:none;color:var(--red);margin:12px 0 0"></p>
-    <div id="asst-out" style="display:none;margin-top:14px;white-space:pre-wrap;line-height:1.9"></div>
-  </div>
-</section>
+
 
 
 <footer style="margin-top:34px;color:var(--muted);font-size:14px;text-align:center">
@@ -1573,7 +1554,7 @@ build()
 <div id="toast">اتنسخ ✓</div>
 
 
-<script>window.__wfFetch=window.fetch.bind(window);</script><script data-hatch-cvm-bundle="" nonce="">(() => {
+<script data-hatch-cvm-bundle="" nonce="">(() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -6677,30 +6658,5 @@ if ("serviceWorker" in navigator && window.self === window.top && /^https?:$/.te
 }</script>
 
 
-<script>
-(function(){
-  var HOOK='https://server10.ahmedelserafy.com/webhook/hamsa-assistant';
-  var go=document.getElementById('asst-go');
-  if(!go) return;
-  var nf=window.__wfFetch||window.fetch.bind(window);
-  go.addEventListener('click',function(){
-    var topic=(document.getElementById('asst-topic').value||'').trim();
-    var task=document.getElementById('asst-task').value;
-    var err=document.getElementById('asst-err'), out=document.getElementById('asst-out');
-    err.style.display='none'; out.style.display='none';
-    if(!topic){ err.textContent='اكتب الموضوع الأول.'; err.style.display='block'; return; }
-    var old=go.textContent; go.disabled=true; go.textContent='لحظة…';
-    nf(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:topic,task:task})})
-      .then(function(r){ return r.text().then(function(t){ return {ok:r.ok,t:t}; }); })
-      .then(function(x){
-        if(!x.ok) throw new Error(x.t.slice(0,300));
-        var d=JSON.parse(x.t);
-        out.textContent=d.result||d.text||'(رجعت فاضية)';
-        out.style.display='block';
-      })
-      .catch(function(e){ err.textContent='مش عارف أوصل للسيرفر: '+e.message; err.style.display='block'; })
-      .then(function(){ go.disabled=false; go.textContent=old; });
-  });
-})();
-</script>
+
 </body></html>
