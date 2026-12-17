@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="app-build" content="20261217-1935">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FBF4E8">
 <title>استوديو همسة</title>
@@ -431,7 +432,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261217-1935', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
