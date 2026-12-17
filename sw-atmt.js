@@ -1,6 +1,7 @@
-// Service worker for «أتمتة» — network-first shell, never caches API calls.
-const CACHE = 'atmt-shell-v1';
+// Service worker for «استوديو همسة» — network-first shell, never caches API calls.
+const CACHE = 'atmt-shell-v2';
 const SHELL = './studio-ai.html';
+const ROOT = new URL('./', self.location.href).pathname;
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -15,26 +16,30 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+function isShell(url) {
+  if (url.origin !== self.location.origin) return false;
+  const p = url.pathname;
+  if (p.indexOf(ROOT + 'wfgen') === 0) return false;
+  return p === ROOT || p === ROOT + 'index.html' || p === ROOT + 'studio-ai.html';
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (req.mode !== 'navigate') return;
   const url = new URL(req.url);
-
-  // Never touch API traffic (n8n webhooks, OpenAI, fonts, anything cross-origin).
-  if (url.origin !== self.location.origin) return;
-
-  const isShell = req.mode === 'navigate' || url.pathname.endsWith('/studio-ai.html') || url.pathname.endsWith('/hamsa-studio/');
-  if (!isShell) return;
+  if (!isShell(url)) return;
 
   e.respondWith((async () => {
     try {
       const fresh = await fetch(req, { cache: 'no-store' });
-      if (fresh && fresh.ok) {
+      if (!fresh || !fresh.ok) throw new Error('bad response');
+      const landed = new URL(fresh.url || req.url).pathname;
+      if (landed.endsWith('/studio-ai.html')) {
         const c = await caches.open(CACHE);
         c.put(SHELL, fresh.clone());
-        return fresh;
       }
-      throw new Error('bad response');
+      return fresh;
     } catch (err) {
       const c = await caches.open(CACHE);
       const hit = await c.match(SHELL);

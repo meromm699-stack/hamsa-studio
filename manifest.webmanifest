@@ -1,15 +1,14 @@
 {
-  "name": "استديو همسة — بناء هوية براند",
-  "short_name": "استديو همسة",
-  "description": "بناء هوية براند كاملة وبرومت جاهز.",
+  "name": "استوديو همسة",
+  "short_name": "استوديو همسة",
+  "description": "أدوات همسة الذكية: كابشن، رد استفسارات، فويس، ومساعد همسة",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "https://meromm699-stack.github.io/hamsa-studio/studio-ai.html",
+  "scope": "https://meromm699-stack.github.io/hamsa-studio/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FCF4E6",
-  "theme_color": "#1C4654",
+  "background_color": "#FBF4E8",
+  "theme_color": "#204557",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -22,12 +21,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
