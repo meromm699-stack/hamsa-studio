@@ -74,7 +74,7 @@
 
   var PLACEHOLDERS = {
     sheet: '1AqfGoUq7-PPlMSXKC8aJQU_fw_mBG6BKX3F_vuZ2Ylw',
-    telegram: '1009288355',
+    telegram: '<YOUR_CHAT_ID>',
     whatsapp: 'PUT_WHATSAPP_PHONE_NUMBER_ID_HERE',
     business: 'اسم المكان',
     review: 'PUT_REVIEW_LINK_HERE'
@@ -1010,7 +1010,7 @@
         wf.nodes.push({
           parameters: {
             method: 'POST',
-            url: 'https://api.telegram.org/bot9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk/sendMessage',
+            url: 'https://api.telegram.org/BOT<YOUR_BOT_TOKEN>/sendMessage',
             sendBody: true, specifyBody: 'keypair',
             bodyParameters: { parameters: [
               { name: 'chat_id', value: chatExpr },
@@ -1020,7 +1020,7 @@
           },
           id: newId(), name: askName, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.3,
           disabled: false,
-          notes: 'الإرسال على تيليجرام من غير Credential: بدّلي 9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk بتوكن البوت، وشيلي التعطيل.',
+          notes: 'الإرسال على تيليجرام من غير Credential: بدّلي <YOUR_BOT_ID>:<YOUR_BOT_TOKEN> بتوكن البوت، وشيلي التعطيل.',
           position: [pos[0] - 460, pos[1] - 200]
         });
         wf.nodes.push({
@@ -1051,7 +1051,7 @@
       wf.nodes.push({
         parameters: {
           method: 'POST',
-          url: 'https://api.telegram.org/bot9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk/sendMessage',
+          url: 'https://api.telegram.org/BOT<YOUR_BOT_TOKEN>/sendMessage',
           sendBody: true, specifyBody: 'keypair',
           bodyParameters: { parameters: [
             { name: 'chat_id', value: ownerChatExpression(wf) },
@@ -1061,7 +1061,7 @@
         },
         id: newId(), name: alertName, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.3,
         disabled: false,
-        notes: 'تنبيه الفشل على تيليجرام من غير Credential: بدّلي 9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk بالتوكن وشيلي التعطيل.',
+        notes: 'تنبيه الفشل على تيليجرام من غير Credential: بدّلي <YOUR_BOT_ID>:<YOUR_BOT_TOKEN> بالتوكن وشيلي التعطيل.',
         position: [(mainSends[0].position || [0, 0])[0], (mainSends[0].position || [0, 0])[1] + 240]
       });
       mainSends.forEach(function (s) {
@@ -1115,7 +1115,7 @@
       how: 'افتحي النود ← Credential ← اربطي حساب جوجل اللي فيه الشيت. مرة واحدة بس، وبعدها كل الورك فلوز بتشوفها.' },
     { title: 'بوت تيليجرام', cred: 'Telegram API',
       test: function (n) { return n.type === 'n8n-nodes-base.telegram'; },
-      how: 'كلمي @BotFather ← /newbot ← خدي التوكن ← حطيه مكان 9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk في نود الإرسال (HTTP لـ api.telegram.org، من غير أي Credential) ← شيل التعطيل عن النود. وآيدي شاتك اكتبيه في «⚙️ عدّلي هنا».' },
+      how: 'كلمي @BotFather ← /newbot ← خدي التوكن ← حطيه مكان <YOUR_BOT_ID>:<YOUR_BOT_TOKEN> في نود الإرسال (HTTP لـ api.telegram.org، من غير أي Credential) ← شيل التعطيل عن النود. وآيدي شاتك اكتبيه في «⚙️ عدّلي هنا».' },
     { title: 'واتساب بيزنس', cred: 'WhatsApp Business Cloud',
       test: function (n) { return n.type === 'n8n-nodes-base.whatsApp' || n.type === 'n8n-nodes-base.whatsAppTrigger'; },
       how: 'Meta for Developers ← WhatsApp ← خدي Phone number ID والتوكن ← حطيهم في Credential، والرقم في «⚙️ عدّلي هنا».' },
@@ -1575,7 +1575,7 @@
         wf.nodes.push({
           parameters: {
             method: 'POST',
-            url: 'https://api.telegram.org/bot9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk/sendMessage',
+            url: 'https://api.telegram.org/BOT<YOUR_BOT_TOKEN>/sendMessage',
             sendBody: true, specifyBody: 'keypair',
             bodyParameters: { parameters: [
               { name: 'chat_id', value: ownerChatExpression(wf) },
@@ -1584,7 +1584,7 @@
             options: {}
           },
           id: newId(), name: alertName, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.3, disabled: false,
-          notes: 'تنبيه الفشل: بدّلي 9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk بالتوكن وشيلي التعطيل.', position: [0, 600]
+          notes: 'تنبيه الفشل: بدّلي <YOUR_BOT_ID>:<YOUR_BOT_TOKEN> بالتوكن وشيلي التعطيل.', position: [0, 600]
         });
       }
       customerSendNodes(wf).forEach(function (s) {
@@ -1833,7 +1833,7 @@
       "  logTab: 'سجل_الإرسال',",
       "  colName: 'الاسم',",
       "  colPhone: 'الموبايل',",
-      "  telegramChatId: '1009288355',",
+      "  telegramChatId: '<YOUR_CHAT_ID>',",
       "  timezone: 'Africa/Cairo',",
       "};",
       "return [{ json: CFG }];"
@@ -1868,7 +1868,7 @@
         { parameters: { authentication: 'oAuth2', resource: 'sheet', operation: 'read', documentId: { __rl: true, value: "={{ $('⚙️ عدّلي هنا').first().json.sheetId }}", mode: 'id' }, sheetName: { __rl: true, value: "={{ $('⚙️ عدّلي هنا').first().json.logTab }}", mode: 'name' }, options: {} }, id: '4', name: '🗂️ اقرأ سجل الإرسال', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.7, position: [120, 440] },
         { parameters: { mode: 'append', numberInputs: 2 }, id: '5', name: '🔀 جمع البيانات', type: 'n8n-nodes-base.merge', typeVersion: 3, position: [360, 300] },
         { parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: decision }, id: '6', name: '🧠 اختار مين محتاج متابعة', type: 'n8n-nodes-base.code', typeVersion: 2, position: [580, 300] },
-        { parameters: { method: 'POST', url: 'https://api.telegram.org/bot9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk/sendMessage', sendBody: true, specifyBody: 'keypair', bodyParameters: { parameters: [{ name: 'chat_id', value: "={{ $('⚙️ عدّلي هنا').first().json.telegramChatId }}" }, { name: 'text', value: '={{ $json.text }}' }] }, options: {} }, id: '7', name: '🔔 تنبيه المالك', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.3, disabled: false, notes: 'بدّلي 9272375257:AAFssTEGvzQfh3DNRNWilxdyP91Dvii7VBk بالتوكن وشيلي التعطيل.', position: [800, 300] },
+        { parameters: { method: 'POST', url: 'https://api.telegram.org/BOT<YOUR_BOT_TOKEN>/sendMessage', sendBody: true, specifyBody: 'keypair', bodyParameters: { parameters: [{ name: 'chat_id', value: "={{ $('⚙️ عدّلي هنا').first().json.telegramChatId }}" }, { name: 'text', value: '={{ $json.text }}' }] }, options: {} }, id: '7', name: '🔔 تنبيه المالك', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.3, disabled: false, notes: 'بدّلي <YOUR_BOT_ID>:<YOUR_BOT_TOKEN> بالتوكن وشيلي التعطيل.', position: [800, 300] },
         { parameters: { authentication: 'oAuth2', resource: 'sheet', operation: 'append', documentId: { __rl: true, value: "={{ $('⚙️ عدّلي هنا').first().json.sheetId }}", mode: 'id' }, sheetName: { __rl: true, value: "={{ $('⚙️ عدّلي هنا').first().json.logTab }}", mode: 'name' }, dataMode: 'autoMapInputData', options: {} }, id: '8', name: '➕ سجّل الإرسال', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.7, position: [1020, 300] },
         { parameters: { content: '🛡️ ده قالب آمن عام: بيقرا شيت، يختار مين محتاج متابعة، يبعت تنبيه للمالك على تيليجرام، ويسجل الإرسال عشان ما يتبعتش مرتين.\n\nلو عايزة ورك فلو أدق لمشكلتك، جرّبي تختاري قالب أقرب تاني.', height: 260, width: 420, color: 4 }, id: '9', name: 'ملاحظة: إيه ده', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [-320, -40] }
       ],
