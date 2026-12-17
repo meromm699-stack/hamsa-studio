@@ -430,7 +430,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 23:02</p>
+  <p class="build-stamp">2026-12-17 · بناء 23:06</p>
 </div>
 
 <script>
@@ -710,7 +710,7 @@ body{
     ctx.globalAlpha=a; ctx.strokeStyle=st.gold; ctx.lineWidth=2;
     var half=(w||210)/2;
     ctx.beginPath(); ctx.moveTo(CX-half,y); ctx.lineTo(CX-26,y); ctx.moveTo(CX+26,y); ctx.lineTo(CX+half,y); ctx.stroke();
-    ctx.save(); ctx.translate(CX,y); ctx.rotate(Math.PI/4); ctx.fillStyle=st.gold; ctx.fillRect(-9,-9,18,18); ctx.restore();
+    ctx.fillStyle=st.gold; ctx.beginPath(); ctx.moveTo(CX,y-13); ctx.lineTo(CX+13,y); ctx.lineTo(CX,y+13); ctx.lineTo(CX-13,y); ctx.closePath(); ctx.fill();
     ctx.globalAlpha=1;
   }
   function heartAt(cx,cy,s,st,a,pulse){
