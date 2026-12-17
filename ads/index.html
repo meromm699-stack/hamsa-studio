@@ -346,6 +346,7 @@ details.score-det summary{font-size:14px;color:var(--amber);padding:6px 0;min-he
   <div class="tabgroup"><div class="tg-title">اصنع</div><div class="tg-items">
     <button data-tab="maker" class="on" role="tab" aria-selected="true">اصنع إعلانك</button>
     <button data-tab="wizard" role="tab" aria-selected="false">معالج الإعلان</button>
+    <button data-tab="prompt" role="tab" aria-selected="false">برومبت احترافي</button>
   </div></div>
   <div class="tabgroup"><div class="tg-title">طوّر</div><div class="tg-items">
     <button data-tab="script" role="tab" aria-selected="false">سكربت بلندر</button>
@@ -1574,6 +1575,52 @@ build()
     <p class="note" style="margin-bottom:0">الهدف الواقعي: ٢٠ تسجيل و١٠ رسائل مخصصة في اليوم، ٥ أيام في الأسبوع = ٥٠ محادثة. لو رد ١٠٪ وبقى عميل واحد أو اتنين، إنت كده ماشي صح. الاستمرارية أهم من الحماس أول يوم.</p>
   </div>
 </section>
+<!-- ============ PROMPT BUILDER ============ -->
+<section class="tab" id="tab-prompt">
+  <h2 class="sec">برومبت احترافي — إعلان أو فيديو</h2>
+  <p class="sec-sub">اكتب البريف، اختار إعلان ولا فيديو والأداة اللي هتشتغل عليها، وهتاخد برومبت إنجليزي جاهز للنسخ مع الإعدادات.</p>
+  <div class="card">
+    <label class="f"><b>البريف — المنتج والمشهد اللي في دماغك</b>
+      <textarea id="pb-brief" rows="4" placeholder="مثال: ساعة يد رجالية بسوار جلد أسود وميناء أزرق، فخمة، على قاعدة جرانيت غامق، إعلان ستوري" style="min-height:96px"></textarea></label>
+    <div class="grid2">
+      <label class="f"><b>النوع</b>
+        <select id="pb-mode">
+          <option value="ad">برومبت إعلان (صورة)</option>
+          <option value="video">برومبت فيديو (مشاهد)</option>
+        </select></label>
+      <label class="f"><b>الأداة</b>
+        <select id="pb-tool">
+          <option value="midjourney">Midjourney</option>
+          <option value="veo">Google Veo</option>
+          <option value="higgsfield">Higgsfield / Kling</option>
+          <option value="runway">Runway</option>
+          <option value="blender">Blender (scene brief)</option>
+          <option value="general">عام</option>
+        </select></label>
+      <label class="f"><b>المقاس</b>
+        <select id="pb-ratio">
+          <option value="9:16">9:16 (ريلز)</option>
+          <option value="1:1">1:1 (مربع)</option>
+          <option value="16:9">16:9 (يوتيوب)</option>
+        </select></label>
+      <label class="f"><b>مدة الفيديو (ثانية)</b>
+        <select id="pb-secs">
+          <option value="5">٥ ثواني</option>
+          <option value="8">٨ ثواني</option>
+          <option value="10">١٠ ثواني</option>
+        </select></label>
+    </div>
+    <div class="btn-row"><button class="btn" id="pb-go" type="button">اكتب لي البرومبت</button></div>
+    <div class="progress" id="pb-load" style="display:none"><i id="pb-load-bar" style="width:40%"></i></div>
+    <p class="note" id="pb-status" style="display:none">بيكتب البرومبت…</p>
+    <div id="pb-err" class="note" style="display:none;color:var(--red)"></div>
+    <div id="pb-out-wrap" style="display:none">
+      <div class="btn-row" style="margin-top:14px"><button class="btn ghost small" id="pb-copy" type="button">انسخ البرومبت</button></div>
+      <pre id="pb-out" style="white-space:pre-wrap;line-height:1.8;font-size:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;overflow-x:auto"></pre>
+    </div>
+  </div>
+</section>
+
 
 
 
@@ -1585,7 +1632,7 @@ build()
 <div id="toast">اتنسخ ✓</div>
 
 
-<script data-hatch-cvm-bundle="" nonce="">(() => {
+<script>window.__nativeFetch=window.fetch.bind(window);</script><script data-hatch-cvm-bundle="" nonce="">(() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -6742,5 +6789,72 @@ if ('serviceWorker' in navigator) {
     }).catch(function () {});
   });
 }
+</script>
+<script>
+(function () {
+  var HOOK = 'https://server10.ahmedelserafy.com/webhook/nader-prompt';
+  var nf = window.__nativeFetch || window.fetch.bind(window);
+  var go = document.getElementById('pb-go');
+  if (!go) return;
+  var brief = document.getElementById('pb-brief'),
+      mode = document.getElementById('pb-mode'),
+      tool = document.getElementById('pb-tool'),
+      ratio = document.getElementById('pb-ratio'),
+      secs = document.getElementById('pb-secs'),
+      load = document.getElementById('pb-load'),
+      bar = document.getElementById('pb-load-bar'),
+      status = document.getElementById('pb-status'),
+      err = document.getElementById('pb-err'),
+      wrap = document.getElementById('pb-out-wrap'),
+      out = document.getElementById('pb-out'),
+      copy = document.getElementById('pb-copy');
+
+  go.addEventListener('click', function () {
+    var b = (brief.value || '').trim();
+    err.style.display = 'none';
+    wrap.style.display = 'none';
+    if (!b) { err.textContent = 'اكتب البريف الأول.'; err.style.display = 'block'; return; }
+    var old = go.textContent;
+    go.disabled = true; go.textContent = 'لحظة…';
+    load.style.display = 'block'; status.style.display = 'block';
+    bar.style.width = '12%';
+    var t1 = setInterval(function () { var w = parseFloat(bar.style.width) || 12; if (w < 88) bar.style.width = (w + 6) + '%'; }, 400);
+    var payload = { brief: b, mode: mode.value, tool: tool.value, ratio: ratio.value };
+    if (mode.value === 'video') payload.seconds = secs.value;
+    nf(HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, t: t }; }); })
+      .then(function (x) {
+        if (!x.ok) throw new Error(x.t.slice(0, 200));
+        var d = JSON.parse(x.t);
+        out.textContent = d.text || d.result || '(رجعت فاضية)';
+        wrap.style.display = 'block';
+        bar.style.width = '100%';
+      })
+      .catch(function (e) {
+        err.textContent = 'مش عارف أوصل للسيرفر: ' + (e && e.message ? e.message : e);
+        err.style.display = 'block';
+      })
+      .then(function () {
+        clearInterval(t1);
+        go.disabled = false; go.textContent = old;
+        setTimeout(function () { load.style.display = 'none'; status.style.display = 'none'; bar.style.width = '0'; }, 600);
+      });
+  });
+
+  copy.addEventListener('click', function () {
+    var txt = out.textContent || '';
+    var done = function () { copy.textContent = 'اتنسخ ✓'; setTimeout(function () { copy.textContent = 'انسخ البرومبت'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallback(txt, done); });
+    } else { fallback(txt, done); }
+  });
+  function fallback(t, done) {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    ta.remove();
+  }
+})();
 </script>
 </body></html>
