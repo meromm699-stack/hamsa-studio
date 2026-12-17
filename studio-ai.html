@@ -260,7 +260,8 @@ body{
     <p class="hm-sub">تسع أدوات، والنتيجة تظهر هنا.</p>
 
     <div class="hm-tabs" role="tablist" aria-label="أدوات همسة الذكية">
-      <button class="hm-tab is-on" type="button" data-ai="cap" role="tab" aria-selected="true"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M8 5v5M16 5v5"/></svg></span><span class="hm-lb">كابشن</span><span class="hm-ds">موضوع ← كابشن + أفكار</span></button>
+      <button class="hm-tab" type="button" data-ai="reel" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="m16.5 12 5-3.2v6.4L16.5 12z"/><path d="M6 9.5h4"/></svg></span><span class="hm-lb">اعملي الريل</span><span class="hm-ds">آية + صوتك ← فيديو</span></button>
+    <button class="hm-tab" type="button" data-ai="cap" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M8 5v5M16 5v5"/></svg></span><span class="hm-lb">كابشن</span><span class="hm-ds">موضوع ← كابشن + أفكار</span></button>
       <button class="hm-tab" type="button" data-ai="inq" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20l.9-4.4A7.5 7.5 0 1 1 20 12.5z"/><path d="M9 11.5h6M9 15h4"/></svg></span><span class="hm-lb">استفسار</span><span class="hm-ds">عميل ← رد جاهز</span></button>
       <button class="hm-tab" type="button" data-ai="voice" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg></span><span class="hm-lb">فويس</span><span class="hm-ds">صوت ← سكربت</span></button>
       <button class="hm-tab" type="button" data-ai="asst" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></span><span class="hm-lb">المساعد</span><span class="hm-ds">أفكار وكابشن</span></button>
@@ -272,7 +273,41 @@ body{
     </div>
 
     <!-- 1 كابشن ريلز -->
-    <div id="aiCap" class="ai-panel is-on" role="tabpanel">
+    <div id="aiReel" class="ai-panel is-on" role="tabpanel">
+      <div class="hm-tool-head"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="m16.5 12 5-3.2v6.4L16.5 12z"/><path d="M6 9.5h4"/></svg></span><div><b>اعملي الريل</b><small>الآية أو الموضوع + تسجيلك الصوتي ← فيديو رأسي جاهز للنشر، بيتعمل في متصفحك.</small></div></div>
+      <label class="hm-hint" for="rl-verse">الآية أو الموضوع</label>
+      <textarea id="rl-verse" class="hm-search" rows="3" placeholder="مثال: أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" style="margin-top:8px;min-height:88px;resize:vertical"></textarea>
+      <label class="hm-hint" for="rl-lines">سطرين من كلامك (اختياري)</label>
+      <textarea id="rl-lines" class="hm-search" rows="2" placeholder="لما القلب يتعب من كتر التفكير، الذكر بيرجّعه لهدوئه." style="margin-top:8px;min-height:64px;resize:vertical"></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <div><label class="hm-hint" for="rl-style">الستايل</label>
+        <select id="rl-style" class="hm-search" style="margin-top:6px">
+          <option value="cream">كريمي هادي</option>
+          <option value="night">ليل دهبي</option>
+          <option value="paper">ورق قديم</option>
+        </select></div>
+        <div><label class="hm-hint" for="rl-dur">المدة</label>
+        <select id="rl-dur" class="hm-search" style="margin-top:6px">
+          <option value="8">٨ ثواني</option>
+          <option value="12" selected>١٢ ثانية</option>
+          <option value="16">١٦ ثانية</option>
+        </select></div>
+      </div>
+      <label class="hm-hint" for="rl-audio" style="margin-top:10px">تسجيلك الصوتي (اختياري — بيتحط على الفيديو)</label>
+      <input id="rl-audio" class="hm-search" type="file" accept="audio/*" style="margin-top:8px">
+      <button id="rl-go" class="hm-btn hm-btn-primary hm-btn-wide" type="button" style="margin-top:10px">اعملي الريل</button>
+      <div class="hm-load" id="rlLoad"><span class="hm-spin"></span> بيرسم ويسجّل… سيب الصفحة مفتوحة</div>
+      <div class="hm-err" id="rlErr"></div>
+      <div class="hm-result" id="rlRes">
+        <video id="rlVideo" playsinline controls style="width:100%;border-radius:16px;background:#000;display:block"></video>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <a id="rlDl" class="hm-btn hm-btn-primary" download="hamsa-reel.mp4" style="text-decoration:none;display:inline-block">نزّلي الريل</a>
+          <button class="hm-copy" type="button" data-copy="rlCap" style="position:static">انسخي الكابشن</button>
+        </div>
+        <div class="hm-caption" id="rlCap" style="padding-top:12px"></div>
+      </div>
+    </div>
+<div id="aiCap" class="ai-panel" role="tabpanel">
       <div class="hm-tool-head"><span class="hm-ic">🎬</span><div><b>كابشن ريلز</b><small>اكتبي موضوع → كابشن جاهز بنبرة الصفحة + ٣ أفكار ريلز.</small></div></div>
       <label class="hm-hint" for="capTopic">موضوع الريل أو الفكرة</label>
       <input id="capTopic" class="hm-search" type="text" placeholder="مثال: السكينة في زحمة اليوم" style="margin-top:8px">
@@ -389,7 +424,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 21:58</p>
+  <p class="build-stamp">2026-12-17 · بناء 22:20</p>
 </div>
 
 <script>
@@ -411,7 +446,7 @@ body{
   };
 
   var tabs = [].slice.call(document.querySelectorAll('[data-ai]'));
-  var panels = {cap:'aiCap',inq:'aiInq',voice:'aiVoice',asst:'aiAsst',head:'aiHead',week:'aiWeek',reply:'aiReply',analyze:'aiAnalyze',ad:'aiAd'};
+  var panels = {reel:'aiReel',cap:'aiCap',inq:'aiInq',voice:'aiVoice',asst:'aiAsst',head:'aiHead',week:'aiWeek',reply:'aiReply',analyze:'aiAnalyze',ad:'aiAd'};
   function show(k){
     tabs.forEach(function(b){
       var on = b.getAttribute('data-ai') === k;
@@ -596,5 +631,170 @@ body{
   </script>
   <!-- /PWA-BLOCK -->
 
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var go=$('rl-go'),load=$('rlLoad'),err=$('rlErr'),res=$('rlRes'),vid=$('rlVideo'),dl=$('rlDl'),cap=$('rlCap');
+  var cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
+  var ctx=cv.getContext('2d');
+  var W=1080,H=1920,CX=540;
+
+  var STYLES={
+    cream:{bg1:'#FBF4E8',bg2:'#F4E3C6',ink:'#204557',soft:'rgba(28,70,84,.70)',gold:'#C99A45',glow:'rgba(246,215,138,.55)',dot:'rgba(201,154,69,.35)'},
+    night:{bg1:'#14313C',bg2:'#0C2029',ink:'#FBF4E8',soft:'rgba(251,244,232,.78)',gold:'#F2B33D',glow:'rgba(242,179,61,.30)',dot:'rgba(246,215,138,.45)'},
+    paper:{bg1:'#F5E8CE',bg2:'#E7D2AC',ink:'#4A3A22',soft:'rgba(74,58,34,.74)',gold:'#B8873F',glow:'rgba(255,244,214,.55)',dot:'rgba(120,90,50,.28)'}
+  };
+  var DOTS=[]; (function(){var s=12345;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
+    for(var i=0;i<46;i++)DOTS.push({x:r()*W,y:r()*H,r:1.2+r()*3.4,ph:r()*6.28,sp:.25+r()*.6})})();
+
+  function ss(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
+  function setFont(size,weight,fam){ctx.font=(weight||'700')+' '+size+'px '+(fam||'Amiri, serif')}
+  function wrap(text,size,maxW,weight,fam){
+    setFont(size,weight,fam); var words=String(text).split(/\s+/),lines=[],cur='';
+    for(var i=0;i<words.length;i++){var t=cur?cur+' '+words[i]:words[i];
+      if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=words[i]}else cur=t}
+    if(cur)lines.push(cur); return lines;
+  }
+  function fitSize(text,maxW,maxLines,start,min,weight,fam){
+    var s=start; while(s>min){ var l=wrap(text,s,maxW,weight,fam); if(l.length<=maxLines) return {size:s,lines:l}; s-=4;}
+    return {size:min,lines:wrap(text,min,maxW,weight,fam)};
+  }
+
+  function draw(t,T){
+    var st=STYLES[$('rl-style').value]||STYLES.cream;
+    var p=Math.min(1,t/T);
+    var g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,st.bg1); g.addColorStop(1,st.bg2);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // glow drifts slowly
+    var gy=620+Math.sin(p*1.6)*40, gr=760+p*90;
+    var rg=ctx.createRadialGradient(CX,gy,40,CX,gy,gr);
+    rg.addColorStop(0,st.glow); rg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+    // dust
+    for(var i=0;i<DOTS.length;i++){var d=DOTS[i];
+      var yy=(d.y-p*90*d.sp)%H; if(yy<0)yy+=H;
+      ctx.globalAlpha=(.25+.35*Math.sin(t*.8+d.ph))*(st.dot.indexOf('rgba')===0?1:1);
+      ctx.fillStyle=st.dot; ctx.beginPath(); ctx.arc(d.x,yy,d.r,0,6.284); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // frame
+    ctx.strokeStyle=st.gold; ctx.globalAlpha=.35; ctx.lineWidth=2;
+    var m=64,r2=26; ctx.beginPath();
+    ctx.moveTo(m+r2,m); ctx.lineTo(W-m-r2,m); ctx.quadraticCurveTo(W-m,m,W-m,m+r2);
+    ctx.lineTo(W-m,H-m-r2); ctx.quadraticCurveTo(W-m,H-m,W-m-r2,H-m);
+    ctx.lineTo(m+r2,H-m); ctx.quadraticCurveTo(m,H-m,m,H-m-r2);
+    ctx.lineTo(m,m+r2); ctx.quadraticCurveTo(m,m,m+r2,m); ctx.closePath(); ctx.stroke();
+    ctx.globalAlpha=1;
+
+    var verse=$('rl-verse').value.trim();
+    if(verse&&verse.charAt(0)!=='«') verse='«'+verse+'»';
+    var lines=($('rl-lines').value||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,2);
+    var tags=$('rl-tags')?$('rl-tags').value.trim():'#همسة_طمأنينة #سكينة #قرآن';
+
+    var vfit=fitSize(verse||' ',880,4,96,58,'700','Amiri, serif');
+    var vLH=vfit.size*1.62, cSize=46, cLH=cSize*1.62, tagSize=34;
+    var total=vfit.lines.length*vLH+120+70+lines.length*cLH+60+tagSize;
+    var y=Math.max(300,(H-total)/2-20);
+
+    ctx.textAlign='center'; ctx.direction='rtl';
+    // small gold ornament
+    ctx.globalAlpha=.9*ss(t/(T*.08));
+    ctx.fillStyle=st.gold; ctx.beginPath(); ctx.arc(CX,y-70,7,0,6.284); ctx.fill();
+    ctx.globalAlpha=1;
+    // verse
+    var aV=ss((t-T*.03)/(T*.12));
+    ctx.globalAlpha=aV; ctx.fillStyle=st.ink; setFont(vfit.size,'700','Amiri, serif');
+    for(var i=0;i<vfit.lines.length;i++){ ctx.fillText(vfit.lines[i],CX,y+vLH*(i+.8)); }
+    y+=vfit.lines.length*vLH+120;
+    // heart
+    var aH=ss((t-T*.34)/(T*.10));
+    ctx.globalAlpha=aH; ctx.font='54px system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    var pulse=1+.05*Math.sin((t-T*.34)*3);
+    ctx.save(); ctx.translate(CX,y+40); ctx.scale(pulse,pulse); ctx.fillText('🤍',0,0); ctx.restore();
+    y+=70+40;
+    // caption lines
+    setFont(cSize,'600','Cairo, sans-serif'); ctx.fillStyle=st.soft;
+    for(var j=0;j<lines.length;j++){
+      var aC=ss((t-(T*(.46+j*.07)))/(T*.10));
+      ctx.globalAlpha=aC;
+      var cl=wrap(lines[j],cSize,860,'600','Cairo, sans-serif');
+      for(var k=0;k<cl.length;k++){ ctx.fillText(cl[k],CX,y+cLH*(k+.6)); }
+      y+=cl.length*cLH;
+    }
+    y+=60;
+    // tags
+    var aT=ss((t-T*.68)/(T*.10));
+    ctx.globalAlpha=aT; ctx.fillStyle=st.gold; setFont(tagSize,'600','Cairo, sans-serif');
+    ctx.fillText(tags,CX,y+tagSize);
+    ctx.globalAlpha=1;
+  }
+
+  function pickMime(){
+    var list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    for(var i=0;i<list.length;i++){ if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(list[i])) return list[i]; }
+    return '';
+  }
+
+  function fail(m){ load.classList.remove('is-on'); err.textContent=m; err.classList.add('is-on'); go.disabled=false; go.textContent='اعملي الريل'; }
+
+  go.addEventListener('click',async function(){
+    err.classList.remove('is-on'); res.classList.remove('is-on');
+    if(!$('rl-verse').value.trim()){ return fail('اكتبي الآية أو الموضوع الأول.'); }
+    go.disabled=true; go.textContent='بيتسجّل…'; load.classList.add('is-on');
+    var audioEl=null,actx=null,url=null;
+    try{
+      try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
+      var f=$('rl-audio').files[0];
+      if(f){
+        url=URL.createObjectURL(f); audioEl=new Audio(url); audioEl.preload='auto';
+        await new Promise(function(r){ var done=false; function fin(){if(!done){done=true;r()}}
+          audioEl.onloadedmetadata=fin; audioEl.onerror=fin; setTimeout(fin,4000); audioEl.load(); });
+      }
+      var want=+($('rl-dur').value||12);
+      var T=want;
+      if(audioEl&&isFinite(audioEl.duration)&&audioEl.duration>0.4) T=Math.max(3,Math.min(want,audioEl.duration));
+      var stream=cv.captureStream(30);
+      if(audioEl){
+        actx=new (window.AudioContext||window.webkitAudioContext)();
+        var src=actx.createMediaElementSource(audioEl), dest=actx.createMediaStreamDestination();
+        src.connect(dest); src.connect(actx.destination);
+        dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
+      }
+      var mime=pickMime();
+      var opt={videoBitsPerSecond:6000000}; if(mime) opt.mimeType=mime;
+      var rec=new MediaRecorder(stream,opt), chunks=[];
+      rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+      var stopped=new Promise(function(r){ rec.onstop=r; });
+      draw(0,T); await new Promise(function(r){setTimeout(r,150)});
+      rec.start(120);
+      if(audioEl){ try{ await actx.resume(); await audioEl.play(); }catch(e){} }
+      var t0=performance.now();
+      await new Promise(function(resolve){
+        (function loop(){
+          var t=(performance.now()-t0)/1000;
+          if(t>=T){ draw(T,T); setTimeout(resolve,150); return; }
+          draw(t,T); requestAnimationFrame(loop);
+        })();
+      });
+      try{ if(audioEl) audioEl.pause(); }catch(e){}
+      rec.stop(); await stopped;
+      var isMp4=(rec.mimeType||mime||'').indexOf('mp4')>=0;
+      var blob=new Blob(chunks,{type:isMp4?'video/mp4':'video/webm'});
+      if(!blob.size) throw new Error('التسجيل رجع فاضي، جرّبي تاني.');
+      window.__reelBlob=blob;
+      var vurl=URL.createObjectURL(blob);
+      vid.src=vurl; dl.href=vurl; dl.download='hamsa-reel.'+(isMp4?'mp4':'webm');
+      var verse=$('rl-verse').value.trim(); if(verse.charAt(0)!=='«') verse='«'+verse+'»';
+      var ls=($('rl-lines').value||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,2);
+      var tags=$('rl-tags')?$('rl-tags').value.trim():'#همسة_طمأنينة #سكينة #قرآن';
+      cap.textContent=verse+'\n🤍\n'+(ls.join('\n')?ls.join('\n')+'\n':'')+'\n'+tags;
+      res.classList.add('is-on'); load.classList.remove('is-on');
+      go.disabled=false; go.textContent='اعملي ريل تاني';
+      window.__reelInfo={mime:rec.mimeType||mime,bytes:blob.size,dur:T,size:[W,H]};
+    }catch(e){ fail('مش عارفة أسجّل الفيديو هنا: '+(e&&e.message?e.message:e)); }
+  });
+  window.__reelDraw=draw;
+})();
+</script>
 </body>
 </html>
