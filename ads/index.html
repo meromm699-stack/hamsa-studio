@@ -5162,47 +5162,7 @@ function pfPreviewHTML(d) {
 }
 function buildPortfolioHTML(d) {
   var t = PF_THEMES[d.theme] || PF_THEMES.darkgold;
-  return '<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">' + '<meta name="viewport" content="width=device-width, initial-scale=1">' + '<title>' + pfEsc(d.name || "بورتفوليو") + ' — ' + pfEsc(d.specialty || "إعلانات منتجات") + '</title>' + '<style>body{margin:0;background:' + t.bg + ';font-family:system-ui,"Segoe UI",Tahoma,sans-serif}' + '.wrap{max-width:980px;margin:0 auto;padding:18px 14px 48px}' + '.pf{border-radius:18px;overflow:hidden}.pf-hero{padding:42px 24px 26px;text-align:center}' + '.pf-avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto 14px;' + 'display:grid;place-items:center;font-size:42px;font-weight:700}' + '.pf-hero h3{font-size:32px;margin:0 0 4px}.pf-spec{font-size:18px;margin:0 0 10px}' + '.pf-bio{max-width:640px;margin:0 auto;font-size:16px;line-height:1.9}' + '.pf-sec{padding:22px 24px}.pf-sec h4{margin:0 0 14px;font-size:21px}' + '.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}' + '.pf-work{border-radius:14px;overflow:hidden}.pf-work img{width:100%;aspect-ratio:4/5;' + 'object-fit:cover;display:block}.pf-noimg{width:100%;aspect-ratio:4/5;display:grid;' + 'place-items:center;font-size:46px;font-weight:700}.pf-body{padding:12px 14px}' + '.pf-work b{display:block;font-size:16px}.pf-work small{display:block;font-size:13px;margin-bottom:6px}' + '.pf-work p{margin:0 0 5px;font-size:13.5px;line-height:1.7}' + '.pf-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}' + '.pf-service{border-radius:14px;padding:16px;line-height:1.8}' + '.pf-cta{display:inline-flex;align-items:center;min-height:52px;padding:12px 34px;' + 'border-radius:999px;font-weight:700;font-size:17px;text-decoration:none}' + '@media print{body{background:#fff}.pf-cta{display:none}}' + '</style></head><body><div class="wrap">' + pfPreviewHTML(d) + '</div><script>
-(function(){
-  var MAP=[
-    ['tech',['موبايل','لابتوب','لاب توب','سماع','هيدفون','بلوتوث','شاحن','باور بانك','كيبورد','ماوس','تابلت','كاميرا','تلفزيون','ساعة ذكية','سبيكر','راوتر','بروجيكتور']],
-    ['perfume',['عطر','برفان','بخور','مسك','عود','برفيوم']],
-    ['food',['اكل','مطعم','كافيه','قهوة','حلويات','بيتزا','برجر','عصير','كيك','شوكولاتة','مأكولات','ساندوتش']],
-    ['watch',['ساعة','اكسسوار','إكسسوار','نظارة','شنطة','حزام','محفظة','خاتم','سلسلة','ذهب','فضة']],
-    ['cosmetics',['كريم','سيروم','مكياج','شامبو','صابون','عناية','بشرة','مرطب','واقي','ماسك','روج']]
-  ];
-  function norm(t){return String(t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();}
-  function guess(name){
-    var n=norm(name);
-    if(!n) return '';
-    for(var i=0;i<MAP.length;i++){
-      var v=MAP[i][0], words=MAP[i][1];
-      for(var j=0;j<words.length;j++){ if(n.indexOf(norm(words[j]))>=0) return v; }
-    }
-    return '';
-  }
-  var sel=document.getElementById('w-type'), prod=document.getElementById('w-product');
-  if(!sel||!prod) return;
-  var touched=false, applying=false;
-  sel.addEventListener('change',function(){ if(!applying) touched=true; });
-  function apply(){
-    if(touched) return;
-    var g=guess(prod.value);
-    if(g && sel.value!==g){
-      applying=true; sel.value=g;
-      sel.dispatchEvent(new Event('change',{bubbles:true}));
-      applying=false;
-    }
-  }
-  prod.addEventListener('input',apply);
-  prod.addEventListener('change',apply);
-  document.addEventListener('click',function(e){
-    if(e.target && e.target.closest && e.target.closest('#w-go')) apply();
-  },true);
-  apply();
-})();
-</script>
-</body></html>';
+  return '<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">' + '<meta name="viewport" content="width=device-width, initial-scale=1">' + '<title>' + pfEsc(d.name || "بورتفوليو") + ' — ' + pfEsc(d.specialty || "إعلانات منتجات") + '</title>' + '<style>body{margin:0;background:' + t.bg + ';font-family:system-ui,"Segoe UI",Tahoma,sans-serif}' + '.wrap{max-width:980px;margin:0 auto;padding:18px 14px 48px}' + '.pf{border-radius:18px;overflow:hidden}.pf-hero{padding:42px 24px 26px;text-align:center}' + '.pf-avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto 14px;' + 'display:grid;place-items:center;font-size:42px;font-weight:700}' + '.pf-hero h3{font-size:32px;margin:0 0 4px}.pf-spec{font-size:18px;margin:0 0 10px}' + '.pf-bio{max-width:640px;margin:0 auto;font-size:16px;line-height:1.9}' + '.pf-sec{padding:22px 24px}.pf-sec h4{margin:0 0 14px;font-size:21px}' + '.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}' + '.pf-work{border-radius:14px;overflow:hidden}.pf-work img{width:100%;aspect-ratio:4/5;' + 'object-fit:cover;display:block}.pf-noimg{width:100%;aspect-ratio:4/5;display:grid;' + 'place-items:center;font-size:46px;font-weight:700}.pf-body{padding:12px 14px}' + '.pf-work b{display:block;font-size:16px}.pf-work small{display:block;font-size:13px;margin-bottom:6px}' + '.pf-work p{margin:0 0 5px;font-size:13.5px;line-height:1.7}' + '.pf-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}' + '.pf-service{border-radius:14px;padding:16px;line-height:1.8}' + '.pf-cta{display:inline-flex;align-items:center;min-height:52px;padding:12px 34px;' + 'border-radius:999px;font-weight:700;font-size:17px;text-decoration:none}' + '@media print{body{background:#fff}.pf-cta{display:none}}' + '</style></head><body><div class="wrap">' + pfPreviewHTML(d) + '</div></body></html>';
 }
 function pfIntroTexts(d) {
   var name = d.name || "[اسمك]",
@@ -6699,4 +6659,38 @@ if ("serviceWorker" in navigator && window.self === window.top && /^https?:$/.te
 
 
 
+<script>
+(function(){
+  var MAP=[
+    ['tech',['موبايل','لابتوب','لاب توب','سماع','هيدفون','بلوتوث','شاحن','باور بانك','كيبورد','ماوس','تابلت','كاميرا','تلفزيون','ساعة ذكية','سبيكر','راوتر','بروجيكتور']],
+    ['perfume',['عطر','برفان','بخور','مسك','عود','برفيوم']],
+    ['food',['اكل','مطعم','كافيه','قهوة','حلويات','بيتزا','برجر','عصير','كيك','شوكولاتة','مأكولات','ساندوتش']],
+    ['watch',['ساعة','اكسسوار','إكسسوار','نظارة','شنطة','حزام','محفظة','خاتم','سلسلة','ذهب','فضة']],
+    ['cosmetics',['كريم','سيروم','مكياج','شامبو','صابون','عناية','بشرة','مرطب','واقي','ماسك','روج']]
+  ];
+  function norm(t){return String(t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();}
+  function guess(name){
+    var n=norm(name);
+    if(!n) return '';
+    for(var i=0;i<MAP.length;i++){
+      var v=MAP[i][0], words=MAP[i][1];
+      for(var j=0;j<words.length;j++){ if(n.indexOf(norm(words[j]))>=0) return v; }
+    }
+    return '';
+  }
+  var sel=document.getElementById('w-type'), prod=document.getElementById('w-product');
+  if(!sel||!prod) return;
+  var touched=false, applying=false;
+  sel.addEventListener('change',function(){ if(!applying) touched=true; });
+  function apply(){
+    if(touched) return;
+    var g=guess(prod.value);
+    if(g && sel.value!==g){ applying=true; sel.value=g; sel.dispatchEvent(new Event('change',{bubbles:true})); applying=false; }
+  }
+  prod.addEventListener('input',apply);
+  prod.addEventListener('change',apply);
+  document.addEventListener('click',function(e){ if(e.target && e.target.closest && e.target.closest('#w-go')) apply(); },true);
+  apply();
+})();
+</script>
 </body></html>
