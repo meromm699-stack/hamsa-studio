@@ -430,7 +430,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 22:54</p>
+  <p class="build-stamp">2026-12-17 · بناء 22:56</p>
 </div>
 
 <script>
@@ -669,10 +669,10 @@ body{
     return {size:min,lines:wrap(text,min,maxW,weight,fam)};
   }
   function fitVerse(text,maxW,start,min){
-    var s,one=Math.max(64,Math.round(start*.7));
+    var s,one=78;
     for(s=start;s>=one;s-=4){ setFont(s,'700','Amiri, serif'); if(ctx.measureText(text).width<=maxW) return {size:s,lines:[text]}; }
     var words=String(text).split(' ');
-    for(s=start;s>=min;s-=4){
+    for(s=start;s>=56;s-=4){
       setFont(s,'700','Amiri, serif');
       var total=ctx.measureText(text).width, acc=0, cut=words.length;
       for(var i=0;i<words.length;i++){ acc+=ctx.measureText(words[i]+' ').width; if(acc>=total/2){ cut=i+1; break; } }
