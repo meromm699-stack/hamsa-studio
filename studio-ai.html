@@ -442,8 +442,8 @@ body{
 
   </section>
 
-  <p class="hm-foot">استوديو همسة · بتشتغل على سيرفر n8n بتاعك</p>
-  <p class="build-stamp">2026-12-17 · بناء 23:36</p>
+  <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
+  <p class="build-stamp">2026-12-18 · بناء 01:29</p>
 </div>
 
 <script>
@@ -856,11 +856,22 @@ body{
   }
   function sceneVerse(c,u,st,sc){
     var v=sc.vfit;
-    var lh=v.size*1.85,block=v.lines.length*lh;
-    var baseY=(H-block)/2+lh*0.64;
+    var lh=v.size*1.78,block=v.lines.length*lh;
+    var baseY=(H-block)/2+lh*0.64-H*0.028;
     var drift=-14*cl(u/(sc.dur||3));
-    ornament(c,baseY-lh*0.86,st,0.85*easeOut(cl(u/0.45)),210);
+    ornament(c,baseY-lh*0.80,st,0.85*easeOut(cl(u/0.45)),210);
     drawBlock(c,v.lines,baseY+drift,v.size,'700',VERSE_FONT,st.ink,cl(u-0.06),1,26,lh,0.42);
+    font(c,v.size,'700',VERSE_FONT);
+    var mk=c.measureText('\u00ab').width, gap=Math.max(10,v.size*0.10);
+    var aIn=easeOut(cl((u-0.16)/0.45)), aOut=easeOut(cl((u-0.16-0.42*(v.lines.length-1))/0.45));
+    var w1=c.measureText(v.lines[0]).width;
+    var wN=c.measureText(v.lines[v.lines.length-1]).width;
+    c.textAlign='center';c.direction='ltr';c.fillStyle=st.ink;
+    c.globalAlpha=aIn;
+    c.fillText('\u00ab',CX+w1/2+gap+mk/2,baseY+drift);
+    c.globalAlpha=aOut;
+    c.fillText('\u00bb',CX-wN/2-gap-mk/2,baseY+drift+lh*(v.lines.length-1));
+    c.globalAlpha=1;
   }
   function sceneLine(c,u,st,sc){
     var fit=sc.fit,lh=fit.size*1.68,block=fit.lines.length*lh;
@@ -915,12 +926,12 @@ body{
 
   function buildTimeline(total){
     var st=STYLES[$('rl-style').value]||STYLES.cream;
-    var vr=$('rl-verse').value.trim();
-    var verse=vr&&vr.charAt(0)!=='«'?'«'+vr+'»':vr;
+    var vr=$('rl-verse').value.trim().replace(/^[\u00ab"]+|[\u00bb"]+$/g,'').trim();
+    var verse=vr;
     var lines=($('rl-lines').value||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,2);
     var tags=$('rl-tags')?$('rl-tags').value.trim():'';
     if(!tags)tags='#همسة_طمأنينة #سكينة #قرآن';
-    var vfit=fitVerse(verse,W-2*SAFE,118,56);
+    var vfit=fitVerse(verse,W-2*SAFE,152,64);
     var scenes=[{k:'intro',d:1.5}];
     scenes.push({k:'verse',d:Math.max(2.6,Math.min(7.5,0.062*verse.length+1.9)),vfit:vfit});
     if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,78,44,'600',LINE_FONT)});
@@ -1056,7 +1067,7 @@ body{
       window.__reelBlob=blob;
       var vurl=URL.createObjectURL(blob);
       vid.src=vurl;dl.href=vurl;dl.download='hamsa-reel.'+(isMp4?'mp4':'webm');
-      cap.textContent=tl.verse+'\n🤍\n'+(tl.lines.join('\n')?tl.lines.join('\n')+'\n':'')+'\n'+tl.tags;
+      cap.textContent='\u00ab'+tl.verse+'\u00bb'+'\n🤍\n'+(tl.lines.join('\n')?tl.lines.join('\n')+'\n':'')+'\n'+tl.tags;
       var warn=$('rlNoAudio');
       if(warn)warn.style.display=audioEl?'none':'block';
       res.classList.add('on');load.classList.remove('on');
