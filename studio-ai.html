@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b10">
+<meta name="app-version" content="2026-12-18-b11">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -3865,9 +3865,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var st=document.createElement('style');
     st.textContent='.rl-live-box{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}'
       +'@media(min-width:900px){html.rl-wide .hm-wrap{max-width:1200px}'
-      +'html.rl-wide .rl-live-box{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}'
-      +'html.rl-wide .rl-live-box>#rlStyles{grid-column:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;margin:0}'
-      +'html.rl-wide .rl-live-box>.rl-prev{grid-column:2;position:sticky;top:10px;margin:0;padding:10px;background:#FFFDF7;border-radius:16px;box-shadow:0 8px 24px rgba(32,69,87,.10)}'
+      +'html.rl-wide .rl-live-box{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}'
+      +'html.rl-wide .rl-live-box>#rlStyles{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:0}'
+      +'html.rl-wide .rl-live-box>.rl-prev{grid-column:2;position:sticky;top:10px;margin:0 auto;padding:10px;max-width:430px;background:#FFFDF7;border-radius:16px;box-shadow:0 8px 24px rgba(32,69,87,.10)}'
       +'html.rl-wide .rl-live-box>.rl-prev canvas{width:100%!important;height:auto!important;max-height:72vh;display:block}'
       +'html.rl-wide .rl-live-box>.rl-prev>div{font-size:11.5px;line-height:1.6;margin-top:6px}}'
       +'.rl-live-box>.rl-prev{position:sticky;top:6px;z-index:6;background:#FFFDF7;border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(32,69,87,.10);margin:0}'
