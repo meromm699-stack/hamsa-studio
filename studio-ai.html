@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b44">
+<meta name="app-version" content="2026-12-18-b45">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -567,9 +567,18 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على النت، ومحرّر الريل بيتعمل جوّه المتصفح بتاعك</p>
-  <p class="build-stamp">آخر تحديث: ١٨ ديسمبر ٢٠٢٦</p>
+  <p class="build-stamp" id="verStamp">الإصدار…</p>
 </div>
 
+<script>
+(function(){
+  try{
+    var b=(document.querySelector('meta[name="app-version"]')||{}).content||'';
+    var el=document.getElementById('verStamp');
+    if(el&&b){ el.textContent='الإصدار '+b+' · استوديو همسة'; el.setAttribute('data-build',b); }
+  }catch(e){}
+})();
+</script>
 <script>
 (function(){
   var BASE = 'https://server10.ahmedelserafy.com/webhook/';
@@ -752,7 +761,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1345', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1400', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -791,11 +800,21 @@ body{
       }catch(e){}
       function store(){ try{ return JSON.parse(sessionStorage.getItem('atmt-upd')||'{}')||{}; }catch(e){ return {}; } }
       function save(o){ try{ sessionStorage.setItem('atmt-upd', JSON.stringify(o)); }catch(e){} }
-      function freshUrl(target){
-        var q=location.search? (location.search+'&u='+encodeURIComponent(target)) : ('?u='+encodeURIComponent(target));
+      /* رقم المحاولة بيتكتب في العنوان نفسه كمان (u=<build>:<n>)،
+         عشان لو التخزين مقفول (سفاري خاص أو وضع التصفح المتخفي)
+         العدّاد ما يضيعش والصفحة تفضل تعيد التحميل للأبد. */
+      function urlTry(){
+        try{ var m=/[?&]u=([^&]*)/.exec(location.search); if(!m) return 0;
+          var parts=decodeURIComponent(m[1]).split(':'); return parseInt(parts[1]||'0',10)||0; }catch(e){ return 0; }
+      }
+      function freshUrl(target,n){
+        var q=location.search.replace(/[?&]u=[^&]*/g,'');
+        if(q==='?'||q==='') q='?';
+        else if(q.charAt(0)!=='?') q='?'+q;
+        q += (q==='?'?'':'&')+'u='+encodeURIComponent(target)+':'+n;
         return location.pathname+q+location.hash;
       }
-      var busy=false;
+      var busy=false, memTries=0;
       function hmRecentReload(){ try{ return (Date.now()-(+(sessionStorage.getItem('atmt-rl')||0)))<6000; }catch(e){ return false; } }
       function check(){
         if(busy||touched||document.hidden) return;
@@ -806,12 +825,14 @@ body{
             var target=j&&j.b;
             if(!target||target===MY){ busy=false; return; }
             var st=store(), n=st[target]||0;
-            if(n>=2){ busy=false; return; }
-            st[target]=n+1; save(st);
+            var tries=Math.max(n,urlTry(),memTries);
+            if(tries>=2){ busy=false; return; }
+            memTries=tries+1;
+            st[target]=tries+1; save(st);
             function go(){
-              if(hmRecentReload()) return;
+              if(hmRecentReload()){ busy=false; return; }
               try{ sessionStorage.setItem('atmt-rl', String(Date.now())); }catch(e){}
-              if(n===0){ location.reload(); } else { location.replace(freshUrl(target)); }
+              location.replace(freshUrl(target,tries+1));
             }
             try{
               if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){

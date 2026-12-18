@@ -1,28 +1,46 @@
-// Service worker for «استوديو همسة» — network-first shell, never caches API calls.
-const CACHE = 'atmt-shell-20261218-1345';
-const BUILD = '20261218-1345';
-const SHELL = './studio-ai.html';
-const ROOT = new URL('./', self.location.href).pathname;
-
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([SHELL])).catch(() => {}));
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('atmt-shell-') === 0).map((k) => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
+/* Service worker for the studio.
+   قواعد النسخة دي:
+   - اسم كاش جديد مع كل بناء، والقديم بيتمسح عند التنشيط.
+   - skipWaiting + clients.claim: النسخة الجديدة بتاخد التحكم فورًا.
+   - الشبكة أولًا للصفحة نفسها، والكاش بديل بس لو الشبكة فشلت أو خدت وقت طويل.
+   - أي رد ناجح جديد بيتحفظ، فالكاش ما يبقاش أقدم من آخر زيارة ناجحة. */
+const BUILD = '2026-12-18-b45';
+const CACHE = 'atmt-' + BUILD;
+const ROOT = '/hamsa-studio/';
+const SHELL = ROOT + 'studio-ai.html';
+const NET_TIMEOUT = 4000;
 
 function isShell(url) {
   if (url.origin !== self.location.origin) return false;
   const p = url.pathname;
   if (p.indexOf(ROOT + 'wfgen') === 0) return false;
-  return p === ROOT || p === ROOT + 'index.html' || p === ROOT + 'studio-ai.html';
+  return p === ROOT || p === ROOT + 'index.html' || p === ROOT + 'studio-ai.html' || p === ROOT + 'studio-v68.html';
 }
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(CACHE);
+      const r = await fetch(SHELL, { cache: 'no-store' });
+      if (r && r.ok) await c.put(SHELL, r.clone());
+    } catch (err) {}
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    } catch (err) {}
+    try { await self.clients.claim(); } catch (err) {}
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -33,13 +51,15 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     try {
-      const fresh = await fetch(req, { cache: 'no-store' });
+      const fresh = await Promise.race([
+        fetch(req, { cache: 'no-store' }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), NET_TIMEOUT))
+      ]);
       if (!fresh || !fresh.ok) throw new Error('bad response');
-      const landed = new URL(fresh.url || req.url).pathname;
-      if (landed.endsWith('/studio-ai.html')) {
+      try {
         const c = await caches.open(CACHE);
         c.put(SHELL, fresh.clone());
-      }
+      } catch (err) {}
       return fresh;
     } catch (err) {
       const c = await caches.open(CACHE);
