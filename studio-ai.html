@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b29">
+<meta name="app-version" content="2026-12-18-b30">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -4006,6 +4006,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var heartH=withHeart?(sc.heartH||96):0, gap=withHeart?(sc.gap||Math.max(26,fit.size*0.5)):0;
     var total=heartH+(withHeart?gap:0)+blockH;
     var top=sc.top!==undefined?sc.top:(H*st.lineY-total/2);
+    var maxBottom=H*0.855;
+    if(top+total>maxBottom) top=Math.max(H*0.40,maxBottom-total);
     var pulse=1+0.045*Math.sin((sc.t||0)*3.1);
     if(withHeart)heart(c,CX,top+heartH*0.45,Math.min(56,heartH*0.5),st,0.95*easeOut(cl(u/0.5)),pulse);
     if(!withHeart)ornament(c,top-Math.max(40,fit.size*0.62),st,0.5*easeOut(cl(u/0.45)),150);
@@ -4040,6 +4042,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var inK=s.start<=0?1:cl((t-(s.start+tl.ov-inDur))/inDur);
       var alpha=Math.min(inK,outK);
       if(alpha<=0.002)continue;
+      if(s.k==='verse'||s.k==='l1'||s.k==='l2'){
+        var hasLaterText=false;
+        for(var q=k+1;q<list.length;q++){ var kq=list[q].k; if(kq==='verse'||kq==='l1'||kq==='l2'){ hasLaterText=true; break; } }
+        if(hasLaterText) continue;
+      }
       s.t=t;
       var dy=0,sc=1;
       var kind=s.trans;
@@ -4114,7 +4121,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var guard=0;
     while(guard++<40){
       lhv=vsize*1.76;
-      srcSize=Math.max(44,vsize*0.42); srcH=src?srcSize*1.7:0; gapV=src?Math.max(26,vsize*0.42):0;
+      srcSize=Math.max(44,vsize*0.42);
+      if(src){ font(mctx,srcSize,'700',LINE_FONT);
+        while(srcSize>24 && mctx.measureText(src).width > W-2*SAFE){ srcSize-=2; font(mctx,srcSize,'700',LINE_FONT); } }
+      srcH=src?srcSize*1.7:0; gapV=src?Math.max(26,vsize*0.42):0;
       var need=vlines.length*lhv+(src?gapV+srcH:0);
       if(need<=band)break;
       vsize-=4; if(vsize<=56){vsize=56;vlines=wrapText(verse,56,W-2*SAFE,'700',VERSE_FONT);break}
@@ -4122,7 +4132,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       vsize=f2.size; vlines=f2.lines;
     }
     var vtotal=vlines.length*lhv+(src?gapV+srcH:0);
-    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,top:H*st.verseY-vtotal/2});
+    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,top:Math.max(H*0.09,Math.min(H*st.verseY-vtotal/2,H*0.88-vtotal))});
     if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,78,44,'600',LINE_FONT)});
     if(lines[1])scenes.push({k:'l2',d:Math.max(2.1,Math.min(4.8,0.058*lines[1].length+1.6)),fit:fitLines(lines[1],W-2*SAFE,3,78,44,'600',LINE_FONT)});
 
