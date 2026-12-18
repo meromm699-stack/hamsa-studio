@@ -370,6 +370,7 @@ function loadAndRender(range){
 }
 
 function showCandidates(list){
+  resultEl.hidden=true;
   candList.innerHTML="";
   if(!list.length){ candsEl.hidden=true; return; }
   list.forEach(function(r){
@@ -380,7 +381,7 @@ function showCandidates(list){
       ? "الآية "+arNum(r.verses[0].n)
       : "الآيات "+arNum(r.verses[0].n)+"–"+arNum(r.verses[r.verses.length-1].n);
     b.innerHTML='<span class="ck">'+name+" · "+vn+'</span><span class="ct">'
-      +r.verses.map(function(v){ return v.w; }).join(" ")
+      +r.verses.map(function(v){ return v.t; }).join(" ")
       +'</span><span class="cs">'+Math.round(r.covT*100)+"%</span>";
     b.onclick=function(){ candsEl.hidden=true; loadAndRender(r); };
     candList.appendChild(b);
@@ -393,7 +394,7 @@ findBtn.onclick=function(){
   var text=ta.value.trim();
   if(text.length<4){ toast("اكتبي أو سجّلي الكلام الأول"); return; }
   findBtn.disabled=true; findBtn.innerHTML='بيدوّر<span class="spin"></span>';
-  Promise.all([ getCorpus(), getChapters().catch(function(){ return null; }) ]).then(function(){
+  getCorpus().then(function(){
     var list=findVerse(text);
     var best=list[0], second=list[1];
     if(!best){
@@ -553,10 +554,7 @@ $("#file").onchange=function(ev){
 };
 
 /* warm the Quran corpus in the background so the first tap is instant */
-setTimeout(function(){
-  getCorpus().catch(function(){});
-  getChapters().catch(function(){});
-},1200);
+setTimeout(function(){ getCorpus().catch(function(){}); },1500);
 </script>
 </body>
 </html>
