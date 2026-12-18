@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b66">
+<meta name="app-version" content="2026-12-18-b67">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -292,6 +292,10 @@ body{
       <input id="rl-tags" class="hm-search" type="text" value="#همسة_طمأنينة #سكينة #قرآن" style="margin-top:8px">
       <label class="hm-hint" for="rl-src">اسم السورة أو المصدر (اختياري — بيظهر تحت الآية)</label>
       <input id="rl-src" class="hm-search" type="text" placeholder="مثال: سورة الشرح — الآية ٥" style="margin-top:8px;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:15.5px">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:700;color:#204557;cursor:pointer">
+        <input id="rl-tr" type="checkbox" checked style="width:18px;height:18px;accent-color:#204557">
+        <span>ترجمة الآية تحت النص (Saheeh International)</span>
+      </label>
       <label class="hm-hint" for="rl-hl">كلمة تتلوّن ذهبي (اختياري)</label>
       <label class="hm-hint" for="rl-subs" style="margin-top:12px;display:block">كلام الريل (بيتحرق على الفيديو)</label>
       <textarea id="rl-subs" class="hm-search" rows="3" placeholder="اكتبي الكلام هنا، كل سطر بيظهر لوحده على الفيديو." style="margin-top:6px;min-height:72px;resize:vertical"></textarea>
@@ -389,9 +393,10 @@ body{
         </select></div>
         <div><label class="hm-hint" for="rl-dur">المدة</label>
         <select id="rl-dur" class="hm-search" style="margin-top:6px">
+          <option value="auto" selected>على قد المقطع</option>
           <option value="8">٨ ثواني</option>
           <option value="10">١٠ ثواني</option>
-          <option value="12" selected>١٢ ثانية</option>
+          <option value="12">١٢ ثانية</option>
           <option value="16">١٦ ثانية</option>
           <option value="20">٢٠ ثانية</option>
           <option value="24">٢٤ ثانية</option>
@@ -835,7 +840,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1900', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1930', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -4627,7 +4632,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var v=sc.vfit;
     var lh=sc.lh, block=v.lines.length*lh;
     var srcH=sc.srcH||0, gap=sc.gap||0;
-    var total=block+(sc.src?gap+srcH:0);
+    var trH=sc.trH||0, trGap=sc.trGap||0;
+    var total=block+trH+(sc.src?gap+srcH:0);
     var top=sc.top!==undefined?sc.top:(H*0.47-total/2);
     var drift=st.still?0:(-12*cl(u/(sc.dur||3)));
     var baseY=top+lh*0.80+drift;
@@ -4681,13 +4687,23 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var w1=c.measureText(v.lines[0]).width, wN=c.measureText(v.lines[v.lines.length-1]).width;
     quoteMark(c,CX+w1/2+mkg+mk*0.28,baseY-v.size*0.12,mk,true,st.ink,aIn*0.9);
     quoteMark(c,CX-wN/2-mkg-mk*0.28,baseY+lh*(v.lines.length-1)-v.size*0.12,mk,false,st.ink,aOut*0.9);
+    if(sc.trLines&&sc.trLines.length){
+      var ta=easeOut(cl((u-0.45)/0.6));
+      c.save();
+      c.globalAlpha=ta*0.92; c.fillStyle=st.dim; c.direction='ltr'; c.textAlign='center';
+      if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.40)';c.shadowBlur=14;}
+      font(c,sc.trSize,'600',LINE_FONT);
+      var ty=top+block+trGap+sc.trSize*0.92+drift;
+      for(var ti=0;ti<sc.trLines.length;ti++){ c.fillText(sc.trLines[ti],CX,ty+ti*sc.trSize*1.42); }
+      c.restore();
+    }
     if(sc.src){
       var sa=easeOut(cl((u-0.75)/0.5));
       c.save();
       c.globalAlpha=sa*0.9;c.fillStyle=st.dim;c.direction='rtl';c.textAlign='center';
       if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=16;}
       font(c,sc.srcSize,'700',BRAND_FONT);
-      c.fillText(sc.src,CX,top+block+gap+sc.srcSize*0.80+drift);
+      c.fillText(sc.src,CX,top+block+trH+gap+sc.srcSize*0.80+drift);
       c.restore();
     }
     c.globalAlpha=1;
@@ -6801,6 +6817,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   var AYAT=[{"s": "الطلاق", "n": 3, "t": "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا"}, {"s": "الشرح", "n": 5, "t": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا"}, {"s": "الشرح", "n": 6, "t": "إِنَّ مَعَ الْعُسْرِ يُسْرًا"}, {"s": "الضحى", "n": 5, "t": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ"}, {"s": "الرعد", "n": 28, "t": "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُمْ بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"}, {"s": "البقرة", "n": 152, "t": "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ"}, {"s": "العنكبوت", "n": 69, "t": "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ"}, {"s": "الفرقان", "n": 58, "t": "وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ وَسَبِّحْ بِحَمْدِهِ ۚ وَكَفَىٰ بِهِ بِذُنُوبِ عِبَادِهِ خَبِيرًا"}, {"s": "غافر", "n": 44, "t": "فَسَتَذْكُرُونَ مَا أَقُولُ لَكُمْ ۚ وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ ۚ إِنَّ اللَّهَ بَصِيرٌ بِالْعِبَادِ"}, {"s": "الزمر", "n": 36, "t": "أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ ۖ وَيُخَوِّفُونَكَ بِالَّذِينَ مِنْ دُونِهِ ۚ وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ"}, {"s": "الأنعام", "n": 17, "t": "وَإِنْ يَمْسَسْكَ اللَّهُ بِضُرٍّ فَلَا كَاشِفَ لَهُ إِلَّا هُوَ ۖ وَإِنْ يَمْسَسْكَ بِخَيْرٍ فَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"}, {"s": "التغابن", "n": 11, "t": "مَا أَصَابَ مِنْ مُصِيبَةٍ إِلَّا بِإِذْنِ اللَّهِ ۗ وَمَنْ يُؤْمِنْ بِاللَّهِ يَهْدِ قَلْبَهُ ۚ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ"}, {"s": "التوبة", "n": 51, "t": "قُلْ لَنْ يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا ۚ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ"}, {"s": "الأنفال", "n": 62, "t": "وَإِنْ يُرِيدُوا أَنْ يَخْدَعُوكَ فَإِنَّ حَسْبَكَ اللَّهُ ۚ هُوَ الَّذِي أَيَّدَكَ بِنَصْرِهِ وَبِالْمُؤْمِنِينَ"}, {"s": "البقرة", "n": 186, "t": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ"}, {"s": "الحديد", "n": 22, "t": "مَا أَصَابَ مِنْ مُصِيبَةٍ فِي الْأَرْضِ وَلَا فِي أَنْفُسِكُمْ إِلَّا فِي كِتَابٍ مِنْ قَبْلِ أَنْ نَبْرَأَهَا ۚ إِنَّ ذَٰلِكَ عَلَى اللَّهِ يَسِيرٌ"}];
   function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
   function clipWords(s,max){s=String(s);if(s.length<=max)return s;var cut=s.slice(0,max);var sp=cut.lastIndexOf(' ');if(sp>max*0.55)cut=cut.slice(0,sp);return cut.replace(/[\u060C,،.\s]+$/,'')+'…'}
+  (function initTranslation(){
+    var cb=$('rl-tr'); if(!cb) return;
+    cb.addEventListener('change',function(){ prefetchTranslation(); try{invalidate();}catch(e){} });
+    var sel=$('rl-lib'); if(sel) sel.addEventListener('change',function(){ setTimeout(prefetchTranslation,60); });
+    setTimeout(function(){ ensureSurahMap().then(prefetchTranslation); },1200);
+  })();
+
   (function initLib(){
     var sel=$('rl-lib');if(!sel)return;
     for(var i=0;i<AYAT.length;i++){
@@ -6829,6 +6852,43 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     })();
   })();
 
+  /* ===== ترجمة الآية من Quran.com (نفس مصدر أداة الصوت) ===== */
+  var TR_CACHE={}, TR_PENDING={};
+  function trEntry(){ var sel=$('rl-lib'); if(!sel||sel.value==='') return null; return AYAT[+sel.value]||null; }
+  function trKeyOf(surahName,num){
+    var map=window.__SURAH_NUM; if(!map) return null;
+    var id=map[String(surahName).replace(/^سورة\s+/,'').trim()];
+    return id?(id+':'+num):null;
+  }
+  function ensureSurahMap(){
+    if(window.__SURAH_NUM) return Promise.resolve(window.__SURAH_NUM);
+    if(window.__SURAH_P) return window.__SURAH_P;
+    window.__SURAH_P=fetch('https://api.quran.com/api/v4/chapters?language=ar',{cache:'force-cache'})
+      .then(function(r){return r.json()}).then(function(j){
+        var m={};(j.chapters||[]).forEach(function(c){ if(c&&c.name_arabic) m[c.name_arabic]=c.id; });
+        window.__SURAH_NUM=m; return m;
+      }).catch(function(){ window.__SURAH_P=null; return null; });
+    return window.__SURAH_P;
+  }
+  function fetchTranslation(key){
+    if(!key) return Promise.resolve('');
+    if(TR_CACHE[key]!==undefined) return Promise.resolve(TR_CACHE[key]);
+    if(TR_PENDING[key]) return TR_PENDING[key];
+    TR_PENDING[key]=fetch('https://api.quran.com/api/v4/verses/by_key/'+encodeURIComponent(key)+'?translations=20',{cache:'force-cache'})
+      .then(function(r){return r.json()}).then(function(j){
+        var t=(j&&j.verse&&j.verse.translations&&j.verse.translations[0]&&j.verse.translations[0].text)||'';
+        t=String(t).replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+        TR_CACHE[key]=t; return t;
+      }).catch(function(){ return ''; });
+    return TR_PENDING[key];
+  }
+  function prefetchTranslation(){
+    var a=trEntry(); if(!a) return;
+    ensureSurahMap().then(function(){ var k=trKeyOf(a.s,a.n); if(k) return fetchTranslation(k); }).then(function(t){
+      if(t){ try{invalidate(); previewStart=performance.now();}catch(e){} }
+    });
+  }
+
   function buildTimeline(total){
     var key=$('rl-style').value in STYLES?$('rl-style').value:'sunrise';
     var st=STYLES[key];
@@ -6849,6 +6909,18 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var maxLines=verse.length>80?3:2;
     var fitN=fitVerseN(verse,W-2*SAFE,Math.min(vfit.size,150),56,maxLines);
     var vsize=fitN.size, vlines=fitN.lines, lhv=vsize*1.62;
+    var trOn=!!($('rl-tr')&&$('rl-tr').checked);
+    var trLines=[], trSize=0, trH=0, trGap=0;
+    (function(){
+      if(!trOn) return;
+      var a=trEntry(); if(!a) return;
+      var k=trKeyOf(a.s,a.n); if(!k) return;
+      var t=TR_CACHE[k]; if(!t) return;
+      trSize=Math.max(28,Math.round(vsize*0.255));
+      var fitT=fitLines(t,W-2*SAFE,3,trSize,24,'600',LINE_FONT);
+      trSize=fitT.size; trLines=fitT.lines;
+      if(trLines.length){ trH=trLines.length*trSize*1.42; trGap=Math.max(18,vsize*0.20); }
+    })();
     var guard=0;
     while(guard++<40){
       lhv=vsize*1.76;
@@ -6856,14 +6928,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(src){ font(mctx,srcSize,'700',LINE_FONT);
         while(srcSize>24 && mctx.measureText(src).width > W-2*SAFE){ srcSize-=2; font(mctx,srcSize,'700',LINE_FONT); } }
       srcH=src?srcSize*1.7:0; gapV=src?Math.max(26,vsize*0.42):0;
-      var need=vlines.length*lhv+(src?gapV+srcH:0);
+      var need=vlines.length*lhv+trH+(src?gapV+srcH:0);
       if(need<=band)break;
       vsize-=4; if(vsize<=56){vsize=56;vlines=wrapText(verse,56,W-2*SAFE,'700',VERSE_FONT);break}
       var f2=fitVerseN(verse,W-2*SAFE,vsize,56,maxLines+1);
       vsize=f2.size; vlines=f2.lines;
     }
-    var vtotal=vlines.length*lhv+(src?gapV+srcH:0);
-    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,top:Math.max(H*0.09,Math.min(H*st.verseY-vtotal/2,H*0.88-vtotal))});
+    var vtotal=vlines.length*lhv+trH+(src?gapV+srcH:0);
+    scenes.push({k:'verse',d:Math.max(2.8,Math.min(7.5,0.062*verse.length+1.9)),vfit:{size:vsize,lines:vlines},src:src,srcSize:srcSize,srcH:srcH,gap:gapV,lh:lhv,trLines:trLines,trSize:trSize,trH:trH,trGap:trGap,top:Math.max(H*0.09,Math.min(H*st.verseY-vtotal/2,H*0.88-vtotal))});
     if(lines[0])scenes.push({k:'l1',d:Math.max(2.2,Math.min(5.2,0.058*lines[0].length+1.7)),fit:fitLines(lines[0],W-2*SAFE,3,78,44,'600',LINE_FONT)});
     if(lines[1])scenes.push({k:'l2',d:Math.max(2.1,Math.min(4.8,0.058*lines[1].length+1.6)),fit:fitLines(lines[1],W-2*SAFE,3,78,44,'600',LINE_FONT)});
 
@@ -6908,10 +6980,24 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
 
   var cachedTL=null,cachedKey='',previewStart=performance.now(),previewOn=true;
+  function autoLenSec(){
+    var cm=(typeof cutMarks==='function')?cutMarks():{a:0,b:0};
+    if(cm.b>cm.a) return Math.round((cm.b-cm.a)*10)/10;
+    var inp=$('rl-audio');
+    if(window.__clipDur&&isFinite(window.__clipDur)) return window.__clipDur;
+    if(inp&&inp.files&&inp.files[0]&&isFinite(window.__clipDur)) return window.__clipDur;
+    return 12;
+  }
+  function wantSec(){
+    var sel=$('rl-dur')?$('rl-dur').value:'auto';
+    if(sel==='auto') return autoLenSec();
+    var n=+sel;
+    return isFinite(n)&&n>0?n:autoLenSec();
+  }
   function key(){return [$('rl-verse').value,$('rl-lines').value,$('rl-style').value,$('rl-dur').value,$('rl-tags')?$('rl-tags').value:'',($('rl-hl')?$('rl-hl').value:'')].join('|')}
   function currentTL(){
     var k2=key();
-    if(k2!==cachedKey||!cachedTL){cachedKey=k2;cachedTL=buildTimeline(+($('rl-dur').value||12))}
+    if(k2!==cachedKey||!cachedTL){cachedKey=k2;cachedTL=buildTimeline(wantSec())}
     return cachedTL;
   }
   function invalidate(){cachedTL=null;cachedKey=''}
@@ -7103,11 +7189,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         await new Promise(function(r){var done=false;function fin(){if(!done){done=true;r()}}
           audioEl.onloadedmetadata=fin;audioEl.onerror=fin;setTimeout(fin,5000);audioEl.load()});
       }
-      var want=+($('rl-dur').value||12);
-      var T=want;
+      var durSel=$('rl-dur')?$('rl-dur').value:'auto';
+      var want=(durSel==='auto')?0:(+durSel||12);
       var cmT=cutMarks();
-      if(cmT.b>cmT.a){ T=Math.max(3,Math.min(want,cmT.b-cmT.a)); }
-      else if(audioEl&&isFinite(audioEl.duration)&&audioEl.duration>0.6)T=Math.max(4,Math.min(want,audioEl.duration));
+      var clipLen=0;
+      if(cmT.b>cmT.a) clipLen=cmT.b-cmT.a;
+      else if(audioEl&&isFinite(audioEl.duration)&&audioEl.duration>0.6) clipLen=audioEl.duration;
+      var T;
+      if(durSel==='auto'){ T=clipLen>0.6?clipLen:12; }
+      else { T=want; if(clipLen>0.6) T=Math.min(want,clipLen); }
+      T=Math.max(3,Math.min(180,T));
       invalidate();
       var tl=buildTimeline(T);
       T=tl.total;
@@ -7183,7 +7274,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var cur=sel.value;
     var tw=180, th=320;
     var tlBase;
-    try{ tlBase=buildTimeline(+($('rl-dur').value||12)); }catch(e){ return; }
+    try{ tlBase=buildTimeline(wantSec()); }catch(e){ return; }
     var mid=0;
     for(var i=0;i<tlBase.scenes.length;i++){ if(tlBase.scenes[i].k==='verse'){ mid=tlBase.scenes[i].start+Math.min(0.9,tlBase.scenes[i].d*0.4); break; } }
     host.innerHTML='';
@@ -8011,6 +8102,40 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 })();
 </script>
 <script>
+/* مدة الريل على قد المقطع */
+(function(){
+  function arN(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function eff(){
+    var a=parseFloat((document.getElementById('rl-cut-a')||{}).value);
+    var b=parseFloat((document.getElementById('rl-cut-b')||{}).value);
+    if(isFinite(a)&&isFinite(b)&&b>a) return Math.round((b-a)*10)/10;
+    return 0;
+  }
+  function setAutoLabel(sec){
+    var sel=document.getElementById('rl-dur'); if(!sel) return;
+    var opt=sel.querySelector('option[value="auto"]'); if(!opt) return;
+    opt.textContent = sec>0 ? ('على قد المقطع ('+arN(sec.toFixed(1))+' ث)') : 'على قد المقطع';
+  }
+  function sync(){
+    var e=eff();
+    if(e>0){ setAutoLabel(e); return; }
+    var inp=document.getElementById('rl-audio');
+    var f=inp&&inp.files&&inp.files[0];
+    if(!f){ setAutoLabel(0); return; }
+    try{
+      var a=new Audio(URL.createObjectURL(f));
+      a.onloadedmetadata=function(){ window.__clipDur=Math.round(a.duration*10)/10; setAutoLabel(window.__clipDur); invalidate(); };
+      a.onerror=function(){ setAutoLabel(0); };
+    }catch(x){ setAutoLabel(0); }
+  }
+  ['rl-audio','rl-cut-a','rl-cut-b'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    el.addEventListener('change',function(){ setTimeout(sync,60); });
+    el.addEventListener('input',function(){ setTimeout(sync,120); });
+  });
+  setTimeout(sync,1200);
+})();
+
 /* اسم الملف اللي اختارته يظهر جنب الزرار بدل النص الإنجليزي بتاع المتصفح */
 (function(){['rl-audio','voiceFile','mvFile'].forEach(function(id){var i=document.getElementById(id);if(!i)return;i.addEventListener('change',function(){var w=i.parentNode,n=w?w.querySelector('.name'):null;if(!n)return;n.textContent=(i.files&&i.files[0])?('الملف: '+i.files[0].name):'';});});})();
 
