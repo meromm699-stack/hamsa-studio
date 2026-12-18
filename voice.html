@@ -43,11 +43,11 @@ h1{font-size:26px;margin:0 0 6px;letter-spacing:-.2px}
 .chip.on{background:var(--gold);color:var(--ink);border-color:transparent;font-weight:600}
 .hint{margin:10px 2px 0;font-size:12.5px;line-height:1.7;color:var(--ink-soft)}
 /* ---------- upload ---------- */
-.up{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.up{display:block}
 .file{position:relative;overflow:hidden;display:inline-block}
 .file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.file span{display:inline-block;border:1px dashed var(--gold-soft);background:#FFF9EE;
-  color:var(--ink);padding:10px 16px;border-radius:14px;font-size:14px}
+.file span{display:block;text-align:center;border:1px dashed var(--gold-soft);background:#FFF9EE;
+  color:var(--ink);padding:13px 16px;border-radius:14px;font-size:14.5px;margin-top:10px}
 .lbl{font-size:13px;font-weight:600;color:var(--ink);margin:0 0 8px}
 /* ---------- text ---------- */
 textarea{width:100%;min-height:130px;resize:vertical;border:1px solid var(--line);
@@ -100,7 +100,7 @@ footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var
     <button id="mic" class="mic" aria-label="ابدأي التسجيل">
       <svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 0-3 3v5.5a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
     </button>
-    <div class="timer" id="timer">٠:٠٠</div>
+    <div class="timer" id="timer">0:00</div>
     <div class="langs">
       <button class="chip on" data-lang="ar-EG">مصري</button>
       <button class="chip" data-lang="ar-SA">فصحى</button>
@@ -110,11 +110,9 @@ footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var
 
   <section class="card">
     <div class="up">
-      <div>
-        <p class="lbl" style="margin-bottom:4px">أو ارفعي تسجيل جاهز</p>
-        <p class="hint" style="margin:0" id="upHint">بيتفرّغ داخل المتصفح، أول مرة بيحمّل موديل ~٤٠ ميجا.</p>
-      </div>
-      <label class="file"><input type="file" id="file" accept="audio/*"><span>اختاري ملف</span></label>
+      <p class="lbl" style="margin-bottom:4px">أو ارفعي تسجيل جاهز</p>
+      <p class="hint" style="margin:0" id="upHint">بيتفرّغ داخل المتصفح، أول مرة بيحمّل موديل ~٤٠ ميجا.</p>
+      <label class="file"><input type="file" id="file" accept="audio/*"><span>اختاري ملف صوت</span></label>
     </div>
   </section>
 
@@ -122,7 +120,7 @@ footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var
     <p class="lbl">النص</p>
     <textarea id="ta" placeholder="هنا ينزل الكلام… تقدري تعدّلي فيه براحتك، وبعدين دوسي «هات الآية»."></textarea>
     <div class="row">
-      <button class="btn primary" id="find">هات الآية من المصحف</button>
+      <button class="btn primary" id="find">هات الآية</button>
       <button class="btn" id="clear">مسح</button>
     </div>
   </section>
@@ -397,7 +395,7 @@ findBtn.onclick=function(){
     var list=findVerse(text);
     var best=list[0], second=list[1];
     if(!best){
-      findBtn.disabled=false; findBtn.textContent="هات الآية من المصحف";
+      findBtn.disabled=false; findBtn.textContent="هات الآية";
       candsEl.hidden=true; resultEl.hidden=true;
       toast("مفيش آية مطابقة — النص مش من القرآن");
       return;
@@ -412,7 +410,7 @@ findBtn.onclick=function(){
   }).catch(function(e){
     toast("مش عارفة أوصل للمصحف — بصي على النت");
   }).then(function(){
-    findBtn.disabled=false; findBtn.textContent="هات الآية من المصحف";
+    findBtn.disabled=false; findBtn.textContent="هات الآية";
   });
 };
 
@@ -450,7 +448,7 @@ $("#clear").onclick=function(){
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function fmt(sec){
   var m=Math.floor(sec/60), s=sec%60;
-  return arNum(m)+":"+(s<10?"\u0660":"")+arNum(s);
+  return m+":"+(s<10?"0":"")+s;
 }
 function setTimer(){
   var sec=Math.floor((Date.now()-S.startedAt)/1000);
@@ -467,7 +465,7 @@ function startRec(){
   if(!SR){ hint.textContent="المتصفح ده مش بيدعم التسجيل المباشر. جرّبي كروم، أو ارفعي ملف صوت."; return; }
   S.base = ta.value.trim() ? ta.value.trim()+" " : "";
   S.listening=true; mic.classList.add("on");
-  S.startedAt=Date.now(); timerEl.textContent="\u0660:\u0660\u0660";
+  S.startedAt=Date.now(); timerEl.textContent="0:00";
   clearInterval(S.tick); S.tick=setInterval(setTimer,500);
   hint.textContent="بسمعك… اتكلمي عادي.";
 
