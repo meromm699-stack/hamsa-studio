@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b4">
+<meta name="app-version" content="2026-12-18-b5">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -4287,7 +4287,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   var box=document.getElementById('rlHandoff'), lastBtn=document.getElementById('rlLastBtn'), inp=document.getElementById('rl-audio');
   function show(rec,kind){
     if(!box) return;
-    var v=rec.verify||null, ok=v?v.musicRemoved>=75:true;
+    var v=rec.verify||null, ok=v?(v.noMusic||v.musicRemoved>=75):true;
     box.style.display='block';
     box.style.background=ok?'#EAF7EE':'#FFF6E5';
     box.style.borderColor=ok?'#9FD3B0':'#F0C36D';
@@ -4295,7 +4295,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var h='<b>'+(kind==='last'?'↩ آخر صوت نضيف من «مزيل همسة»':'✅ وصل الصوت النضيف من «مزيل همسة»')+'</b>';
     h+='<br>'+esc(rec.name||'ملف صوت');
     if(v){
-      h+='<br>الموسيقى اتشالت: <b>'+ar(v.musicRemoved)+'٪</b> · الصوت محفوظ: <b>'+ar(v.vocalKept)+'٪</b>';
+      if(v.noMusic) h+='<br>الريل الأصلي مفيهوش موسيقى — الصوت اتسلم زي ما هو.';
+      else h+='<br>الموسيقى اتشالت: <b>'+ar(v.musicRemoved)+'٪</b> · الصوت محفوظ: <b>'+ar(v.vocalKept)+'٪</b>';
       if(!ok) h+='<br>لسه فيه أثر موسيقى — لو باين، نضّفيه تاني بالوضع العادي من «مزيل همسة».';
     }
     h+='<br>جاهز تحت في «تسجيلك الصوتي» — اضغطي «اعملي الريل».';
