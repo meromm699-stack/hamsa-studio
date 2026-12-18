@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b34">
+<meta name="app-version" content="2026-12-18-b35">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -4086,18 +4086,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var s=list[k];
       var local=t-s.start;
       var isLastScene=(k===list.length-1)&&(s.end>=tl.total-0.05);
-      var outDur=Math.min(0.26,tl.ov*0.40);
-      var inDur=Math.min(0.26,tl.ov*0.40);
-      var outK=isLastScene?1:cl((s.end-tl.ov+outDur-t)/outDur);
-      var inK=s.start<=0?1:cl((t-(s.start+tl.ov-inDur))/inDur);
-      var isText=(s.k==='verse'||s.k==='l1'||s.k==='l2');
-      var hasLaterText=false,hasEarlierText=false;
-      if(isText){
-        for(var q=k+1;q<list.length;q++){ var kq=list[q].k; if(kq==='verse'||kq==='l1'||kq==='l2'){ hasLaterText=true; break; } }
-        for(var q2=0;q2<k;q2++){ var kp=list[q2].k; if(kp==='verse'||kp==='l1'||kp==='l2'){ hasEarlierText=true; break; } }
-      }
-      if(hasLaterText) continue;
-      if(hasEarlierText) inK=1;
+      /* انتقال متسلسل: النص الخارج بيخف في أول 35% من فترة التداخل، والداخل
+         بيبدأ عند 65% — فمفيش فريم فيه نصين فوق بعض، ومفيش قطع مفاجئ. */
+      var ov=Math.max(0.05,tl.ov);
+      var outK=isLastScene?1:cl((s.end-ov*0.65-t)/(ov*0.35));
+      var inK=(s.start<=0)?1:cl((t-s.start-ov*0.65)/(ov*0.35));
       var alpha=Math.min(inK,outK);
       if(alpha<=0.002)continue;
       s.t=t;
@@ -4109,7 +4102,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       c.save();
       c.globalAlpha=alpha;
       c.translate(CX,H/2+dy);c.scale(sc,sc);c.translate(-CX,-H/2);
-      var lv=(s.k==='verse'&&st.verseDelay)?Math.max(0,local-st.verseDelay*tl.total):local;
+      var lv=(s.k==='verse'&&st.verseDelay)?Math.max(0,local-st.verseDelay*tl.total):(s.start>0?Math.max(0,local-ov*0.65):local);
       (SCENE_FN[s.k]||sceneIntro)(c,lv,st,s);
       c.restore();
       c.globalAlpha=1;
