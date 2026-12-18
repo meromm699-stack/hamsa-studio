@@ -4,7 +4,7 @@
    - skipWaiting + clients.claim: النسخة الجديدة بتاخد التحكم فورًا.
    - الشبكة أولًا للصفحة نفسها، والكاش بديل بس لو الشبكة فشلت أو خدت وقت طويل.
    - أي رد ناجح جديد بيتحفظ، فالكاش ما يبقاش أقدم من آخر زيارة ناجحة. */
-const BUILD = '2026-12-18-b45';
+const BUILD = '2026-12-18-b46';
 const CACHE = 'atmt-' + BUILD;
 const ROOT = '/hamsa-studio/';
 const SHELL = ROOT + 'studio-ai.html';
