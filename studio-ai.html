@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b19">
+<meta name="app-version" content="2026-12-18-b20">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -3635,9 +3635,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
     var bt=cl((t-0.72*T)/(0.23*T));
     if(bt>0&&bt<1){
-      var bx=W*(0.08+0.84*bt), by=H*0.195-Math.sin(bt*Math.PI)*H*0.020, bs=W*0.024;
-      c.save(); c.globalAlpha=0.55*Math.sin(bt*Math.PI);
-      c.strokeStyle='#3A2C18'; c.lineWidth=Math.max(2,bs*0.28); c.lineCap='round';
+      var bx=W*(0.06+0.88*bt), by=H*0.130-Math.sin(bt*Math.PI)*H*0.018, bs=W*0.021;
+      c.save(); c.globalAlpha=0.72*Math.sin(bt*Math.PI);
+      c.strokeStyle='#4A3620'; c.lineWidth=Math.max(2,bs*0.28); c.lineCap='round';
       var fl=Math.sin(t*7)*0.9;
       c.beginPath(); c.moveTo(bx-bs,by+fl*bs*0.4);
       c.quadraticCurveTo(bx-bs*0.45,by-fl*bs*0.5,bx,by);
