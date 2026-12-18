@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b30">
+<meta name="app-version" content="2026-12-18-b31">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -4040,13 +4040,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var inDur=Math.min(0.26,tl.ov*0.40);
       var outK=isLastScene?1:cl((s.end-tl.ov+outDur-t)/outDur);
       var inK=s.start<=0?1:cl((t-(s.start+tl.ov-inDur))/inDur);
+      var isText=(s.k==='verse'||s.k==='l1'||s.k==='l2');
+      var hasLaterText=false,hasEarlierText=false;
+      if(isText){
+        for(var q=k+1;q<list.length;q++){ var kq=list[q].k; if(kq==='verse'||kq==='l1'||kq==='l2'){ hasLaterText=true; break; } }
+        for(var q2=0;q2<k;q2++){ var kp=list[q2].k; if(kp==='verse'||kp==='l1'||kp==='l2'){ hasEarlierText=true; break; } }
+      }
+      if(hasLaterText) continue;
+      if(hasEarlierText) inK=1;
       var alpha=Math.min(inK,outK);
       if(alpha<=0.002)continue;
-      if(s.k==='verse'||s.k==='l1'||s.k==='l2'){
-        var hasLaterText=false;
-        for(var q=k+1;q<list.length;q++){ var kq=list[q].k; if(kq==='verse'||kq==='l1'||kq==='l2'){ hasLaterText=true; break; } }
-        if(hasLaterText) continue;
-      }
       s.t=t;
       var dy=0,sc=1;
       var kind=s.trans;
