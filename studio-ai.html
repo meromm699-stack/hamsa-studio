@@ -276,12 +276,14 @@ body{
     <!-- 1 كابشن ريلز -->
     <div id="aiReel" class="ai-panel is-on" role="tabpanel">
       <div class="hm-tool-head"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="m16.5 12 5-3.2v6.4L16.5 12z"/><path d="M6 9.5h4"/></svg></span><div><b>اعملي الريل</b><small>آية + صوتك ← ريل ٥ مشاهد، جاهز للنشر، بيتعمل في متصفحك.</small></div></div>
-      <label class="hm-hint" for="rl-verse">الآية أو الموضوع</label>
-      <textarea id="rl-verse" class="hm-search" rows="3" placeholder="مثال: أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" style="margin-top:8px;min-height:88px;resize:vertical"></textarea>
+      <label class="hm-hint" for="rl-lib">آية من المكتبة (نص كامل + السورة والرقم)</label>
+      <select id="rl-lib" class="hm-search" style="margin-top:6px"><option value="">— اختاري آية من المكتبة —</option></select>
+      <label class="hm-hint" for="rl-verse">الآية كاملة (أو اكتبيها بنفسك)</label>
+      <textarea id="rl-verse" class="hm-search" rows="3" placeholder="اكتبي الآية بنصها الكامل، أو اختاريها من المكتبة فوق" style="margin-top:8px;min-height:88px;resize:vertical"></textarea>
       <label class="hm-hint" for="rl-tags">الهاشتاجات (بتتنسخ في الكابشن، مش في الفيديو)</label>
       <input id="rl-tags" class="hm-search" type="text" value="#همسة_طمأنينة #سكينة #قرآن" style="margin-top:8px">
       <label class="hm-hint" for="rl-src">اسم السورة أو المصدر (اختياري — بيظهر تحت الآية)</label>
-      <input id="rl-src" class="hm-search" type="text" placeholder="سورة الشرح — ٦" style="margin-top:8px">
+      <input id="rl-src" class="hm-search" type="text" placeholder="اسم السورة ورقم الآية" style="margin-top:8px">
       <label class="hm-hint" for="rl-lines">سطرين من كلامك (اختياري)</label>
       <textarea id="rl-lines" class="hm-search" rows="2" placeholder="لما القلب يتعب من كتر التفكير، الذكر بيرجّعه لهدوئه." style="margin-top:8px;min-height:64px;resize:vertical"></textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
@@ -448,7 +450,7 @@ body{
   </section>
 
   <p class="hm-foot">استوديو همسة · الأدوات الذكية بتشتغل على سيرفرك، ومحرّر الريل بيتعمل جوّه متصفحك</p>
-  <p class="build-stamp">2026-12-18 · بناء 02:35</p>
+  <p class="build-stamp">2026-12-18 · بناء 03:10</p>
 </div>
 
 <script>
@@ -2994,7 +2996,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var top=sc.top!==undefined?sc.top:(H*st.lineY-total/2);
     var pulse=1+0.045*Math.sin((sc.t||0)*3.1);
     if(withHeart)heart(c,CX,top+heartH*0.45,Math.min(56,heartH*0.5),st,0.95*easeOut(cl(u/0.5)),pulse);
-    if(!withHeart)ornament(c,top-24,st,0.5*easeOut(cl(u/0.45)),150);
+    if(!withHeart)ornament(c,top-Math.max(40,fit.size*0.62),st,0.5*easeOut(cl(u/0.45)),150);
     var baseY=top+heartH+(withHeart?gap:0)+lh*0.80;
     drawBlock(c,fit.lines,baseY,fit.size,'600',LINE_FONT,st.ink,(u-0.04),1,22,lh,0.3);
   }
@@ -3019,8 +3021,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     for(var k=0;k<list.length;k++){
       var s=list[k];
       var local=t-s.start;
-      var inK=s.start<=0?1:cl(local/tl.ov);
-      var outK=cl((s.end-t)/tl.ov);
+      var isLastScene=(k===list.length-1)&&(s.end>=tl.total-0.05);
+      var outDur=Math.min(0.26,tl.ov*0.40);
+      var inDur=Math.min(0.26,tl.ov*0.40);
+      var outK=isLastScene?1:cl((s.end-tl.ov+outDur-t)/outDur);
+      var inK=s.start<=0?1:cl((t-(s.start+tl.ov-inDur))/inDur);
       var alpha=Math.min(inK,outK);
       if(alpha<=0.002)continue;
       s.t=t;
@@ -3045,6 +3050,26 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }
     return t;
   }
+
+  var AYAT=[{"s": "الطلاق", "n": 3, "t": "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا"}, {"s": "الشرح", "n": 5, "t": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا"}, {"s": "الشرح", "n": 6, "t": "إِنَّ مَعَ الْعُسْرِ يُسْرًا"}, {"s": "الضحى", "n": 5, "t": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ"}, {"s": "الرعد", "n": 28, "t": "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُمْ بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"}, {"s": "البقرة", "n": 152, "t": "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ"}, {"s": "العنكبوت", "n": 69, "t": "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ"}, {"s": "الفرقان", "n": 58, "t": "وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ وَسَبِّحْ بِحَمْدِهِ ۚ وَكَفَىٰ بِهِ بِذُنُوبِ عِبَادِهِ خَبِيرًا"}, {"s": "غافر", "n": 44, "t": "فَسَتَذْكُرُونَ مَا أَقُولُ لَكُمْ ۚ وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ ۚ إِنَّ اللَّهَ بَصِيرٌ بِالْعِبَادِ"}, {"s": "الزمر", "n": 36, "t": "أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ ۖ وَيُخَوِّفُونَكَ بِالَّذِينَ مِنْ دُونِهِ ۚ وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ"}, {"s": "الأنعام", "n": 17, "t": "وَإِنْ يَمْسَسْكَ اللَّهُ بِضُرٍّ فَلَا كَاشِفَ لَهُ إِلَّا هُوَ ۖ وَإِنْ يَمْسَسْكَ بِخَيْرٍ فَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"}, {"s": "التغابن", "n": 11, "t": "مَا أَصَابَ مِنْ مُصِيبَةٍ إِلَّا بِإِذْنِ اللَّهِ ۗ وَمَنْ يُؤْمِنْ بِاللَّهِ يَهْدِ قَلْبَهُ ۚ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ"}, {"s": "التوبة", "n": 51, "t": "قُلْ لَنْ يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا ۚ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ"}, {"s": "الأنفال", "n": 62, "t": "وَإِنْ يُرِيدُوا أَنْ يَخْدَعُوكَ فَإِنَّ حَسْبَكَ اللَّهُ ۚ هُوَ الَّذِي أَيَّدَكَ بِنَصْرِهِ وَبِالْمُؤْمِنِينَ"}, {"s": "البقرة", "n": 186, "t": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ"}, {"s": "الحديد", "n": 22, "t": "مَا أَصَابَ مِنْ مُصِيبَةٍ فِي الْأَرْضِ وَلَا فِي أَنْفُسِكُمْ إِلَّا فِي كِتَابٍ مِنْ قَبْلِ أَنْ نَبْرَأَهَا ۚ إِنَّ ذَٰلِكَ عَلَى اللَّهِ يَسِيرٌ"}];
+  function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+  (function initLib(){
+    var sel=$('rl-lib');if(!sel)return;
+    for(var i=0;i<AYAT.length;i++){
+      var o=document.createElement('option');
+      o.value=String(i);
+      o.textContent='سورة '+AYAT[i].s+' — '+arNum(AYAT[i].n)+' · '+AYAT[i].t.slice(0,34)+'…';
+      sel.appendChild(o);
+    }
+    sel.addEventListener('change',function(){
+      var a=AYAT[+sel.value];if(!a)return;
+      $('rl-verse').value=a.t;
+      var sr=$('rl-src');if(sr)sr.value='سورة '+a.s+' — '+arNum(a.n);
+      $('rl-verse').dispatchEvent(new Event('input',{bubbles:true}));
+      if(sr)sr.dispatchEvent(new Event('input',{bubbles:true}));
+      invalidate();
+    });
+  })();
 
   function buildTimeline(total){
     var key=$('rl-style').value in STYLES?$('rl-style').value:'sunrise';
