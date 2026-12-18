@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b5">
+<meta name="app-version" content="2026-12-18-b7">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -324,6 +324,11 @@ body{
           <option value="24">٢٤ ثانية</option>
           <option value="30">٣٠ ثانية</option>
         </select></div>
+      </div>
+      <div id="rlStyles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:10px"></div>
+      <div id="rlExpFrameWrap" style="display:none;margin-top:10px">
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:6px">أول فريم من الفيديو المصدَّر (نفس الستايل) — قارنيه بالمعاينة</div>
+        <img id="rlExpFrame" alt="" style="width:148px;border-radius:14px;border:1px solid var(--sand);display:block;background:#000">
       </div>
       <label class="hm-hint" for="rl-audio" style="margin-top:10px">تسجيلك الصوتي (اختياري — بيتحط على الفيديو)</label>
       <input id="rl-audio" class="hm-search" type="file" accept="audio/*" style="margin-top:8px">
@@ -3605,6 +3610,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // ---- deterministic export: WebCodecs (frame by frame) + MP4 muxing ----
   function publishResult(blob,isMp4,meta){
     window.__reelBlob=blob;
+    try{ grabExportedFrame(vurl); }catch(e){}
     var vurl=URL.createObjectURL(blob);
     vid.src=vurl;dl.href=vurl;dl.download='hamsa-reel.'+(isMp4?'mp4':'webm');
     cap.textContent='\u00ab'+meta.tl.verse+'\u00bb'+'\n🤍\n'+(meta.tl.lines.join('\n')?meta.tl.lines.join('\n')+'\n':'')+'\n'+meta.tl.tags;
@@ -3803,6 +3809,105 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       fail('مش عارفة أسجّل الفيديو هنا: '+(e&&e.message?e.message:e));
     }
   });
+
+  // ===== كروت الستايلات: كل كارت بيتولّد من نفس drawFrame اللي بيرسم الفيديو =====
+  var thumbTimer=null;
+  function buildStyleCards(){
+    var host=$('rlStyles'); if(!host) return;
+    var sel=$('rl-style'); if(!sel) return;
+    var cur=sel.value;
+    var tw=180, th=320;
+    var tlBase;
+    try{ tlBase=buildTimeline(+($('rl-dur').value||12)); }catch(e){ return; }
+    var mid=0;
+    for(var i=0;i<tlBase.scenes.length;i++){ if(tlBase.scenes[i].k==='verse'){ mid=tlBase.scenes[i].start+Math.min(0.9,tlBase.scenes[i].d*0.4); break; } }
+    host.innerHTML='';
+    Object.keys(STYLES).forEach(function(k){
+      var card=document.createElement('button');
+      card.type='button';
+      card.setAttribute('data-style',k);
+      card.style.cssText='padding:0;border:2px solid '+(k===cur?'#204557':'transparent')+';border-radius:12px;background:transparent;cursor:pointer;overflow:hidden;position:relative;display:block';
+      var c=document.createElement('canvas');
+      c.width=tw; c.height=th;
+      c.style.cssText='width:100%;display:block;border-radius:10px;background:#000';
+      var cx2=c.getContext('2d',{alpha:false});
+      try{
+        var tl={scenes:tlBase.scenes,ov:tlBase.ov,total:tlBase.total,style:STYLES[k],key:k,verse:tlBase.verse,src:tlBase.src,lines:tlBase.lines,tags:tlBase.tags,hl:tlBase.hl};
+        cx2.save();
+        cx2.scale(tw/W,th/H);
+        drawFrame(cx2,mid,tl);
+        cx2.restore();
+      }catch(e){}
+      var lb=document.createElement('div');
+      lb.textContent=STYLES[k].label;
+      lb.style.cssText='font-size:10.5px;line-height:1.35;padding:4px 2px;color:#204557;font-weight:700;background:#FFFDF7';
+      card.appendChild(c); card.appendChild(lb);
+      card.addEventListener('click', function(){
+        sel.value=k;
+        sel.dispatchEvent(new Event('change'));
+        Array.prototype.forEach.call(host.children,function(ch){ ch.style.borderColor = ch.getAttribute('data-style')===k?'#204557':'transparent'; });
+        invalidate();
+      });
+      host.appendChild(card);
+    });
+  }
+  function queueThumbs(){ if(thumbTimer) clearTimeout(thumbTimer); thumbTimer=setTimeout(buildStyleCards,500); }
+  (function(){ try{
+    var host=$('rlStyles'), prev=$('rlPrev');
+    if(!host||!prev) return;
+    var prevBox=prev.parentNode;
+    var box=document.createElement('div');
+    box.className='rl-live-box';
+    prevBox.parentNode.insertBefore(box,prevBox);
+    prevBox.classList.add('rl-prev');
+    box.appendChild(prevBox);
+    box.appendChild(host);
+    var st=document.createElement('style');
+    st.textContent='.rl-live-box{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}'
+      +'.rl-live-box>.rl-prev{position:sticky;top:6px;z-index:6;background:#FFFDF7;border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(32,69,87,.10);margin:0}'
+      +'.rl-live-box>#rlStyles{flex:1 1 260px;margin-top:0}'
+      +'@media(max-width:759px){.rl-live-box>.rl-prev{width:100%;display:flex;gap:10px;align-items:center;top:0}'
+      +'.rl-live-box>.rl-prev canvas{width:104px;height:auto;flex:none}'
+      +'.rl-live-box>.rl-prev>div{font-size:11.5px;line-height:1.6}}'
+      +'@media(min-width:760px){.rl-live-box{flex-wrap:nowrap}.rl-live-box>.rl-prev{flex:0 0 auto}}';
+    document.head.appendChild(st);
+  }catch(e){} })();
+  setTimeout(function(){ try{ buildStyleCards(); }catch(e){} },900);
+  ['rl-verse','rl-lines','rl-hl','rl-dur'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.addEventListener('change',queueThumbs);
+    el.addEventListener('input',queueThumbs);
+  });
+
+  function grabExportedFrame(url){
+    try{
+      var wrap=$('rlExpFrameWrap'), img=$('rlExpFrame');
+      if(!wrap||!img) return;
+      var fv=document.createElement('video');
+      fv.muted=true; fv.playsInline=true; fv.preload='auto'; fv.src=url;
+      fv.onloadeddata=function(){ try{ fv.currentTime=0.12; }catch(e){} };
+      fv.onseeked=function(){
+        try{
+          var oc=document.createElement('canvas'); oc.width=W; oc.height=H;
+          var ox=oc.getContext('2d',{alpha:false});
+          ox.drawImage(fv,0,0,W,H);
+          img.src=oc.toDataURL('image/jpeg',0.9);
+          wrap.style.display='block';
+        }catch(e){}
+      };
+      setTimeout(function(){
+        try{
+          if(img.getAttribute('src')) return;
+          var tl=currentTL();
+          var oc2=document.createElement('canvas'); oc2.width=W; oc2.height=H;
+          var ox2=oc2.getContext('2d',{alpha:false});
+          drawFrame(ox2,0.1,tl);
+          img.src=oc2.toDataURL('image/jpeg',0.9);
+          wrap.style.display='block';
+        }catch(e){}
+      },1500);
+    }catch(e){}
+  }
 
   window.__reelDraw=function(t){var tl=currentTL();return drawFrame(ctx,t,tl)};
   window.__reelStill=function(t){var tl=currentTL(); if(pctx){drawFrame(pctx,t,tl); return prevEl.toDataURL('image/png')} return null;};
