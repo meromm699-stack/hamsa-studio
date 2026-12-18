@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b27">
+<meta name="app-version" content="2026-12-18-b28">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -5048,75 +5048,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   };
 })();
 </script>
-<script>
-/* ===== زرار «فيها حاجة غلط؟» — ملاحظة سريعة بحالة التطبيق ===== */
-(function(){
-  var KEY='hm-notes';
-  var btn=document.createElement('button');
-  btn.type='button'; btn.id='hmNoteBtn'; btn.textContent='✎ فيها حاجة غلط؟';
-  btn.style.cssText='margin:10px auto 0;display:block;background:#EFE7D6;color:#204557;border:1px solid #E4D6BE;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer';
-  var hdNote=document.querySelector('.hm-head');
-  (hdNote||document.body).appendChild(btn);
-  var box=document.createElement('div');
-  box.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:97;background:#FFFDF7;border:1px solid #E4D6BE;border-radius:16px;box-shadow:0 14px 40px rgba(32,69,87,.22);padding:12px;display:none;font-family:inherit';
-  box.innerHTML='<div style="font-size:13px;font-weight:800;color:#204557;margin-bottom:6px">إيه اللي وقف أو غلط؟</div>'
-    +'<textarea id="hmNoteTxt" rows="3" placeholder="اكتبي الملاحظة بأي طول…" style="width:100%;box-sizing:border-box;border:1px solid #E4D6BE;border-radius:12px;padding:10px;font:inherit;font-size:14px;resize:vertical;min-height:74px"></textarea>'
-    +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
-    +'<button type="button" id="hmNoteSave" style="flex:1 1 110px;background:#204557;color:#fff;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer">احفظ</button>'
-    +'<button type="button" id="hmNoteCopy" style="flex:1 1 130px;background:#F7C468;color:#231a06;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer">انسخ الملاحظة</button>'
-    +'<button type="button" id="hmNoteClose" style="flex:0 0 44px;background:#F1E7D6;color:#204557;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer">✕</button>'
-    +'</div><div id="hmNoteMsg" style="font-size:12px;color:#2E7D32;margin-top:6px;min-height:16px"></div>';
-  document.body.appendChild(box);
-  function curTab(){ var b=document.querySelector('.hm-tab.is-on'); if(b) return b.getAttribute('data-ai'); var pn=document.querySelector('.ai-panel.is-on'); return pn?(pn.id||'').replace(/^ai/,''):''; }
-  function build(){ var m=document.querySelector('meta[name="app-version"]'); return m?m.content:''; }
-  function styleLabel(){ var sel=document.getElementById('rl-style'); if(!sel) return ''; var o=sel.options[sel.selectedIndex]; return o?o.textContent:sel.value; }
-  function snap(){
-    var v=document.getElementById('rl-verse'), sr=document.getElementById('rl-src');
-    return {t:Date.now(), tab:curTab(), style:styleLabel(), verse:v?v.value.trim():'', src:sr?sr.value.trim():'', build:build()};
-  }
-  function msg(t){ var m=document.getElementById('hmNoteMsg'); if(m) m.textContent=t; }
-  function save(){
-    var ta=document.getElementById('hmNoteTxt');
-    var text=ta?ta.value.trim():'';
-    if(!text){ msg('اكتبي الملاحظة الأول.'); return; }
-    var rec=snap(); rec.text=text;
-    try{
-      var all=[]; try{ all=JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){ all=[]; }
-      all.unshift(rec); all=all.slice(0,20);
-      localStorage.setItem(KEY,JSON.stringify(all));
-      msg('اتحفظت ✓ ('+all.length+' ملاحظة محفوظة)');
-    }catch(e){ msg('مقدرناش نحفظ في المتصفح.'); }
-  }
-  function fmt(rec){
-    var d=new Date(rec.t);
-    var pad=function(n){return (n<10?'0':'')+n};
-    var when=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
-    return 'ملاحظة على استوديو همسة — '+when+' · نسخة '+rec.build
-      +'\nالأداة: '+(rec.tab||'—')+' · الشكل: '+(rec.style||'—')
-      +'\nالآية: '+(rec.verse||'—')+(rec.src?' ('+rec.src+')':'')
-      +'\nالملاحظة: '+rec.text;
-  }
-  function fallback(t){
-    var i=document.createElement('textarea'); i.value=t; i.style.position='fixed'; i.style.left='-9999px';
-    document.body.appendChild(i); i.select();
-    try{ document.execCommand('copy'); msg('اتنسخت ✓'); }catch(e2){ msg('مقدرناش ننسخ — حددي النص بإيدك.'); }
-    i.remove();
-  }
-  function copy(){
-    var ta=document.getElementById('hmNoteTxt');
-    var rec=snap(); rec.text=ta?ta.value.trim():'';
-    if(!rec.text){ msg('اكتبي الملاحظة الأول.'); return; }
-    var txt=fmt(rec);
-    try{ navigator.clipboard.writeText(txt).then(function(){ msg('اتنسخت ✓'); }, function(){ fallback(txt); }); }catch(e){ fallback(txt); }
-  }
-  btn.addEventListener('click', function(){
-    box.style.display = box.style.display==='block' ? 'none' : 'block';
-    if(box.style.display==='block'){ var ta=document.getElementById('hmNoteTxt'); if(ta) setTimeout(function(){ ta.focus(); },80); }
-  });
-  document.getElementById('hmNoteClose').addEventListener('click', function(){ box.style.display='none'; });
-  document.getElementById('hmNoteSave').addEventListener('click', save);
-  document.getElementById('hmNoteCopy').addEventListener('click', copy);
-})();
 /* اسم الملف اللي اختارته يظهر جنب الزرار بدل النص الإنجليزي بتاع المتصفح */
 (function(){['rl-audio','voiceFile','mvFile'].forEach(function(id){var i=document.getElementById(id);if(!i)return;i.addEventListener('change',function(){var w=i.parentNode,n=w?w.querySelector('.name'):null;if(!n)return;n.textContent=(i.files&&i.files[0])?('الملف: '+i.files[0].name):'';});});})();
 
