@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b41">
+<meta name="app-version" content="2026-12-18-b42">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -752,7 +752,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1300', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1315', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -4294,7 +4294,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   function sceneIntro(c,u,st,sc){
     if(st&&st.noIntro) return;
-    var a=easeOut(cl(u/0.55));
+    var baseA=c.globalAlpha;
+    var a=baseA*easeOut(cl(u/0.55));
     var scale=0.94+0.06*easeBack(cl(u/0.7));
     c.save();
     c.translate(CX,H*0.36);c.scale(scale,scale);c.translate(-CX,-H*0.36);
@@ -4305,6 +4306,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     c.shadowBlur=0;c.shadowOffsetY=0;
     c.globalAlpha=a*0.8;font(c,32,'600',LINE_FONT);c.fillStyle=st.dim;
     c.fillText('طمأنينة في آية',CX,H*0.36+58);
+    c.globalAlpha=baseA;
     c.restore();
   }
   function sceneVerse(c,u,st,sc){
