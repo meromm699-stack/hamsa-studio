@@ -4,7 +4,7 @@
    - skipWaiting + clients.claim: النسخة الجديدة بتاخد التحكم فورًا.
    - الشبكة أولًا للصفحة نفسها، والكاش بديل بس لو الشبكة فشلت أو خدت وقت طويل.
    - أي رد ناجح جديد بيتحفظ، فالكاش ما يبقاش أقدم من آخر زيارة ناجحة. */
-const BUILD = '2026-12-18-b57';
+const BUILD = '2026-12-18-b58';
 const CACHE = 'atmt-' + BUILD;
 const ROOT = '/hamsa-studio/';
 const SHELL = ROOT + 'studio-ai.html';
@@ -14,7 +14,8 @@ function isShell(url) {
   if (url.origin !== self.location.origin) return false;
   const p = url.pathname;
   if (p.indexOf(ROOT + 'wfgen') === 0) return false;
-  return p === ROOT || p === ROOT + 'index.html' || p === ROOT + 'studio-ai.html' || p === ROOT + 'studio-v68.html';
+  if (/^studio-v\d+\.html$/.test(p.slice(ROOT.length))) return false;
+  return p === ROOT || p === ROOT + 'index.html' || p === ROOT + 'studio-ai.html';
 }
 
 self.addEventListener('install', (e) => {
