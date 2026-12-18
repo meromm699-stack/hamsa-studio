@@ -394,7 +394,7 @@ findBtn.onclick=function(){
   var text=ta.value.trim();
   if(text.length<4){ toast("اكتبي أو سجّلي الكلام الأول"); return; }
   findBtn.disabled=true; findBtn.innerHTML='بيدوّر<span class="spin"></span>';
-  getCorpus().then(function(){
+  Promise.all([ getCorpus(), getChapters().catch(function(){ return null; }) ]).then(function(){
     var list=findVerse(text);
     var best=list[0], second=list[1];
     if(!best){
@@ -554,7 +554,10 @@ $("#file").onchange=function(ev){
 };
 
 /* warm the Quran corpus in the background so the first tap is instant */
-setTimeout(function(){ getCorpus().catch(function(){}); },1500);
+setTimeout(function(){
+  getCorpus().catch(function(){});
+  getChapters().catch(function(){});
+},1200);
 </script>
 </body>
 </html>
