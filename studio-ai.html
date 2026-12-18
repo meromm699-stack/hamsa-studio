@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b55">
+<meta name="app-version" content="2026-12-18-b57">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -290,7 +290,7 @@ body{
       <label class="hm-hint" for="rl-tags">الهاشتاجات (بتتنسخ في الكابشن، مش في الفيديو)</label>
       <input id="rl-tags" class="hm-search" type="text" value="#همسة_طمأنينة #سكينة #قرآن" style="margin-top:8px">
       <label class="hm-hint" for="rl-src">اسم السورة أو المصدر (اختياري — بيظهر تحت الآية)</label>
-      <input id="rl-src" class="hm-search" type="text" placeholder="مثال: سورة الشرح — الآية 5" style="margin-top:8px">
+      <input id="rl-src" class="hm-search" type="text" placeholder="مثال: سورة الشرح — الآية ٥" style="margin-top:8px">
       <label class="hm-hint" for="rl-hl">كلمة تتلوّن ذهبي (اختياري)</label>
       <input id="rl-hl" class="hm-search" type="text" placeholder="كلمة من الآية تتلوّن ذهبي" style="margin-top:6px">
       <label class="hm-hint" for="rl-lines">سطرين من كلامك (اختياري)</label>
@@ -805,7 +805,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1620', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1630', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -4558,7 +4558,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       c.save();
       c.globalAlpha=sa*0.9;c.fillStyle=st.dim;c.direction='rtl';c.textAlign='center';
       if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=16;}
-      font(c,sc.srcSize,'700',LINE_FONT);
+      font(c,sc.srcSize,'700',BRAND_FONT);
       c.fillText(sc.src,CX,top+block+gap+sc.srcSize*0.80+drift);
       c.restore();
     }
@@ -6634,7 +6634,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     sel.addEventListener('change',function(){
       var a=AYAT[+sel.value];if(!a)return;
       $('rl-verse').value=a.t;
-      var sr=$('rl-src');if(sr)sr.value='سورة '+a.s+' — الآية '+a.n;
+      var sr=$('rl-src');if(sr)sr.value='سورة '+a.s+' — الآية '+arNum(a.n);
       $('rl-verse').dispatchEvent(new Event('input',{bubbles:true}));
       if(sr)sr.dispatchEvent(new Event('input',{bubbles:true}));
       invalidate();
