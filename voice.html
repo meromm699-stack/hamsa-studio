@@ -319,14 +319,16 @@ function getChapters(){
     .then(function(j){
       var m={};
       (j.chapters||[]).forEach(function(c){
-        m[c.id]=(c.translated_name&&c.translated_name.name)||("سورة "+c.name_arabic);
+        var ar=(c.name_arabic||"").trim();
+        if(ar.indexOf("سورة")===0) ar=ar.slice(4).trim();
+        m[c.id]=ar?("سورة "+ar):((c.translated_name&&c.translated_name.name)||("سورة "+c.id));
       });
       S.chapters=m; return m;
     });
 }
 function fetchVerse(key,trId){
   var u="https://api.quran.com/api/v4/verses/by_key/"+encodeURIComponent(key)
-        +"?fields=text_uthmani"+(trId?",translations="+trId:"");
+        +"?fields=text_uthmani"+(trId?"&translations="+trId:"");
   return fetch(u).then(function(r){ return r.json(); }).then(function(j){ return j.verse; });
 }
 
@@ -350,6 +352,7 @@ function render(range, data){
   S.cur={ src:src, ayah:(data||[]).map(function(v){ return v.text_uthmani+" "+arNum(v.verse_number); }).join(" "),
           plain:(data||[]).map(function(v){ return v.text_uthmani; }).join(" "), tr:trs.join(" ") };
   resultEl.hidden=false;
+  try{ resultEl.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
 }
 
 function loadAndRender(range){
