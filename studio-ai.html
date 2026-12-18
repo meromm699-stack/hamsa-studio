@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b62">
+<meta name="app-version" content="2026-12-18-b64">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -293,12 +293,21 @@ body{
       <label class="hm-hint" for="rl-src">اسم السورة أو المصدر (اختياري — بيظهر تحت الآية)</label>
       <input id="rl-src" class="hm-search" type="text" placeholder="مثال: سورة الشرح — الآية ٥" style="margin-top:8px;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:15.5px">
       <label class="hm-hint" for="rl-hl">كلمة تتلوّن ذهبي (اختياري)</label>
+      <div style="margin-top:12px">
+        <button id="rlBgBtn" class="hm-btn hm-btn-wide" type="button">📷 خلفية من عندك — صورة أو فيديو</button>
+        <input id="rl-bg" type="file" accept="image/*,video/*" style="display:none">
+        <button id="rlBgCancel" class="hm-btn" type="button" style="display:none;margin-top:8px;width:100%">شيل الخلفية وارجع للقوالب</button>
+        <div id="rlBgNote" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #9FD3B0;font-size:13px;line-height:1.7"></div>
+      </div>
       <input id="rl-hl" class="hm-search" type="text" placeholder="كلمة من الآية تتلوّن ذهبي" style="margin-top:6px">
       <label class="hm-hint" for="rl-lines">سطرين من كلامك (اختياري)</label>
       <textarea id="rl-lines" class="hm-search" rows="2" placeholder="لما القلب يتعب من كتر التفكير، الذكر بيرجّعه لهدوئه." style="margin-top:8px;min-height:64px;resize:vertical"></textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
         <div><label class="hm-hint" for="rl-style">الشكل (الستايل)</label>
         <select id="rl-style" class="hm-search" style="margin-top:6px">
+          <optgroup label="خلفية من عندك">
+          <option value="custombg">📷 خلفية من عندك — صورة أو فيديو</option>
+          </optgroup>
           <optgroup label="قوالب ميوز">
           <option value="fajrsea">فجر البحر</option>
           <option value="starsky">ليلة هادية</option>
@@ -809,7 +818,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1745', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1800', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -4406,8 +4415,49 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     forest:scForest,wheat:scWheat,beach:scBeach,
     lavender:scLavender,river:scRiver,goldclouds:scGoldClouds,
     pinkdawn:scPinkDawn,autumn:scAutumn,grass:scGrass};
+  var CUSTOM_BG=null;
   function drawScene(c,t,total,st,key){
+    if(CUSTOM_BG){drawCustomBg(c,t,total,st);return;}
     (RENDER[key]||scSunrise)(c,t,total,st);
+  }
+  /* ===== خلفية من عندها: صورة أو فيديو يملا 1080×1920 من غير تشويه ===== */
+  function drawCustomBg(c,t,total,st){
+    var bg=CUSTOM_BG;
+    c.fillStyle='#1C3540';c.fillRect(0,0,W,H);
+    if(!bg||!bg.el)return;
+    var sw=bg.kind==='video'?bg.el.videoWidth:bg.el.naturalWidth;
+    var sh=bg.kind==='video'?bg.el.videoHeight:bg.el.naturalHeight;
+    if(!sw||!sh)return;
+    var p=cl(t/Math.max(1,total));
+    var extra=bg.kind==='image'?1.10:1.02;
+    var scale=Math.max(W/sw,H/sh)*extra;
+    var dw=sw*scale,dh=sh*scale;
+    var panX=bg.kind==='image'?Math.sin(p*3.1416)*Math.min(46,(dw-W)/2):0;
+    var panY=bg.kind==='image'?(p-0.5)*Math.min(70,Math.max(0,(dh-H)/2)):0;
+    try{ c.drawImage(bg.el,(W-dw)/2+panX,(H-dh)/2+panY,dw,dh); }catch(e){}
+    /* ستارة خفيفة تحت النص عشان الآية تفضل مقروءة على أي صورة */
+    var sc=c.createLinearGradient(0,0,0,H);
+    sc.addColorStop(0,'rgba(12,26,32,.42)');
+    sc.addColorStop(0.42,'rgba(12,26,32,.26)');
+    sc.addColorStop(0.62,'rgba(12,26,32,.34)');
+    sc.addColorStop(1,'rgba(12,26,32,.58)');
+    c.fillStyle=sc;c.fillRect(0,0,W,H);
+    if(typeof cornerStars==='function') cornerStars(c,st,0.95);
+  }
+  async function prepareCustomBgFrame(t){
+    var bg=CUSTOM_BG;
+    if(!bg||bg.kind!=='video'||!bg.el)return;
+    var dur=bg.el.duration;
+    if(!isFinite(dur)||dur<=0)return;
+    var target=((t%dur)+dur)%dur;
+    if(Math.abs(bg.el.currentTime-target)<0.02&&bg.el.readyState>=2)return;
+    await new Promise(function(resolve){
+      var done=false;
+      function fin(){if(!done){done=true;bg.el.removeEventListener('seeked',fin);resolve();}}
+      bg.el.addEventListener('seeked',fin);
+      try{bg.el.currentTime=target;}catch(e){fin();}
+      setTimeout(fin,900);
+    });
   }
   function ornament(c,y,st,a,w){
     c.globalAlpha=a;c.strokeStyle=st.gold;c.lineWidth=2;
@@ -6658,6 +6708,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function buildTimeline(total){
     var key=$('rl-style').value in STYLES?$('rl-style').value:'sunrise';
     var st=STYLES[key];
+    if(CUSTOM_BG){
+      st=Object.assign({},st,{ink:'#FFFDF6',dim:'rgba(255,253,246,.92)',gold:'#FFD98F',
+        heart:'#FFC1D6',heartLine:'rgba(255,217,143,.7)',verseY:0.34,lineY:0.78,scrim:0.34});
+    }
     var vr=$('rl-verse').value.trim().replace(/^[\u00ab"]+|[\u00bb"]+$/g,'').trim();
     var verse=vr;
     var lines=($('rl-lines').value||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,2);
@@ -6719,6 +6773,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   ['rl-verse','rl-lines','rl-style','rl-dur','rl-tags','rl-hl'].forEach(function(id){
     var el=$(id);if(!el)return;
     var kick=function(){invalidate();try{previewStart=performance.now();}catch(e){}};
+    if(id==='rl-style'){ el.addEventListener('change',function(){ if(el.value==='custombg'){ var b=$('rl-bg'); if(b) b.click(); } }); }
     el.addEventListener('input',kick);
     el.addEventListener('change',kick);
   });
@@ -6838,7 +6893,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var frames=Math.round(T*FPS),keyInt=FPS*2;
     for(var i=0;i<frames;i++){
       if(cancelled)break;
-      drawFrame(ctx,i/FPS,tl);
+      await prepareCustomBgFrame(i/FPS);
+        drawFrame(ctx,i/FPS,tl);
       var vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
       enc.encode(vf,{keyFrame:i%keyInt===0});
       vf.close();
@@ -6927,6 +6983,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         var target=t0+(i*1000)/FPS;
         var wait=target-performance.now();
         if(wait>1)await new Promise(function(r){setTimeout(r,Math.floor(wait))});
+        await prepareCustomBgFrame(i/FPS);
         drawFrame(ctx,i/FPS,tl);
         if(barEl&&i%3===0)barEl.style.width=Math.round(100*(i+1)/frames)+'%';
       }
@@ -6992,6 +7049,62 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       host.appendChild(card);
     });
   }
+  function bgNote(msg,err){
+    var note=$('rlBgNote'); if(!note)return;
+    note.style.display=msg?'block':'none';
+    note.textContent=msg||'';
+    note.style.color=err?'#7A3B33':'#14532D';
+    note.style.background=err?'#FBEDE9':'#EAF7EE';
+    note.style.borderColor=err?'#E8B4A8':'#9FD3B0';
+  }
+  function clearCustomBg(silent){
+    if(CUSTOM_BG){
+      try{if(CUSTOM_BG.kind==='video'&&CUSTOM_BG.el)CUSTOM_BG.el.pause();}catch(e){}
+      try{if(CUSTOM_BG.url)URL.revokeObjectURL(CUSTOM_BG.url);}catch(e){}
+    }
+    CUSTOM_BG=null;
+    var inp=$('rl-bg'); if(inp)inp.value='';
+    var btn=$('rlBgCancel'); if(btn)btn.style.display='none';
+    if(!silent)bgNote('رجعنا للقوالب الجاهزة.');
+    invalidate(); try{previewStart=performance.now();}catch(e){}
+  }
+  (function initCustomBg(){
+    var inp=$('rl-bg'),btn=$('rlBgCancel'),pick=$('rlBgBtn');
+    if(pick)pick.addEventListener('click',function(){ if(inp)inp.click(); });
+    if(btn)btn.addEventListener('click',function(){clearCustomBg(false);});
+    if(!inp)return;
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0];
+      if(!f)return;
+      var isImg=/^image\//.test(f.type),isVid=/^video\//.test(f.type);
+      if(!isImg&&!isVid){ bgNote('الملف ده مش مدعوم. ارفعي صورة أو فيديو من موبايلك.',true); inp.value=''; return; }
+      clearCustomBg(true);
+      var url=URL.createObjectURL(f);
+      if(isImg){
+        var img=new Image();
+        img.onload=function(){
+          CUSTOM_BG={kind:'image',el:img,url:url,name:f.name};
+          if(btn)btn.style.display='inline-flex';
+          bgNote('صورتك بقت خلفية الريل بمقاس 1080×1920، والآية والكلام فوقها. شوفي المعاينة.');
+          invalidate(); try{previewStart=performance.now();}catch(e){}
+        };
+        img.onerror=function(){URL.revokeObjectURL(url);bgNote('مش قادرة أفتح الصورة دي. جرّبي صورة تانية.',true);inp.value='';};
+        img.src=url;
+      }else{
+        var v=document.createElement('video');
+        v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';
+        v.onloadedmetadata=function(){
+          CUSTOM_BG={kind:'video',el:v,url:url,name:f.name};
+          if(btn)btn.style.display='inline-flex';
+          bgNote('الفيديو بقى خلفية الريل، وصوته الأصلي اتشال — الصوت النضيف اللي تحت هو اللي هيتركب. لو الفيديو أقصر من الريل هيتكرر.');
+          invalidate(); try{previewStart=performance.now();}catch(e){}
+          try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+        };
+        v.onerror=function(){URL.revokeObjectURL(url);bgNote('مش قادرة أفتح الفيديو ده. جرّبي فيديو MP4 من موبايلك.',true);inp.value='';};
+        v.src=url;
+      }
+    });
+  })();
   function queueThumbs(){ if(thumbTimer) clearTimeout(thumbTimer); thumbTimer=setTimeout(buildStyleCards,500); }
   (function(){ try{
     var host=$('rlStyles'), prev=$('rlPrev');
