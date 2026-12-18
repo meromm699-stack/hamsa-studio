@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b7">
+<meta name="app-version" content="2026-12-18-b8">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -478,7 +478,7 @@ body{
 
     <!-- 11 إعلان بصورة أو فيديو -->
     <div id="aiAdMedia" class="ai-panel" role="tabpanel">
-      <div class="hm-tool-head"><span class="hm-ic">🖼️</span><div><b>إعلان بصورة أو فيديو</b><small>ارفعي صورة منتج أو فيديو من الموبايل، والتطبيق يعمل الريل لوحده: قصّ ٩:١٦، أحسن لحظة، والنص والسعر والبراند فوقه.</small></div></div>
+      <div class="hm-tool-head"><span class="hm-ic">🖼️</span><div><b>إعلان بصورة أو فيديو</b><small>ارفعي صورة منتج أو فيديو من الموبايل، والتطبيق يعمل الريل لوحده: يقصّ الفيديو على مقاس الريل، ويختار أحسن لحظة، ويحط النص والسعر والبراند فوقه.</small></div></div>
 
       <label class="hm-hint" for="mvFile">الصورة أو الفيديو</label>
       <input id="mvFile" class="hm-search" type="file" accept="image/*,video/*" style="margin-top:8px">
@@ -4212,13 +4212,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       });
       if(!ok||!v.duration){
         setInfo('');
-        return fail('المتصفح مش قادر يقرا الفيديو ده. لو جاي من الآيفون بـHEVC: الإعدادات › الكاميرا › التنسيقات › «الأكثر توافقًا»، وبعدين ارفعيه تاني — أو ارفعي صورة.');
+        return fail('الصفحة مش قادرة تفتح الفيديو ده — أغلب الظن إنه بصيغة الآيفون الجديدة. الحل: من الإعدادات › الكاميرا › التنسيقات اختاري «الأكثر توافقًا»، وبعدين ارفعي الفيديو تاني. أو ارفعي صورة بدله.');
       }
       vidEl=v; vidDur=v.duration; vidW=v.videoWidth||1080; vidH=v.videoHeight||1920;
       try{ v.style.cssText='position:fixed;left:-10000px;top:0;width:2px;height:2px;opacity:.01'; document.body.appendChild(v); }catch(e){}
       if(motionWrap) motionWrap.style.display='none';
       if(startWrap) startWrap.style.display='block';
-      setInfo('فيديو · '+Math.round(vidDur)+' ثانية · '+vidW+'×'+vidH+' · بيتقصّ ٩:١٦');
+      setInfo('فيديو مدته '+Math.round(vidDur)+' ثانية — هيتقصّ على مقاس الريل (طولي) وياخد أحسن لحظة فيه.');
       analyzing=true; if(go) go.disabled=true;
       if(prog) prog.style.display='block'; if(bar) bar.style.width='0%';
       samples=await analyzeVideo(v);
@@ -4231,7 +4231,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         startR.min='0'; startR.max=String(Math.max(0,Math.floor(vidDur-1)));
         startR.step='0.5'; startR.value=String(Math.round(bestStart*2)/2);
       }
-      if(startVal) startVal.textContent='اختارت لحظة '+fmtT(bestStart)+' · الكادر اتوسّط على أهم حاجة ('+Math.round(cropX*100)+'٪ من العرض)';
+      if(startVal) startVal.textContent='اختارت أحسن لحظة: '+fmtT(bestStart)+' — وظبّطنا الكادر على أهم حاجة في الصورة. لو عايزة غيرها حرّكي الشريط.';
       await seek(v,bestStart+T0*0.55);
       refreshPreview();
     } else {
@@ -4242,9 +4242,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var okI=await new Promise(function(res2){
         im.onload=function(){res2(true)}; im.onerror=function(){res2(false)}; im.src=u2;
       });
-      if(!okI){ setInfo(''); return fail('الصورة دي مش بتتقري في المتصفح (ممكن تكون HEIC). حوّليها JPG من الآيفون أو ارفعي صورة تانية.'); }
+      if(!okI){ setInfo(''); return fail('الصفحة مش قادرة تفتح الصورة دي. جرّبي صورة تانية، أو حوّليها من الآيفون لصورة عادية (JPG) وارفعيها تاني.'); }
       imgEl=im;
-      setInfo('صورة · '+im.width+'×'+im.height+' · هتتقصّ ٩:١٦ وتتحرّك');
+      setInfo('صورة — هتتحرك بهدوء وتتقصّ على مقاس الريل.');
       refreshPreview();
     }
   });
@@ -4401,7 +4401,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     h+='<br>'+esc(rec.name||'ملف صوت');
     if(v){
       if(v.noMusic) h+='<br>الريل الأصلي مفيهوش موسيقى — الصوت اتسلم زي ما هو.';
-      else h+='<br>الموسيقى اتشالت: <b>'+ar(v.musicRemoved)+'٪</b> · الصوت محفوظ: <b>'+ar(v.vocalKept)+'٪</b>';
+      else if(v.musicRemoved>=75) h+='<br>الموسيقى اختفت من الصوت — جاهز تعملي الريل.';
+      else h+='<br>لسه فيه أثر موسيقى في الصوت — نضّفيه تاني من «مزيل همسة».';
       if(!ok) h+='<br>لسه فيه أثر موسيقى — لو باين، نضّفيه تاني بالوضع العادي من «مزيل همسة».';
     }
     h+='<br>جاهز تحت في «تسجيلك الصوتي» — اضغطي «اعملي الريل».';
@@ -4454,8 +4455,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   var KEY='hm-notes';
   var btn=document.createElement('button');
   btn.type='button'; btn.id='hmNoteBtn'; btn.textContent='✎ فيها حاجة غلط؟';
-  btn.style.cssText='position:fixed;left:10px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:96;background:rgba(32,69,87,.92);color:#FBF6EC;border:0;border-radius:999px;padding:8px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)';
-  document.body.appendChild(btn);
+  btn.style.cssText='margin:10px auto 0;display:block;background:#EFE7D6;color:#204557;border:1px solid #E4D6BE;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer';
+  var hdNote=document.querySelector('.hm-head');
+  (hdNote||document.body).appendChild(btn);
   var box=document.createElement('div');
   box.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:97;background:#FFFDF7;border:1px solid #E4D6BE;border-radius:16px;box-shadow:0 14px 40px rgba(32,69,87,.22);padding:12px;display:none;font-family:inherit';
   box.innerHTML='<div style="font-size:13px;font-weight:800;color:#204557;margin-bottom:6px">إيه اللي وقف أو غلط؟</div>'
