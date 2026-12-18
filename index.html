@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b65">
+<meta name="app-version" content="2026-12-18-b66">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -296,6 +296,7 @@ body{
       <label class="hm-hint" for="rl-subs" style="margin-top:12px;display:block">كلام الريل (بيتحرق على الفيديو)</label>
       <textarea id="rl-subs" class="hm-search" rows="3" placeholder="اكتبي الكلام هنا، كل سطر بيظهر لوحده على الفيديو." style="margin-top:6px;min-height:72px;resize:vertical"></textarea>
       <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
+        <button id="rl-subs-auto" class="hm-btn hm-btn-primary" type="button" style="font-size:13px;padding:8px 12px">🎧 فرّغ صوت الريل</button>
         <button id="rl-subs-voice" class="hm-btn" type="button" style="font-size:13px;padding:8px 12px">📋 هات كلام أداة الصوت</button>
         <span id="rl-subs-info" style="font-size:12px;line-height:1.6;opacity:.75"></span>
       </div>
@@ -401,6 +402,16 @@ body{
       <div id="rlExpFrameWrap" style="display:none;margin-top:10px">
         <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:6px">أول صورة من الفيديو اللي نزّلته (بنفس الشكل) — قارنيها بالمعاينة</div>
         <img id="rlExpFrame" alt="" style="width:148px;border-radius:14px;border:1px solid var(--sand);display:block;background:#000">
+      </div>
+      <label class="hm-hint" for="rl-reel" style="margin-top:12px;display:block">ريل من مكتبة همسة</label>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px">
+        <select id="rl-reel" class="hm-search"><option value="">— اختاري ريل من المكتبة —</option></select>
+        <button id="rl-reel-go" class="hm-btn" type="button" style="padding:0 12px;white-space:nowrap">شيل الموسيقى</button>
+      </div>
+      <div id="rl-reel-note" style="display:none;margin-top:6px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.7"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div><label class="hm-hint" for="rl-cut-a">قص من (ثانية)</label><input id="rl-cut-a" class="hm-search" type="number" min="0" step="0.1" placeholder="0" style="margin-top:4px"></div>
+        <div><label class="hm-hint" for="rl-cut-b">لحد (ثانية)</label><input id="rl-cut-b" class="hm-search" type="number" min="0" step="0.1" placeholder="آخر الصوت" style="margin-top:4px"></div>
       </div>
       <label class="hm-hint" for="rl-audio" style="margin-top:10px">تسجيلك الصوتي (اختياري — بيتحط على الفيديو)</label>
       <div class="hm-file"><label class="pick" for="rl-audio">اختاري تسجيلك الصوتي</label><input id="rl-audio" type="file" accept="audio/*"><span class="name"></span></div>
@@ -824,7 +835,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1830', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1900', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -6878,6 +6889,15 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var vStart=0; scenes.forEach(function(sc3){ if(sc3.k==='verse') vStart=sc3.start; });
       var a=Math.max(0.6,vStart+0.35), b=Math.max(a+0.9,tl.total-0.55);
       var span=b-a, each=span/raw.length;
+      var real=(window.__SUB_TIMES&&window.__SUB_TIMES.length===raw.length)?window.__SUB_TIMES:null;
+      if(real){
+        var d0=real[0].t0, d1=real[real.length-1].t1, dur=Math.max(0.5,d1-d0);
+        tl.subs=raw.map(function(txt,ix){
+          var r=real[ix];
+          return {text:txt,t0:a+((r.t0-d0)/dur)*span,t1:a+((r.t1-d0)/dur)*span};
+        });
+        return;
+      }
       tl.subs=raw.map(function(txt,ix){
         var gap=Math.min(0.14,each*0.14);
         return {text:txt,t0:a+ix*each+gap*0.5,t1:a+(ix+1)*each-gap*0.5};
@@ -6969,7 +6989,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }
     return null;
   }
-  async function decodeAudioFile(file){
+  function cutMarks(){
+    var a=parseFloat(($('rl-cut-a')||{}).value), b=parseFloat(($('rl-cut-b')||{}).value);
+    if(!isFinite(a)||a<0) a=0;
+    if(!isFinite(b)||b<=a) b=0;
+    return {a:a,b:b};
+  }
+  async function decodeAudioFile(file,capSec){
     var buf=await file.arrayBuffer();
     var AC=window.AudioContext||window.webkitAudioContext;
     var ac=new AC();
@@ -6979,6 +7005,20 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var src=oac.createBufferSource();src.buffer=ab;src.connect(oac.destination);src.start(0);
     var out=await oac.startRendering();
     try{ac.close()}catch(e){}
+    var cm=cutMarks();
+    if(cm.b>cm.a){
+      var s0=Math.min(out.length,Math.round(cm.a*out.sampleRate));
+      var s1=Math.min(out.length,Math.round(cm.b*out.sampleRate));
+      var len=Math.max(1,s1-s0);
+      var need=Math.max(len,Math.round((capSec||0)*out.sampleRate));
+      var chs=out.numberOfChannels, sr=out.sampleRate;
+      var b2=new AudioBuffer({length:need,numberOfChannels:chs,sampleRate:sr});
+      for(var ci=0;ci<chs;ci++){
+        var srcD=out.getChannelData(ci), d2=b2.getChannelData(ci);
+        for(var k=0;k<need;k++){ d2[k]=srcD[s0+(k%len)]; }
+      }
+      return b2;
+    }
     return out;
   }
   async function encodeAudioTrack(muxer,ab,acfg,capSec){
@@ -7005,7 +7045,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(!codec)return null;
     var ab=null,acfg=null;
     if(file){
-      try{ab=await decodeAudioFile(file)}catch(e){ab=null}
+      try{ab=await decodeAudioFile(file,T)}catch(e){ab=null}
       if(ab){acfg=await pickAudioCodec();if(!acfg)ab=null}
     }
     var opts={target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:FPS},fastStart:'in-memory'};
@@ -7065,7 +7105,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       }
       var want=+($('rl-dur').value||12);
       var T=want;
-      if(audioEl&&isFinite(audioEl.duration)&&audioEl.duration>0.6)T=Math.max(4,Math.min(want,audioEl.duration));
+      var cmT=cutMarks();
+      if(cmT.b>cmT.a){ T=Math.max(3,Math.min(want,cmT.b-cmT.a)); }
+      else if(audioEl&&isFinite(audioEl.duration)&&audioEl.duration>0.6)T=Math.max(4,Math.min(want,audioEl.duration));
       invalidate();
       var tl=buildTimeline(T);
       T=tl.total;
@@ -7230,6 +7272,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       }
     });
   })();
+  (function initSubsReset(){
+    var box=$('rl-subs'); if(!box) return;
+    box.addEventListener('input',function(){ window.__SUB_TIMES=null; });
+  })();
+
   (function initSubsVoice(){
     var btn=$('rl-subs-voice'), box=$('rl-subs'), info=$('rl-subs-info');
     if(!btn||!box) return;
@@ -7244,6 +7291,101 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       box.dispatchEvent(new Event('input',{bubbles:true}));
       if(info){info.textContent='اتحط الكلام. هنقسمه سطور وبيتحرق في التصدير.';info.style.color='#14532D';}
       invalidate(); try{previewStart=performance.now();}catch(e){}
+    });
+  })();
+
+  (function initReelPicker(){
+    var sel=$('rl-reel'), go=$('rl-reel-go'), note=$('rl-reel-note');
+    if(!sel||!go) return;
+    var BASE='https://meromm699-stack.github.io/maktabat-hamsa/';
+    var AUD=BASE+'assets/audio/';
+    var VOCAL='https://meromm699-stack.github.io/hamsat-vocal/';
+    function say(msg,err){
+      if(!note) return;
+      note.style.display=msg?'block':'none';
+      note.textContent=msg||'';
+      note.style.background=err?'#FBEDE9':'#EAF7EE';
+      note.style.color=err?'#7A3B33':'#14532D';
+      note.style.border='1px solid '+(err?'#E8B4A8':'#9FD3B0');
+    }
+    var loaded=false;
+    function load(){
+      if(loaded) return; loaded=true;
+      say('بجيب ريلز المكتبة…',false);
+      fetch(BASE+'data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+        var items=[];
+        (d.reels||[]).forEach(function(r,i){
+          if(!r||!r.file) return;
+          var lb=(r.handle?r.handle+' — ':'')+((r.topic||'').length>46?r.topic.slice(0,46)+'…':(r.topic||''));
+          if(r.viewsLabel) lb+=' · '+r.viewsLabel;
+          if(r.duration) lb+=' · '+Math.round(r.duration)+' ث';
+          items.push({f:r.file,label:lb.trim()||('ريل '+(i+1))});
+        });
+        (d.readers||[]).forEach(function(rd){
+          var who=rd.name||rd.title||rd.handle||'';
+          (rd.audios||[]).forEach(function(a){
+            if(!a||!a.file) return;
+            var lb=(who?who+' — ':'')+(a.title||a.file);
+            if(a.duration) lb+=' · '+Math.round(a.duration)+' ث';
+            items.push({f:a.file,label:lb});
+          });
+        });
+        items.forEach(function(it){
+          var o=document.createElement('option');
+          o.value=it.f; o.textContent=it.label;
+          sel.appendChild(o);
+        });
+        say(items.length?('المكتبة فيها '+items.length+' ريل. اختاري واحد واضغطي «شيل الموسيقى».'):'المكتبة فاضية دلوقتي.',!items.length);
+      }).catch(function(){ say('مش قادرة أفتح المكتبة دلوقتي. جرّبي تاني بعد شوية.',true); loaded=false; });
+    }
+    sel.addEventListener('focus',load);
+    sel.addEventListener('click',load);
+    load();
+    go.addEventListener('click',function(){
+      var f=sel.value;
+      if(!f){ say('اختاري ريل من القائمة الأول.',true); return; }
+      var url=VOCAL+'?src='+encodeURIComponent(AUD+encodeURIComponent(f))+'&back=studio&reel='+encodeURIComponent(f);
+      say('بنوديك على «همسات فوكال» تشيلي الموسيقى، وبعدها ترجعي هنا لوحدك والصوت بيتحط على الريل.',false);
+      setTimeout(function(){ location.href=url; },400);
+    });
+  })();
+
+  (function initSubsAuto(){
+    var btn=$('rl-subs-auto'), box=$('rl-subs'), info=$('rl-subs-info');
+    if(!btn||!box) return;
+    var ENDPOINT='https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
+    btn.addEventListener('click',function(){
+      var url=window.__TR_URL||ENDPOINT;
+      var f=null, inp=$('rl-audio');
+      if(inp&&inp.files&&inp.files[0]) f=inp.files[0];
+      if(!f){
+        if(info){info.textContent='اختاري صوت الريل الأول (تحت)، وبعدها اضغطي «فرّغ صوت الريل».';info.style.color='#7A3B33';}
+        return;
+      }
+      if(info){info.textContent='بفرّغ الصوت… استنى شوية.';info.style.color='#204557';}
+      btn.disabled=true;
+      var fd=new FormData(); fd.append('audio',f, f.name||'audio.m4a');
+      fetch(url,{method:'POST',body:fd})
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(j){
+          var segs=(j&&(j.segments||j.lines))||null;
+          var text=(j&&(j.text||j.transcript))||'';
+          if(segs&&segs.length){
+            window.__SUB_TIMES=segs.map(function(g){return {t0:+g.start||0,t1:+g.end||0}});
+            box.value=segs.map(function(g){return (g.text||'').trim()}).filter(Boolean).join('\n');
+          }else if(text){
+            window.__SUB_TIMES=null;
+            box.value=String(text).split(/[.؟!،]\s+/).map(function(x){return x.trim()}).filter(Boolean).join('\n');
+          }else{
+            throw new Error('مفيش نص في الرد');
+          }
+          if(info){info.textContent=(window.__SUB_TIMES?'اتفرّغ بتوقيت كل سطر.':'اتفرّغ. التوقيت متوزّع بالتساوي.');info.style.color='#14532D';}
+          invalidate(); try{previewStart=performance.now();}catch(e){}
+        })
+        .catch(function(e){
+          if(info){info.textContent='التفريغ التلقائي مش متاح دلوقتي ('+e.message+'). اكتبي الكلام بنفسك في الخانة، أو استخدمي «هات كلام أداة الصوت».';info.style.color='#7A3B33';}
+        })
+        .then(function(){ btn.disabled=false; });
     });
   })();
 
