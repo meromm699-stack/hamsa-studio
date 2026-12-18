@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b22">
+<meta name="app-version" content="2026-12-18-b23">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -290,7 +290,7 @@ body{
       <label class="hm-hint" for="rl-tags">الهاشتاجات (بتتنسخ في الكابشن، مش في الفيديو)</label>
       <input id="rl-tags" class="hm-search" type="text" value="#همسة_طمأنينة #سكينة #قرآن" style="margin-top:8px">
       <label class="hm-hint" for="rl-src">اسم السورة أو المصدر (اختياري — بيظهر تحت الآية)</label>
-      <input id="rl-src" class="hm-search" type="text" placeholder="اسم السورة ورقم الآية" style="margin-top:8px">
+      <input id="rl-src" class="hm-search" type="text" placeholder="مثال: سورة الشرح — الآية ٥" style="margin-top:8px">
       <label class="hm-hint" for="rl-hl">كلمة تتلوّن ذهبي (اختياري)</label>
       <input id="rl-hl" class="hm-search" type="text" placeholder="كلمة من الآية تتلوّن ذهبي" style="margin-top:6px">
       <label class="hm-hint" for="rl-lines">سطرين من كلامك (اختياري)</label>
@@ -309,13 +309,10 @@ body{
           <option value="paper">ورق مصحف</option>
           </optgroup>
           <optgroup label="مبهج ومشرق">
-          <option value="confetti">كونفيتي مبهج</option>
           <option value="bubbles">فقاعات فاتحة</option>
           <option value="sunny">شمس مشرقة</option>
-          <option value="balloons">بالونات وحفلة</option>
           </optgroup>
           <optgroup label="خلفيات طبيعة">
-          <option value="sea">بحر وسماء</option>
           <option value="mountains">جبال وغيوم</option>
           <option value="garden">حدائق وورد</option>
           <option value="clouds">غيوم وسما</option>
@@ -2737,12 +2734,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     water:{label:'ماء',ink:'#F2F7F8',dim:'rgba(242,247,248,.72)',gold:'#9FC9D2',heart:'#BFD9DE',heartLine:'rgba(159,201,210,.6)',verseY:0.40,lineY:0.76},
     paper:{label:'ورق مصحف',ink:'#3B2E1F',dim:'rgba(59,46,31,.66)',gold:'#B8873F',heart:'#DDB88E',heartLine:'rgba(184,135,63,.55)',verseY:0.45,lineY:0.76},
     /* ——— مجموعة مبهجة: ألوان مشرقة وحركة فيها حياة ——— */
-    confetti:{label:'كونفيتي مبهج',ink:'#3A1230',dim:'rgba(58,18,48,.82)',gold:'#FF8A3D',heart:'#FF5C8A',heartLine:'rgba(255,92,138,.55)',verseY:0.46,lineY:0.76},
     bubbles:{label:'فقاعات فاتحة',ink:'#0E3A47',dim:'rgba(14,58,71,.80)',gold:'#1FA8BC',heart:'#FF8FB1',heartLine:'rgba(31,168,188,.5)',verseY:0.45,lineY:0.76},
     sunny:{label:'شمس مشرقة',ink:'#5A2A05',dim:'rgba(90,42,5,.82)',gold:'#E07A00',heart:'#FF6B6B',heartLine:'rgba(224,122,0,.55)',verseY:0.47,lineY:0.78},
-    balloons:{label:'بالونات وحفلة',ink:'#2E1450',dim:'rgba(46,20,80,.82)',gold:'#C2189B',heart:'#FF7BAC',heartLine:'rgba(194,24,155,.55)',verseY:0.45,lineY:0.76},
     /* ——— خلفيات طبيعة: رسم بالكانفس، شغّالة أوفلاين ——— */
-    sea:{label:'بحر وسماء',ink:'#0B3B4A',dim:'rgba(11,59,74,.84)',gold:'#0E6E8C',heart:'#FF8FB1',heartLine:'rgba(14,110,140,.5)',verseY:0.42,lineY:0.76},
     mountains:{label:'جبال وغيوم',ink:'#123A46',dim:'rgba(18,58,70,.84)',gold:'#2F6F86',heart:'#FF8FB1',heartLine:'rgba(47,111,134,.5)',verseY:0.44,lineY:0.78},
     garden:{label:'حدائق وورد',ink:'#1E4020',dim:'rgba(30,64,32,.84)',gold:'#2F7A34',heart:'#FF6B8A',heartLine:'rgba(47,122,52,.5)',verseY:0.42,lineY:0.76},
     clouds:{label:'غيوم وسما',ink:'#123A57',dim:'rgba(18,58,87,.84)',gold:'#2C87BF',heart:'#FF8FB1',heartLine:'rgba(44,135,191,.5)',verseY:0.44,lineY:0.77},
@@ -3682,8 +3676,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
 
   var RENDER={story:scStory,sunrise:scSunrise,minimal:scMinimal,mihrab:scMihrab,water:scWater,paper:scPaper,
-    confetti:scConfetti,bubbles:scBubbles,sunny:scSunny,balloons:scBalloons,
-    sea:scSea,mountains:scMountains,garden:scGarden,clouds:scClouds,sunset:scSunset,starry:scStarry,
+    bubbles:scBubbles,sunny:scSunny,
+    mountains:scMountains,garden:scGarden,clouds:scClouds,sunset:scSunset,starry:scStarry,
     forest:scForest,wheat:scWheat,beach:scBeach,
     lavender:scLavender,river:scRiver,goldclouds:scGoldClouds,
     pinkdawn:scPinkDawn,autumn:scAutumn,grass:scGrass};
@@ -3919,13 +3913,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     for(var i=0;i<AYAT.length;i++){
       var o=document.createElement('option');
       o.value=String(i);
-      o.textContent='سورة '+AYAT[i].s+' — '+arNum(AYAT[i].n)+' · '+clipWords(AYAT[i].t,34);
+      o.textContent='سورة '+AYAT[i].s+' — الآية '+arNum(AYAT[i].n)+' · '+clipWords(AYAT[i].t,34);
       sel.appendChild(o);
     }
     sel.addEventListener('change',function(){
       var a=AYAT[+sel.value];if(!a)return;
       $('rl-verse').value=a.t;
-      var sr=$('rl-src');if(sr)sr.value='سورة '+a.s+' — '+arNum(a.n);
+      var sr=$('rl-src');if(sr)sr.value='سورة '+a.s+' — الآية '+arNum(a.n);
       $('rl-verse').dispatchEvent(new Event('input',{bubbles:true}));
       if(sr)sr.dispatchEvent(new Event('input',{bubbles:true}));
       invalidate();
@@ -3937,7 +3931,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       sel.value=String(d);
       var a=AYAT[d];
       $('rl-verse').value=a.t;
-      var sr=$('rl-src'); if(sr) sr.value='سورة '+a.s+' — '+arNum(a.n);
+      var sr=$('rl-src'); if(sr) sr.value='سورة '+a.s+' — الآية '+arNum(a.n);
       invalidate();
     })();
   })();
