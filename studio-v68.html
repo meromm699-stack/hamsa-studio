@@ -575,7 +575,12 @@ body{
   try{
     var b=(document.querySelector('meta[name="app-version"]')||{}).content||'';
     var el=document.getElementById('verStamp');
-    if(el&&b){ el.textContent='الإصدار '+b+' · استوديو همسة'; el.setAttribute('data-build',b); }
+    if(el&&b){
+      /* عزل اتجاه لرقم البناء عشان ما يتقلبش في العرض العربي */
+      var iso='\u2066'+b+'\u2069';
+      el.textContent='الإصدار '+iso+' · استوديو همسة';
+      el.setAttribute('data-build',b);
+    }
   }catch(e){}
 })();
 </script>
