@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b38">
+<meta name="app-version" content="2026-12-18-b39">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -752,7 +752,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1220', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1230', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -5238,6 +5238,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   };
 })();
 </script>
+<script>
 /* اسم الملف اللي اختارته يظهر جنب الزرار بدل النص الإنجليزي بتاع المتصفح */
 (function(){['rl-audio','voiceFile','mvFile'].forEach(function(id){var i=document.getElementById(id);if(!i)return;i.addEventListener('change',function(){var w=i.parentNode,n=w?w.querySelector('.name'):null;if(!n)return;n.textContent=(i.files&&i.files[0])?('الملف: '+i.files[0].name):'';});});})();
 
