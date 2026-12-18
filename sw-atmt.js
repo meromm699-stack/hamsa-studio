@@ -1,32 +1,23 @@
 /* Service worker for the studio.
-   قواعد النسخة دي:
-   - اسم كاش جديد مع كل بناء، والقديم بيتمسح عند التنشيط.
-   - skipWaiting + clients.claim: النسخة الجديدة بتاخد التحكم فورًا.
-   - الشبكة أولًا للصفحة نفسها، والكاش بديل بس لو الشبكة فشلت أو خدت وقت طويل.
-   - أي رد ناجح جديد بيتحفظ، فالكاش ما يبقاش أقدم من آخر زيارة ناجحة. */
-const BUILD = '2026-12-18-b58';
+   القاعدة الأساسية: **الصفحة نفسها ما تتخزّنش في الكاش أبدًا**.
+   - مفيش precache للـHTML، ومفيش رد من الكاش لأي تنقّل.
+   - كل تنقّل بيجيب المستند من الشبكة بـcache:'no-store'، فآخر نشر بيظهر
+     على طول من غير ما يتغيّر اللينك ومن غير ما تحتاج تمسح كاش.
+   - لو الشبكة وقعت خالص، بنقولها مفيش اتصال بدل ما نعرض نسخة قديمة.
+   - أي كاش قديم بيتمسح عند التنشيط. */
+const BUILD = '2026-12-18-b59';
 const CACHE = 'atmt-' + BUILD;
 const ROOT = '/hamsa-studio/';
-const SHELL = ROOT + 'studio-ai.html';
-const NET_TIMEOUT = 4000;
 
 function isShell(url) {
   if (url.origin !== self.location.origin) return false;
   const p = url.pathname;
   if (p.indexOf(ROOT + 'wfgen') === 0) return false;
-  if (/^studio-v\d+\.html$/.test(p.slice(ROOT.length))) return false;
   return p === ROOT || p === ROOT + 'index.html' || p === ROOT + 'studio-ai.html';
 }
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil((async () => {
-    try {
-      const c = await caches.open(CACHE);
-      const r = await fetch(SHELL, { cache: 'no-store' });
-      if (r && r.ok) await c.put(SHELL, r.clone());
-    } catch (err) {}
-  })());
 });
 
 self.addEventListener('activate', (e) => {
@@ -52,20 +43,11 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     try {
-      const fresh = await Promise.race([
-        fetch(req, { cache: 'no-store' }),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), NET_TIMEOUT))
-      ]);
+      const fresh = await fetch(req, { cache: 'no-store' });
       if (!fresh || !fresh.ok) throw new Error('bad response');
-      try {
-        const c = await caches.open(CACHE);
-        c.put(SHELL, fresh.clone());
-      } catch (err) {}
       return fresh;
     } catch (err) {
-      const c = await caches.open(CACHE);
-      const hit = await c.match(SHELL);
-      return hit || new Response('مفيش اتصال بالإنترنت، والتطبيق مش متسجل على الجهاز.', {
+      return new Response('مفيش اتصال بالإنترنت. جرّبي تاني لما الشبكة ترجع.', {
         status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
     }
