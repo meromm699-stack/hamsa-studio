@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b11">
+<meta name="app-version" content="2026-12-18-b12">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -3860,6 +3860,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     box.className='rl-live-box';
     prevBox.parentNode.insertBefore(box,prevBox);
     prevBox.classList.add('rl-prev');
+    try{
+      var capDiv=null, kids=prevBox.children;
+      for(var ci=0;ci<kids.length;ci++){ if(kids[ci]!==prev && kids[ci].tagName==='DIV'){ capDiv=kids[ci]; break; } }
+      if(capDiv){ capDiv.textContent='معاينة حيّة بنفس اللي هيتصدّر'; capDiv.style.cssText='font-size:12.5px;color:#5F3D26;line-height:1.6;text-align:center;margin:0 0 8px;white-space:nowrap'; prevBox.insertBefore(capDiv,prev); }
+    }catch(e){}
     box.appendChild(prevBox);
     box.appendChild(host);
     var st=document.createElement('style');
@@ -3867,7 +3872,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       +'@media(min-width:900px){html.rl-wide .hm-wrap{max-width:1200px}'
       +'html.rl-wide .rl-live-box{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}'
       +'html.rl-wide .rl-live-box>#rlStyles{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:0}'
-      +'html.rl-wide .rl-live-box>.rl-prev{grid-column:2;position:sticky;top:10px;margin:0 auto;padding:10px;max-width:430px;background:#FFFDF7;border-radius:16px;box-shadow:0 8px 24px rgba(32,69,87,.10)}'
+      +'html.rl-wide .rl-live-box>.rl-prev{grid-column:2;position:sticky;top:10px;margin:0 auto;padding:10px;max-width:430px;background:#FFFDF7;border-radius:16px;box-shadow:0 8px 24px rgba(32,69,87,.10);display:block!important}'
       +'html.rl-wide .rl-live-box>.rl-prev canvas{width:100%!important;height:auto!important;max-height:72vh;display:block}'
       +'html.rl-wide .rl-live-box>.rl-prev>div{font-size:11.5px;line-height:1.6;margin-top:6px}}'
       +'.rl-live-box>.rl-prev{position:sticky;top:6px;z-index:6;background:#FFFDF7;border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(32,69,87,.10);margin:0}'
