@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b61">
+<meta name="app-version" content="2026-12-18-b62">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -449,12 +449,15 @@ body{
     <!-- 3 فويس -->
     <div id="aiVoice" class="ai-panel" role="tabpanel">
       <div class="hm-tool-head"><span class="hm-ic">🎙️</span><div><b>صوتك</b><small>تسجيل صوتي ← نص مكتوب وكلام جاهز.</small></div></div>
+      <div id="hvt-host" style="margin-top:6px"></div>
+      <div id="voiceLegacy" style="display:none">
       <label class="hm-hint" for="voiceFile">اختاري ملف صوتي</label>
       <div class="hm-file"><label class="pick" for="voiceFile">اختاري ملف الصوت</label><input id="voiceFile" type="file" accept="audio/*"><span class="name"></span></div>
       <button id="voiceGo" class="hm-btn hm-btn-primary hm-btn-wide" type="button" data-tool="voice" style="margin-top:10px">حوّلي الصوت لكلام مكتوب</button>
       <div class="hm-load" id="voiceLoad"><span class="hm-spin"></span> بيرفع ويشتغل…</div>
       <div class="hm-err" id="voiceErr"></div>
       <div class="hm-result" id="voiceRes"><button class="hm-copy" type="button" data-copy="voiceOut">نسخ</button><div class="hm-caption" id="voiceOut"></div></div>
+      </div>
     </div>
 
     <!-- 4 مساعد همسة -->
@@ -806,7 +809,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1730', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1745', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -7614,6 +7617,520 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 /* اسم الملف اللي اختارته يظهر جنب الزرار بدل النص الإنجليزي بتاع المتصفح */
 (function(){['rl-audio','voiceFile','mvFile'].forEach(function(id){var i=document.getElementById(id);if(!i)return;i.addEventListener('change',function(){var w=i.parentNode,n=w?w.querySelector('.name'):null;if(!n)return;n.textContent=(i.files&&i.files[0])?('الملف: '+i.files[0].name):'';});});})();
 
+</script>
+<!-- ═══════════════ ابدأ النسخ من هنا ═══════════════ -->
+<style>
+#hvt-root{
+  --hvt-cream:#FBF4E8; --hvt-card:#FFFCF4; --hvt-ink:#204557;
+  --hvt-soft:rgba(28,70,84,.62); --hvt-gold:#F6D78A; --hvt-gold-soft:#F7CE96;
+  --hvt-rose:#D98F84; --hvt-sage:#9FB49E; --hvt-line:rgba(246,215,138,.75);
+  color:var(--hvt-ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  direction:rtl;text-align:right;-webkit-text-size-adjust:100%
+}
+#hvt-root *{box-sizing:border-box}
+#hvt-root .hvt-card{background:var(--hvt-card);border:1px solid var(--hvt-line);border-radius:20px;
+  padding:16px;margin-bottom:12px;box-shadow:0 10px 30px rgba(28,70,84,.08)}
+#hvt-root .hvt-rec{text-align:center;padding-top:18px}
+#hvt-root .hvt-mic{width:92px;height:92px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(160deg,#FFF6E2,#F6D78A);color:var(--hvt-ink);
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 26px rgba(246,215,138,.55),inset 0 -3px 0 rgba(28,70,84,.06)}
+#hvt-root .hvt-mic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#hvt-root .hvt-mic.on{background:linear-gradient(160deg,#F3A79B,#D98F84);color:#fff;animation:hvtPulse 1.6s infinite}
+@keyframes hvtPulse{0%{box-shadow:0 0 0 0 rgba(217,143,132,.5)}70%{box-shadow:0 0 0 18px rgba(217,143,132,0)}100%{box-shadow:0 0 0 0 rgba(217,143,132,0)}}
+#hvt-root .hvt-timer{font-size:18px;font-weight:600;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+#hvt-root .hvt-langs{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}
+#hvt-root .hvt-chip{border:1px solid var(--hvt-line);background:#FFF9EE;color:var(--hvt-soft);
+  padding:6px 15px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit}
+#hvt-root .hvt-chip.on{background:var(--hvt-gold);color:var(--hvt-ink);border-color:transparent;font-weight:600}
+#hvt-root .hvt-hint{margin:8px 2px 0;font-size:12px;line-height:1.7;color:var(--hvt-soft)}
+#hvt-root .hvt-lbl{font-size:13px;font-weight:600;margin:0 0 8px}
+#hvt-root .hvt-file{position:relative;overflow:hidden;display:block}
+#hvt-root .hvt-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#hvt-root .hvt-file span{display:block;text-align:center;border:1px dashed var(--hvt-gold-soft);
+  background:#FFF9EE;padding:12px;border-radius:14px;font-size:14px;margin-top:10px}
+#hvt-root textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--hvt-line);
+  border-radius:16px;padding:13px;font-family:inherit;font-size:16px;line-height:1.9;
+  color:var(--hvt-ink);background:#FFFDF7;outline:none}
+#hvt-root textarea:focus{border-color:var(--hvt-gold-soft);box-shadow:0 0 0 3px rgba(246,215,138,.25)}
+#hvt-root .hvt-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#hvt-root .hvt-btn{border:1px solid var(--hvt-line);background:#FFF9EE;color:var(--hvt-ink);
+  font-family:inherit;font-size:14px;padding:11px 16px;border-radius:14px;cursor:pointer;flex:1;min-width:110px}
+#hvt-root .hvt-btn.primary{background:var(--hvt-ink);color:#FFF8EA;border-color:transparent;font-weight:600}
+#hvt-root .hvt-btn:disabled{opacity:.55;cursor:default}
+#hvt-root .hvt-result{border-color:rgba(246,215,138,.95);background:linear-gradient(180deg,#FFFDF6,#FFF8E8)}
+#hvt-root .hvt-src{font-family:'Noto Naskh Arabic','Amiri','Geeza Pro','Traditional Arabic',system-ui,sans-serif;
+  font-size:14.5px;color:var(--hvt-soft);margin-bottom:10px}
+#hvt-root .hvt-ayah{font-family:'Noto Naskh Arabic','Amiri','Geeza Pro','Traditional Arabic',system-ui,sans-serif;
+  font-size:26px;line-height:2.1;text-align:center;margin:4px 0}
+#hvt-root .hvt-ayah .hvt-vn{font-size:16px;color:var(--hvt-rose);padding:0 4px}
+#hvt-root .hvt-tr{font-size:13.5px;line-height:1.7;color:var(--hvt-soft);text-align:center;
+  direction:ltr;margin:10px 0 4px;padding-top:10px;border-top:1px dashed var(--hvt-line)}
+#hvt-root .hvt-tr:empty{display:none}
+#hvt-root .hvt-trpick{display:flex;justify-content:center;margin-top:10px}
+#hvt-root select{font-family:inherit;font-size:13px;color:var(--hvt-ink);background:#FFF9EE;
+  border:1px solid var(--hvt-line);border-radius:12px;padding:8px 12px;direction:ltr}
+#hvt-root .hvt-cand{display:block;width:100%;text-align:right;background:#FFFDF7;
+  border:1px solid var(--hvt-line);border-radius:14px;padding:11px 13px;margin-bottom:8px;
+  font-family:inherit;cursor:pointer;color:var(--hvt-ink)}
+#hvt-root .hvt-cand .hvt-ck{font-size:12px;color:var(--hvt-soft);display:block;margin-bottom:3px}
+#hvt-root .hvt-cand .hvt-ct{font-family:'Noto Naskh Arabic','Amiri','Geeza Pro','Traditional Arabic',system-ui,sans-serif;
+  font-size:17px;line-height:1.85}
+#hvt-root .hvt-cand .hvt-cs{font-size:11px;color:var(--hvt-sage);float:left;margin-top:2px}
+#hvt-root .hvt-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--hvt-ink);color:#FFF8EA;font-size:13px;padding:10px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:all .25s ease;z-index:9999}
+#hvt-root .hvt-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#hvt-root .hvt-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,248,234,.4);
+  border-top-color:#FFF8EA;border-radius:50%;animation:hvtSp .7s linear infinite;vertical-align:-2px;margin-left:6px}
+@keyframes hvtSp{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function(){
+"use strict";
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var AR_D = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+function arNum(n){ return String(n).split("").map(function(d){ return AR_D[+d]||d; }).join(""); }
+
+/* ---------- تطبيع عربي ---------- */
+var DIAC=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\uFE70-\uFE7F]/g;
+function norm(s){
+  return String(s).replace(DIAC,"").replace(/\u0640/g,"")
+    .replace(/[\u0623\u0625\u0622\u0671\u0672\u0673\u0675]/g,"\u0627")
+    .replace(/[\u0649\u06CC]/g,"\u064A").replace(/\u0629/g,"\u0647")
+    .replace(/\u0624/g,"\u0648").replace(/\u0626/g,"\u064A").replace(/\u0621/g,"")
+    .replace(/[^\u0600-\u06FF\s]/g," ").replace(/\s+/g," ").trim();
+}
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>2) return 9;
+  var m=a.length,n=b.length,p=[],c=[],i,j;
+  for(j=0;j<=n;j++) p[j]=j;
+  for(i=1;i<=m;i++){ c[0]=i;
+    for(j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+    var t=p;p=c;c=t; }
+  return p[n];
+}
+var eqCache={};
+function tokEq(a,b){
+  if(a===b) return true;
+  var key = a<b ? a+"|"+b : b+"|"+a;
+  if(eqCache[key]!==undefined) return eqCache[key];
+  var r=false;
+  if(a.length>2&&b.length>2&&((a.charAt(0)==="\u0648"||a.charAt(0)==="\u0641")&&(a.slice(1)===b||b.slice(1)===a))) r=true;
+  else { var l=Math.min(a.length,b.length); if(l>=4) r=lev(a,b)<=1; else if(l===3) r=lev(a,b)===0; }
+  eqCache[key]=r; return r;
+}
+function scorePair(T,W){
+  var i=0,matched=0,runs=0,prev=false,k,t,hit,lim,j;
+  for(k=0;k<T.length;k++){
+    t=T[k]; hit=false; lim=Math.min(W.length,i+3);
+    for(j=i;j<lim;j++){ if(tokEq(t,W[j])){ i=j+1; hit=true; break; } }
+    if(hit){ matched++; if(!prev) runs++; }
+    prev=hit;
+  }
+  var covT=matched/T.length, covV=matched/W.length;
+  return { covT:covT, covV:covV, runs:runs, score:covT-0.06*(runs-1)+0.10*covV };
+}
+
+/* ---------- بيانات المصحف ---------- */
+var corpus=null, chapters=null, chaptersPending=null, corpusPending=null;
+function buildCorpus(json){
+  var arr=[], vs=json.verses||[];
+  for(var i=0;i<vs.length;i++){
+    var v=vs[i], w=norm(v.text_uthmani).split(" ").filter(Boolean);
+    if(!w.length) continue;
+    var p=v.verse_key.split(":");
+    arr.push({ i:arr.length, k:v.verse_key, s:+p[0], n:+p[1], w:w, t:v.text_uthmani });
+  }
+  return arr;
+}
+function idbGet(k){
+  return new Promise(function(res){
+    try{
+      var r=indexedDB.open("hamsa-voice",1);
+      r.onupgradeneeded=function(){ try{ r.result.createObjectStore("kv"); }catch(e){} };
+      r.onerror=function(){ res(null); };
+      r.onsuccess=function(){
+        try{
+          var t=r.result.transaction("kv","readonly").objectStore("kv").get(k);
+          t.onsuccess=function(){ res(t.result||null); }; t.onerror=function(){ res(null); };
+        }catch(e){ res(null); }
+      };
+    }catch(e){ res(null); }
+  });
+}
+function idbPut(k,v){
+  return new Promise(function(res){
+    try{
+      var r=indexedDB.open("hamsa-voice",1);
+      r.onupgradeneeded=function(){ try{ r.result.createObjectStore("kv"); }catch(e){} };
+      r.onerror=function(){ res(false); };
+      r.onsuccess=function(){
+        try{
+          var t=r.result.transaction("kv","readwrite").objectStore("kv").put(v,k);
+          t.onsuccess=function(){ res(true); }; t.onerror=function(){ res(false); };
+        }catch(e){ res(false); }
+      };
+    }catch(e){ res(false); }
+  });
+}
+function getCorpus(){
+  if(corpus) return Promise.resolve(corpus);
+  if(corpusPending) return corpusPending;
+  corpusPending = idbGet("quran_uthmani_v1").then(function(txt){
+    if(txt){ try{ corpus=buildCorpus(JSON.parse(txt)); return corpus; }catch(e){} }
+    return fetch("https://api.quran.com/api/v4/quran/verses/uthmani",{cache:"force-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+      .then(function(j){ idbPut("quran_uthmani_v1",JSON.stringify(j)); corpus=buildCorpus(j); return corpus; });
+  }).catch(function(e){ corpusPending=null; throw e; });
+  return corpusPending;
+}
+function getChapters(){
+  if(chapters) return Promise.resolve(chapters);
+  if(chaptersPending) return chaptersPending;
+  chaptersPending = fetch("https://api.quran.com/api/v4/chapters?language=ar",{cache:"force-cache"})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var m={};
+      (j.chapters||[]).forEach(function(c){
+        var ar=(c.name_arabic||"").trim();
+        if(ar.indexOf("سورة")===0) ar=ar.slice(4).trim();
+        m[c.id]=ar?("سورة "+ar):((c.translated_name&&c.translated_name.name)||("سورة "+c.id));
+      });
+      chapters=m; return m;
+    }).catch(function(e){ chaptersPending=null; throw e; });
+  return chaptersPending;
+}
+function fetchVerse(key,trId){
+  var u="https://api.quran.com/api/v4/verses/by_key/"+encodeURIComponent(key)
+        +"?fields=text_uthmani"+(trId?"&translations="+trId:"");
+  return fetch(u).then(function(r){ return r.json(); }).then(function(j){ return j.verse; });
+}
+
+/* ---------- البحث ---------- */
+function findVerse(text){
+  var C=corpus; if(!C) return [];
+  var T=norm(text).split(" ").filter(Boolean);
+  if(T.length<2) return [];
+  var seeds=[],i,sc;
+  for(i=0;i<C.length;i++){ sc=scorePair(T,C[i].w); if(sc.covT>0.25) seeds.push({v:C[i],covT:sc.covT,score:sc.score}); }
+  seeds.sort(function(a,b){ return b.score-a.score; });
+  seeds=seeds.slice(0,14);
+  var cands={};
+  for(i=0;i<seeds.length;i++){
+    for(var back=0;back<=2;back++){
+      var start=seeds[i].v.i-back; if(start<0) continue;
+      for(var len=1;len<=8;len++){
+        var end=start+len-1; if(end>=C.length) break;
+        if(C[end].s!==C[start].s) break;
+        var W=[]; for(var j=start;j<=end;j++) W=W.concat(C[j].w);
+        if(W.length>T.length*2.2+6) break;
+        var r=scorePair(T,W), id=start+":"+len, prev=cands[id];
+        if(prev && prev.score>=r.score) continue;
+        cands[id]={start:start,len:len,covT:r.covT,covV:r.covV,runs:r.runs,score:r.score};
+      }
+    }
+  }
+  var arr=[]; for(var k in cands) arr.push(cands[k]);
+  arr.sort(function(a,b){ return b.score-a.score; });
+  var out=[];
+  for(i=0;i<arr.length && out.length<6;i++){
+    var c=arr[i];
+    if(c.covT<0.42) continue;
+    var dup=false;
+    for(var q=0;q<out.length;q++){
+      var o=out[q];
+      var oIn=(o.start>=c.start && o.start+o.len<=c.start+c.len);
+      var cIn=(c.start>=o.start && c.start+c.len<=o.start+o.len);
+      if((oIn||cIn) && o.covT>=c.covT-0.03){ dup=true; break; }
+    }
+    if(dup) continue;
+    out.push(c);
+  }
+  return out.map(function(c){
+    var vs=[]; for(var j=c.start;j<c.start+c.len;j++) vs.push(C[j]);
+    return { start:c.start, len:c.len, covT:c.covT, covV:c.covV, score:c.score, verses:vs };
+  });
+}
+
+/* ---------- الواجهة ---------- */
+function mount(host){
+  if(!host) return null;
+  var S={ listening:false, rec:null, base:"", startedAt:0, tick:null, lang:"ar-EG", tr:"20", cur:null, lastRange:null };
+  host.innerHTML =
+   '<div id="hvt-root">'
+  +'  <div class="hvt-card hvt-rec">'
+  +'    <button class="hvt-mic" id="hvt-mic" aria-label="ابدأي التسجيل">'
+  +'      <svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 0-3 3v5.5a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>'
+  +'    </button>'
+  +'    <div class="hvt-timer" id="hvt-timer">0:00</div>'
+  +'    <div class="hvt-langs">'
+  +'      <button class="hvt-chip on" data-lang="ar-EG">مصري</button>'
+  +'      <button class="hvt-chip" data-lang="ar-SA">فصحى</button>'
+  +'    </div>'
+  +'    <p class="hvt-hint" id="hvt-hint">دوسي على المايك واتكلمي عادي، الكلام بينزل تحت لوحده.</p>'
+  +'  </div>'
+  +'  <div class="hvt-card">'
+  +'    <p class="hvt-lbl" style="margin-bottom:4px">أو ارفعي تسجيل جاهز</p>'
+  +'    <p class="hvt-hint" id="hvt-uphint" style="margin:0">بيتفرّغ داخل المتصفح، أول مرة بيحمّل موديل ~٤٠ ميجا.</p>'
+  +'    <label class="hvt-file"><input type="file" id="hvt-file" accept="audio/*"><span>اختاري ملف صوت</span></label>'
+  +'  </div>'
+  +'  <div class="hvt-card">'
+  +'    <p class="hvt-lbl">النص</p>'
+  +'    <textarea id="hvt-ta" placeholder="هنا ينزل الكلام… تقدري تعدّلي فيه براحتك، وبعدين دوسي «هات الآية»."></textarea>'
+  +'    <div class="hvt-row">'
+  +'      <button class="hvt-btn primary" id="hvt-find">هات الآية</button>'
+  +'      <button class="hvt-btn" id="hvt-clear">مسح</button>'
+  +'    </div>'
+  +'  </div>'
+  +'  <div class="hvt-card hvt-result" id="hvt-result" hidden>'
+  +'    <div class="hvt-src" id="hvt-src"></div>'
+  +'    <div class="hvt-ayah" id="hvt-ayah"></div>'
+  +'    <div class="hvt-tr" id="hvt-tr"></div>'
+  +'    <div class="hvt-trpick"><select id="hvt-trs">'
+  +'      <option value="20">Saheeh International</option>'
+  +'      <option value="131">The Clear Quran</option>'
+  +'      <option value="85">M. A. S. Abdel Haleem</option>'
+  +'      <option value="0">من غير ترجمة</option>'
+  +'    </select></div>'
+  +'    <div class="hvt-row">'
+  +'      <button class="hvt-btn primary" id="hvt-copyall">انسخي الكل</button>'
+  +'      <button class="hvt-btn" id="hvt-copyayah">الآية بس</button>'
+  +'    </div>'
+  +'  </div>'
+  +'  <div class="hvt-card" id="hvt-cands" hidden>'
+  +'    <p class="hvt-lbl">في أكتر من احتمال — اختاري:</p>'
+  +'    <div id="hvt-candlist"></div>'
+  +'  </div>'
+  +'  <div class="hvt-toast" id="hvt-toast"></div>'
+  +'</div>';
+
+  var R=document.getElementById("hvt-root");
+  var q=function(id){ return R.querySelector("#"+id); };
+  var ta=q("hvt-ta"), mic=q("hvt-mic"), timerEl=q("hvt-timer"), hint=q("hvt-hint");
+  var resultEl=q("hvt-result"), srcLine=q("hvt-src"), ayahEl=q("hvt-ayah"), trEl=q("hvt-tr");
+  var candsEl=q("hvt-cands"), candList=q("hvt-candlist"), findBtn=q("hvt-find"), trSel=q("hvt-trs");
+
+  function toast(msg){
+    var t=q("hvt-toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("show"); },1900);
+  }
+  function nameOf(id){ return (chapters&&chapters[id])||("سورة "+arNum(id)); }
+
+  function render(range,data){
+    var first=range.verses[0], last=range.verses[range.verses.length-1];
+    var src=nameOf(first.s)+" — "+(first.n===last.n?("الآية "+arNum(first.n)):("الآيات "+arNum(first.n)+"–"+arNum(last.n)));
+    srcLine.textContent=src;
+    var html="", trs=[];
+    (data||[]).forEach(function(v){
+      html+='<div>'+v.text_uthmani+' <span class="hvt-vn">'+arNum(v.verse_number)+'</span></div>';
+      (v.translations||[]).forEach(function(t){ trs.push(t.text); });
+    });
+    ayahEl.innerHTML=html;
+    trEl.textContent=trs.join(" ");
+    S.cur={ src:src,
+            plain:(data||[]).map(function(v){ return v.text_uthmani; }).join(" "),
+            tr:trs.join(" ") };
+    resultEl.hidden=false;
+    try{ resultEl.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+  }
+  function loadAndRender(range){
+    S.lastRange=range; resultEl.hidden=true;
+    var keys=range.verses.map(function(v){ return v.k; });
+    var trId=trSel.value==="0"?"":trSel.value;
+    return getChapters().then(function(){
+      return Promise.all(keys.map(function(k){ return fetchVerse(k,trId); }));
+    }).then(function(vs){ render(range,vs); })
+     .catch(function(){
+       render(range, range.verses.map(function(v){ return { text_uthmani:v.t||"", verse_number:v.n, translations:[] }; }));
+       toast("الترجمة مش راضية تنزل — النص من المصحف ظاهر");
+     });
+  }
+  function showCandidates(list){
+    resultEl.hidden=true; candList.innerHTML="";
+    if(!list.length){ candsEl.hidden=true; return; }
+    list.forEach(function(r){
+      var b=document.createElement("button");
+      b.className="hvt-cand";
+      var vn=r.verses[0].n===r.verses[r.verses.length-1].n
+        ? "الآية "+arNum(r.verses[0].n)
+        : "الآيات "+arNum(r.verses[0].n)+"–"+arNum(r.verses[r.verses.length-1].n);
+      b.innerHTML='<span class="hvt-ck">'+nameOf(r.verses[0].s)+" · "+vn+'</span>'
+        +'<span class="hvt-ct">'+r.verses.map(function(v){ return v.t; }).join(" ")+'</span>'
+        +'<span class="hvt-cs">'+Math.round(r.covT*100)+"%</span>";
+      b.onclick=function(){ candsEl.hidden=true; loadAndRender(r); };
+      candList.appendChild(b);
+    });
+    candsEl.hidden=false;
+  }
+
+  findBtn.onclick=function(){
+    var text=ta.value.trim();
+    if(text.length<4){ toast("اكتبي أو سجّلي الكلام الأول"); return; }
+    findBtn.disabled=true; findBtn.innerHTML='بيدوّر<span class="hvt-spin"></span>';
+    Promise.all([ getCorpus(), getChapters().catch(function(){ return null; }) ]).then(function(){
+      var list=findVerse(text), best=list[0], second=list[1];
+      if(!best){
+        candsEl.hidden=true; resultEl.hidden=true;
+        toast("مفيش آية مطابقة — النص مش من القرآن");
+        return null;
+      }
+      var confident = best.covT>=0.72 && (!second || best.score-second.score>=0.08);
+      if(confident){ candsEl.hidden=true; candList.innerHTML=""; return loadAndRender(best); }
+      showCandidates(list);
+      return null;
+    }).catch(function(){
+      toast("مش عارفة أوصل للمصحف — بصي على النت");
+    }).then(function(){
+      findBtn.disabled=false; findBtn.textContent="هات الآية";
+    });
+  };
+  trSel.onchange=function(){ if(S.lastRange) loadAndRender(S.lastRange); };
+
+  function copy(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("اتنسخ ✓"); },function(){ fb(); });
+    } else fb();
+    function fb(){
+      var t=document.createElement("textarea");
+      t.value=text; t.style.position="fixed"; t.style.opacity="0";
+      document.body.appendChild(t); t.select();
+      try{ document.execCommand("copy"); toast("اتنسخ ✓"); }catch(e){ toast("مش عارفة أنسخ"); }
+      document.body.removeChild(t);
+    }
+  }
+  q("hvt-copyall").onclick=function(){
+    if(!S.cur) return;
+    var parts=["«"+S.cur.src+"»", S.cur.plain];
+    if(S.cur.tr) parts.push(S.cur.tr);
+    copy(parts.join("\n"));
+  };
+  q("hvt-copyayah").onclick=function(){ if(S.cur) copy(S.cur.plain); };
+  q("hvt-clear").onclick=function(){
+    ta.value=""; S.base=""; resultEl.hidden=true; candsEl.hidden=true; S.cur=null; S.lastRange=null;
+    hint.textContent="دوسي على المايك واتكلمي عادي، الكلام بينزل تحت لوحده.";
+  };
+
+  /* التسجيل */
+  function fmt(sec){ var m=Math.floor(sec/60), s=sec%60; return m+":"+(s<10?"0":"")+s; }
+  function stopRec(){
+    S.listening=false;
+    if(S.rec){ try{ S.rec.stop(); }catch(e){} S.rec=null; }
+    clearInterval(S.tick); S.tick=null;
+    mic.classList.remove("on");
+    hint.textContent = ta.value.trim() ? "خلصنا. راجعي النص، وبعدين «هات الآية»." : "دوسي على المايك واتكلمي عادي، الكلام بينزل تحت لوحده.";
+  }
+  function startRec(){
+    if(!SR){ hint.textContent="المتصفح ده مش بيدعم التسجيل المباشر. جرّبي كروم، أو ارفعي ملف صوت."; return; }
+    S.base = ta.value.trim() ? ta.value.trim()+" " : "";
+    S.listening=true; mic.classList.add("on");
+    S.startedAt=Date.now(); timerEl.textContent="0:00";
+    clearInterval(S.tick);
+    S.tick=setInterval(function(){ timerEl.textContent=fmt(Math.floor((Date.now()-S.startedAt)/1000)); },500);
+    hint.textContent="بسمعك… اتكلمي عادي.";
+    var rec=new SR(), restartAt=0;
+    rec.lang=S.lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+    rec.onresult=function(e){
+      var interim="";
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        var r=e.results[i];
+        if(r.isFinal) S.base += r[0].transcript.replace(/\s+/g," ").trim()+" ";
+        else interim += r[0].transcript;
+      }
+      ta.value=(S.base+interim).replace(/\s+/g," ").trim();
+      ta.scrollTop=ta.scrollHeight;
+    };
+    rec.onerror=function(e){
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+        stopRec(); hint.textContent="لازم تسمحي للمتصفح بالمايك، وبعدين دوسي تاني.";
+      } else if(e.error==="audio-capture"){
+        stopRec(); hint.textContent="مش لاقية مايك. جربي ترفعي ملف صوت بدل التسجيل.";
+      } else if(e.error==="network"){
+        stopRec(); hint.textContent="النت فصل وسط التسجيل. جرّبي تاني.";
+      }
+    };
+    rec.onend=function(){
+      if(!S.listening) return;
+      if(Date.now()-restartAt<350) return;
+      restartAt=Date.now();
+      try{ rec.start(); }catch(e){ S.rec=null; stopRec(); }
+    };
+    S.rec=rec;
+    try{ rec.start(); }catch(e){ S.listening=false; mic.classList.remove("on"); hint.textContent="التسجيل مش راضي يبدأ. جرّبي تاني."; }
+  }
+  mic.onclick=function(){ if(S.listening) stopRec(); else startRec(); };
+  R.querySelectorAll(".hvt-chip").forEach(function(c){
+    c.onclick=function(){
+      R.querySelectorAll(".hvt-chip").forEach(function(x){ x.classList.remove("on"); });
+      c.classList.add("on");
+      S.lang=c.dataset.lang;
+      if(S.listening){ stopRec(); setTimeout(startRec,250); }
+    };
+  });
+  ta.addEventListener("input",function(){ S.base=ta.value; });
+
+  /* رفع ملف: Whisper جوه المتصفح */
+  q("hvt-file").onchange=function(ev){
+    var f=ev.target.files && ev.target.files[0];
+    if(!f) return;
+    var upHint=q("hvt-uphint");
+    upHint.textContent="بحمّل الموديل… أول مرة بس.";
+    import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5")
+      .then(function(TF){
+        return TF.pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{
+          dtype:"q8",
+          progress_callback:function(p){
+            if(p && p.status==="progress" && p.total) upHint.textContent="بينزّل الموديل "+Math.round(p.loaded/p.total*100)+"%";
+          }
+        });
+      })
+      .then(function(asr){
+        upHint.textContent="بيفرّغ… استني شوية.";
+        return asr(URL.createObjectURL(f),{ language:"ar", task:"transcribe", chunk_length_s:30, stride_length_s:5 });
+      })
+      .then(function(out){
+        var txt=(out && out.text ? out.text : "").trim();
+        upHint.textContent="خلص. لو مش دقيق، عدّلي النص أو سجّلي من المايك.";
+        if(txt){ ta.value=(ta.value?ta.value.trim()+" ":"")+txt; S.base=ta.value; toast("التفريغ جاهز ✓"); }
+        else toast("مطلعتش كلام من الملف");
+      })
+      .catch(function(){ upHint.textContent="التفريغ من الملف مشتغلش على الجهاز ده. سجّلي من المايك أحسن."; });
+    ev.target.value="";
+  };
+
+  /* تسخين الكوربس في الخلفية */
+  setTimeout(function(){ getCorpus().catch(function(){}); getChapters().catch(function(){}); },1200);
+
+  return { findVerse:findVerse, getCorpus:getCorpus, getChapters:getChapters, norm:norm };
+}
+
+window.HamsaVoice = {
+  mount: mount,
+  findVerse: function(text){ return findVerse(text); },
+  norm: norm,
+  getCorpus: getCorpus,
+  getChapters: getChapters
+};
+})();
+</script>
+
+<script>
+(function(){
+  function mountVoice(){
+    var host=document.getElementById('hvt-host');
+    if(!host||!window.HamsaVoice) return;
+    if(host.getAttribute('data-mounted')==='1') return;
+    host.setAttribute('data-mounted','1');
+    try{ window.HamsaVoice.mount(host); }catch(e){}
+  }
+  window.__mountVoice=mountVoice;
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',function(){ setTimeout(mountVoice,250); }); }
+  else setTimeout(mountVoice,250);
+  document.addEventListener('click',function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest('.hm-tab[data-ai="voice"]'):null;
+    if(t) setTimeout(mountVoice,120);
+  },true);
+})();
 </script>
 </body>
 </html>
