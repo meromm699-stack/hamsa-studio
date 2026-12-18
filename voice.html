@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FBF4E8">
 <title>همسة · تفريغ صوت</title>
 <style>
-/* خطوط النظام: Noto Naskh بيعرض التشكيل صح على أندرويد وآيفون */
+/*__FONT__*/
 :root{
   --cream:#FBF4E8; --card:#FFFCF4; --ink:#204557; --ink-soft:rgba(28,70,84,.62);
   --gold:#F6D78A; --gold-soft:#F7CE96; --rose:#D98F84; --sage:#9FB49E;
@@ -60,9 +60,9 @@ textarea:focus{border-color:var(--gold-soft);box-shadow:0 0 0 3px rgba(246,215,1
 .btn:disabled{opacity:.55;cursor:default}
 /* ---------- result ---------- */
 .result{border-color:rgba(246,215,138,.95);background:linear-gradient(180deg,#FFFDF6,#FFF8E8)}
-.src{font-family:'Noto Naskh Arabic','Amiri','Geeza Pro','Traditional Arabic',serif;font-size:15px;color:var(--ink-soft);
+.src{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:15px;color:var(--ink-soft);
   margin-bottom:12px;letter-spacing:.2px}
-.ayah{font-family:'Noto Naskh Arabic','Amiri','Geeza Pro','Traditional Arabic',serif;font-size:27px;line-height:2.15;
+.ayah{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:27px;line-height:2.15;
   color:var(--ink);text-align:center;margin:6px 0 4px}
 .ayah .vn{font-size:17px;color:var(--rose);padding:0 4px}
 .tr{font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.75;
@@ -75,7 +75,7 @@ select{font-family:inherit;font-size:13px;color:var(--ink);background:#FFF9EE;
 .cand{display:block;width:100%;text-align:right;background:#FFFDF7;border:1px solid var(--line);
   border-radius:14px;padding:11px 13px;margin-bottom:8px;font-family:inherit;cursor:pointer;color:var(--ink)}
 .cand .ck{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:3px}
-.cand .ct{font-family:'Noto Naskh Arabic','Amiri','Geeza Pro','Traditional Arabic',serif;font-size:18px;line-height:1.9}
+.cand .ct{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:18px;line-height:1.9}
 .cand .cs{font-size:11px;color:var(--sage);float:left;margin-top:2px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
   background:var(--ink);color:#FFF8EA;font-size:13.5px;padding:11px 20px;border-radius:999px;
@@ -370,6 +370,7 @@ function loadAndRender(range){
 }
 
 function showCandidates(list){
+  resultEl.hidden=true;
   candList.innerHTML="";
   if(!list.length){ candsEl.hidden=true; return; }
   list.forEach(function(r){
@@ -380,7 +381,7 @@ function showCandidates(list){
       ? "الآية "+arNum(r.verses[0].n)
       : "الآيات "+arNum(r.verses[0].n)+"–"+arNum(r.verses[r.verses.length-1].n);
     b.innerHTML='<span class="ck">'+name+" · "+vn+'</span><span class="ct">'
-      +r.verses.map(function(v){ return v.w; }).join(" ")
+      +r.verses.map(function(v){ return v.t; }).join(" ")
       +'</span><span class="cs">'+Math.round(r.covT*100)+"%</span>";
     b.onclick=function(){ candsEl.hidden=true; loadAndRender(r); };
     candList.appendChild(b);
