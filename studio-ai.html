@@ -91,8 +91,9 @@ body{
 .hm-btn{
   appearance:none;border:1px solid var(--line);background:#FFFDF8;color:var(--ink);
   font-family:inherit;font-size:14px;font-weight:600;padding:12px 16px;border-radius:14px;
-  cursor:pointer;flex:1 1 auto;min-height:46px;
+  cursor:pointer;flex:1 1 auto;min-height:46px;white-space:nowrap;line-height:1.5;
 }
+.dig{font-size:1.14em;font-weight:800;letter-spacing:0}
 .hm-btn:active{transform:translateY(1px)}
 .hm-btn-primary{
   background:linear-gradient(180deg,#FBEDCB,#F6D78A);color:#204557;border-color:rgba(32,69,87,.18);
@@ -220,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b21">
+<meta name="app-version" content="2026-12-18-b22">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -235,7 +236,7 @@ body{
   .hm-tab{min-height:78px;gap:3px;padding:9px 6px;justify-content:flex-start}
   .hm-tab .hm-ic{color:var(--ink);display:flex;align-items:center;justify-content:center;height:24px}
   .hm-tab .hm-lb{font-size:12.5px;font-weight:700;line-height:1.2}
-  .hm-tab .hm-ds{font-size:10px;font-weight:500;color:var(--ink-soft);line-height:1.25}
+  .hm-tab .hm-ds{font-size:12px;font-weight:600;color:var(--ink-soft);line-height:1.25}
   .hm-tab.is-on .hm-ic{color:#fff}
   .hm-tab.is-on .hm-ds{color:rgba(255,255,255,.78)}
   .hm-btn-primary{background:linear-gradient(180deg,#F7C468,#F2B33D);color:#231a06;border-color:#D99A47;box-shadow:0 8px 20px rgba(242,179,61,.28)}
@@ -2691,6 +2692,34 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 (function(){
   var $=function(i){return document.getElementById(i)};
   var go=$('rl-go'),load=$('rlLoad'),err=$('rlErr'),res=$('rlRes'),vid=$('rlVideo'),dl=$('rlDl'),cap=$('rlCap');
+  window.bigDigits=function bigDigits(root){
+    try{
+      root=root||document.body;
+      var RE=/[\u0660-\u0669]+/g;
+      var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+        if(!n.nodeValue||!/[\u0660-\u0669]/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+        var p=n.parentElement; if(!p)return NodeFilter.FILTER_REJECT;
+        var tag=p.tagName;
+        if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='OPTION'||tag==='CANVAS'||tag==='INPUT')return NodeFilter.FILTER_REJECT;
+        if(p.classList&&p.classList.contains('dig'))return NodeFilter.FILTER_REJECT;
+        var fs=parseFloat(getComputedStyle(p).fontSize)||14;
+        if(fs>13.5)return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }});
+      var nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+      nodes.forEach(function(node){
+        var txt=node.nodeValue,frag=document.createDocumentFragment(),last=0,m;RE.lastIndex=0;
+        while((m=RE.exec(txt))){
+          if(m.index>last)frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
+          var sp=document.createElement('span');sp.className='dig';sp.textContent=m[0];frag.appendChild(sp);
+          last=m.index+m[0].length;
+        }
+        if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));
+        if(node.parentNode)node.parentNode.replaceChild(frag,node);
+      });
+    }catch(e){}
+  };
+  function jumpTo(el){ if(!el)return; try{ el.scrollIntoView({block:'center'}); }catch(e){ try{ el.scrollIntoView(); }catch(e2){} } }
   var progEl=$('rlProg'),barEl=$('rlProgBar'),cancelEl=$('rlCancel'),prevEl=$('rlPrev');
   var W=1080,H=1920,CX=W/2,FPS=30,SAFE=112;
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
@@ -3812,7 +3841,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       c.save();
       c.globalAlpha=sa*0.9;c.fillStyle=st.dim;c.direction='rtl';c.textAlign='center';
       if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=16;}
-      font(c,sc.srcSize,'600',LINE_FONT);
+      font(c,sc.srcSize,'700',LINE_FONT);
       c.fillText(sc.src,CX,top+block+gap+sc.srcSize*0.80+drift);
       c.restore();
     }
@@ -3884,12 +3913,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
   var AYAT=[{"s": "الطلاق", "n": 3, "t": "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا"}, {"s": "الشرح", "n": 5, "t": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا"}, {"s": "الشرح", "n": 6, "t": "إِنَّ مَعَ الْعُسْرِ يُسْرًا"}, {"s": "الضحى", "n": 5, "t": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ"}, {"s": "الرعد", "n": 28, "t": "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُمْ بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"}, {"s": "البقرة", "n": 152, "t": "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ"}, {"s": "العنكبوت", "n": 69, "t": "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ"}, {"s": "الفرقان", "n": 58, "t": "وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ وَسَبِّحْ بِحَمْدِهِ ۚ وَكَفَىٰ بِهِ بِذُنُوبِ عِبَادِهِ خَبِيرًا"}, {"s": "غافر", "n": 44, "t": "فَسَتَذْكُرُونَ مَا أَقُولُ لَكُمْ ۚ وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ ۚ إِنَّ اللَّهَ بَصِيرٌ بِالْعِبَادِ"}, {"s": "الزمر", "n": 36, "t": "أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ ۖ وَيُخَوِّفُونَكَ بِالَّذِينَ مِنْ دُونِهِ ۚ وَمَنْ يُضْلِلِ اللَّهُ فَمَا لَهُ مِنْ هَادٍ"}, {"s": "الأنعام", "n": 17, "t": "وَإِنْ يَمْسَسْكَ اللَّهُ بِضُرٍّ فَلَا كَاشِفَ لَهُ إِلَّا هُوَ ۖ وَإِنْ يَمْسَسْكَ بِخَيْرٍ فَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ"}, {"s": "التغابن", "n": 11, "t": "مَا أَصَابَ مِنْ مُصِيبَةٍ إِلَّا بِإِذْنِ اللَّهِ ۗ وَمَنْ يُؤْمِنْ بِاللَّهِ يَهْدِ قَلْبَهُ ۚ وَاللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ"}, {"s": "التوبة", "n": 51, "t": "قُلْ لَنْ يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا ۚ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ"}, {"s": "الأنفال", "n": 62, "t": "وَإِنْ يُرِيدُوا أَنْ يَخْدَعُوكَ فَإِنَّ حَسْبَكَ اللَّهُ ۚ هُوَ الَّذِي أَيَّدَكَ بِنَصْرِهِ وَبِالْمُؤْمِنِينَ"}, {"s": "البقرة", "n": 186, "t": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ"}, {"s": "الحديد", "n": 22, "t": "مَا أَصَابَ مِنْ مُصِيبَةٍ فِي الْأَرْضِ وَلَا فِي أَنْفُسِكُمْ إِلَّا فِي كِتَابٍ مِنْ قَبْلِ أَنْ نَبْرَأَهَا ۚ إِنَّ ذَٰلِكَ عَلَى اللَّهِ يَسِيرٌ"}];
   function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+  function clipWords(s,max){s=String(s);if(s.length<=max)return s;var cut=s.slice(0,max);var sp=cut.lastIndexOf(' ');if(sp>max*0.55)cut=cut.slice(0,sp);return cut.replace(/[\u060C,،.\s]+$/,'')+'…'}
   (function initLib(){
     var sel=$('rl-lib');if(!sel)return;
     for(var i=0;i<AYAT.length;i++){
       var o=document.createElement('option');
       o.value=String(i);
-      o.textContent='سورة '+AYAT[i].s+' — '+arNum(AYAT[i].n)+' · '+AYAT[i].t.slice(0,34)+'…';
+      o.textContent='سورة '+AYAT[i].s+' — '+arNum(AYAT[i].n)+' · '+clipWords(AYAT[i].t,34);
       sel.appendChild(o);
     }
     sel.addEventListener('change',function(){
@@ -3924,14 +3954,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var vfit=fitVerse(verse,W-2*SAFE,152,64);
     var scenes=[{k:'intro',d:1.5}];
     var srcSize=0,srcH=0,gapV=0;
-    var band=H*0.50;
+    var band=H*0.54;
     var maxLines=verse.length>80?3:2;
     var fitN=fitVerseN(verse,W-2*SAFE,Math.min(vfit.size,150),56,maxLines);
     var vsize=fitN.size, vlines=fitN.lines, lhv=vsize*1.62;
     var guard=0;
     while(guard++<40){
       lhv=vsize*1.76;
-      srcSize=Math.max(28,vsize*0.30); srcH=src?srcSize*1.7:0; gapV=src?Math.max(24,vsize*0.42):0;
+      srcSize=Math.max(44,vsize*0.42); srcH=src?srcSize*1.7:0; gapV=src?Math.max(26,vsize*0.42):0;
       var need=vlines.length*lhv+(src?gapV+srcH:0);
       if(need<=band)break;
       vsize-=4; if(vsize<=56){vsize=56;vlines=wrapText(verse,56,W-2*SAFE,'700',VERSE_FONT);break}
@@ -4014,6 +4044,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       else{note.style.display='none'}
     }
     res.classList.add('on');load.classList.remove('on');
+    jumpTo(res);
     if(progEl)progEl.style.display='none';
     if(cancelEl)cancelEl.style.display='none';
     go.disabled=false;go.textContent='اعملي ريل تاني';
@@ -4111,6 +4142,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     running=true;cancelled=false;
     go.disabled=true;go.textContent='بيتسجّل…';load.classList.add('on');
     if(progEl){progEl.style.display='block';if(barEl)barEl.style.width='0%'}
+    jumpTo(progEl||load);
     if(cancelEl){cancelEl.disabled=false;cancelEl.style.display='inline-flex'}
     var audioEl=null,actx=null,rec=null;
     try{
@@ -4777,6 +4809,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   });
 
   // أول رسم لما الصفحة تحمّل
+  setTimeout(function(){bigDigits(document.body)},1400);
+  document.addEventListener('click',function(e){ var t=e.target; if(t&&t.closest&&t.closest('.hm-tab,[data-ai],.hm-mode')) setTimeout(function(){bigDigits(document.body)},120); },true);
   setTimeout(refreshPreview,1200);
   window.__adMedia=function(t,T){ drawAd(ctx,t||0,T||+($('mvDur').value||12)); return cv.toDataURL('image/jpeg',0.9); };
 })();
