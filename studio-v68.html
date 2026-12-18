@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b51">
+<meta name="app-version" content="2026-12-18-b52">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -340,6 +340,8 @@ body{
           </optgroup>
           <optgroup label="خلفيات طبيعة">
           <option value="garden">حدائق وورد</option>
+          <option value="grass">عشب بيتموج</option>
+          <option value="autumn">أوراق خريف</option>
           <option value="clouds">غيوم وسما</option>
           <option value="pinkdawn">فجر وردي</option>
           </optgroup>
@@ -779,7 +781,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1530', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1540', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -2875,8 +2877,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     pearlsea:{label:'لؤلؤ البحر',ink:'#FFFDF6',dim:'rgba(255,253,246,.92)',gold:'#FFE9A8',heart:'#FFC1D6',heartLine:'rgba(255,233,168,.65)',verseY:0.36,lineY:0.34,scrim:0.40,endShift:-0.06},
     candle:{label:'شمعة الدعاء',ink:'#FFF6E0',dim:'rgba(255,246,224,.92)',gold:'#FFD98F',heart:'#FFC1A6',heartLine:'rgba(255,217,143,.65)',verseY:0.34,lineY:0.32,scrim:0.38,endShift:-0.08},
     pinkdawn:{label:'فجر وردي',ink:'#5C1E44',dim:'rgba(92,30,68,.84)',gold:'#E0559B',heart:'#FF8FB1',heartLine:'rgba(224,85,155,.5)',verseY:0.42,lineY:0.76},
-    autumn:{hidden:1,label:'أوراق خريف',ink:'#5A2A0A',dim:'rgba(90,42,10,.86)',gold:'#C85A18',heart:'#FF7A59',heartLine:'rgba(200,90,24,.5)',verseY:0.44,lineY:0.77},
-    grass:{hidden:1,label:'عشب بيتموج',ink:'#143C1E',dim:'rgba(20,60,30,.86)',gold:'#2E8C3A',heart:'#FF8FB1',heartLine:'rgba(46,140,58,.5)',verseY:0.42,lineY:0.76}
+    autumn:{label:'أوراق خريف',ink:'#5A2A0A',dim:'rgba(90,42,10,.86)',gold:'#C85A18',heart:'#FF7A59',heartLine:'rgba(200,90,24,.5)',verseY:0.44,lineY:0.77},
+    grass:{label:'عشب بيتموج',ink:'#143C1E',dim:'rgba(20,60,30,.86)',gold:'#2E8C3A',heart:'#FF8FB1',heartLine:'rgba(46,140,58,.5)',verseY:0.42,lineY:0.76}
   };
   var DOTS=[];(function(){var s=12345;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
     for(var i=0;i<52;i++)DOTS.push({x:r()*W,y:r()*H,r:1.1+r()*3.2,ph:r()*6.28,sp:.35+r()*.9,a:.18+r()*.3})})();
