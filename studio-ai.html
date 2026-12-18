@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b67">
+<meta name="app-version" content="2026-12-18-b68">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -840,7 +840,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1930', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-1945', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -8124,7 +8124,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(!f){ setAutoLabel(0); return; }
     try{
       var a=new Audio(URL.createObjectURL(f));
-      a.onloadedmetadata=function(){ window.__clipDur=Math.round(a.duration*10)/10; setAutoLabel(window.__clipDur); invalidate(); };
+      a.onloadedmetadata=function(){ window.__clipDur=Math.round(a.duration*10)/10; setAutoLabel(window.__clipDur); try{ if(typeof invalidate==='function') invalidate(); }catch(e){} };
       a.onerror=function(){ setAutoLabel(0); };
     }catch(x){ setAutoLabel(0); }
   }
