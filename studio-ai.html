@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b33">
+<meta name="app-version" content="2026-12-18-b34">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -768,9 +768,11 @@ body{
         }).catch(function(){});
       });
       var reloading=false;
+      function hmRecentReload(){ try{ return (Date.now()-(+(sessionStorage.getItem('atmt-rl')||0)))<6000; }catch(e){ return false; } }
+      function hmNoteReload(){ try{ sessionStorage.setItem('atmt-rl', String(Date.now())); }catch(e){} }
       navigator.serviceWorker.addEventListener('controllerchange', function(){
-        if (!hadController || reloading) return;
-        reloading=true; location.reload();
+        if (!hadController || reloading || hmRecentReload()) return;
+        reloading=true; hmNoteReload(); location.reload();
       });
     }
 
@@ -793,6 +795,7 @@ body{
         return location.pathname+q+location.hash;
       }
       var busy=false;
+      function hmRecentReload(){ try{ return (Date.now()-(+(sessionStorage.getItem('atmt-rl')||0)))<6000; }catch(e){ return false; } }
       function check(){
         if(busy||touched||document.hidden) return;
         busy=true;
@@ -804,7 +807,11 @@ body{
             var st=store(), n=st[target]||0;
             if(n>=2){ busy=false; return; }
             st[target]=n+1; save(st);
-            function go(){ if(n===0){ location.reload(); } else { location.replace(freshUrl(target)); } }
+            function go(){
+              if(hmRecentReload()) return;
+              try{ sessionStorage.setItem('atmt-rl', String(Date.now())); }catch(e){}
+              if(n===0){ location.reload(); } else { location.replace(freshUrl(target)); }
+            }
             try{
               if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
                 navigator.serviceWorker.getRegistration().then(function(reg){
