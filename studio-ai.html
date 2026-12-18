@@ -221,7 +221,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-18-b26">
+<meta name="app-version" content="2026-12-18-b27">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -301,8 +301,6 @@ body{
           <optgroup label="حركة حقيقية">
           <option value="story">حكاية: من الضيق لليُسر</option>
           <option value="birds">عصافير بعيدة</option>
-          <option value="brush">فرشاة بتكتب</option>
-          <option value="rose">وردة بتفتح</option>
           </optgroup>
           <optgroup label="هادي وروحاني">
           <option value="sunrise">شروق وقوس</option>
@@ -2730,8 +2728,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   var bgKey=null;
 
   var STYLES={
-    rose:{label:'وردة بتفتح',ink:'#3A2530',dim:'rgba(58,37,48,.76)',gold:'#B8862A',heart:'#D98E9C',heartLine:'rgba(184,134,42,.5)',verseY:0.295,lineY:0.78,still:1,noIntro:1,verseDelay:0.34,scrim:0.34},
-    brush:{label:'فرشاة بتكتب',ink:'#2E2114',dim:'rgba(46,33,20,.78)',gold:'#B8862A',heart:'#C9A27A',heartLine:'rgba(184,134,42,.5)',verseY:0.34,lineY:0.78,still:1,noIntro:1,verseDelay:0.30,scrim:0.30},
+    rose:{label:'وردة بتفتح',ink:'#3A2530',dim:'rgba(58,37,48,.76)',gold:'#B8862A',heart:'#D98E9C',heartLine:'rgba(184,134,42,.5)',verseY:0.295,lineY:0.78,still:1,noIntro:1,verseDelay:0.34,scrim:0.34,hidden:1},
+    brush:{label:'فرشاة بتكتب',ink:'#2E2114',dim:'rgba(46,33,20,.78)',gold:'#B8862A',heart:'#C9A27A',heartLine:'rgba(184,134,42,.5)',verseY:0.34,lineY:0.78,still:1,noIntro:1,verseDelay:0.30,scrim:0.30,hidden:1},
     birds:{label:'عصافير بعيدة',ink:'#1F2E33',dim:'rgba(31,46,51,.78)',gold:'#C08A2E',heart:'#D9A98A',heartLine:'rgba(192,138,46,.5)',verseY:0.34,lineY:0.76,still:1,noIntro:1,verseDelay:0.34,scrim:0.34},
     story:{label:'حكاية: من الضيق لليُسر',ink:'#33261A',dim:'rgba(51,38,26,.74)',gold:'#C08A2E',heart:'#D9A98A',heartLine:'rgba(192,138,46,.55)',verseY:0.32,lineY:0.76,still:1,noIntro:1,verseDelay:0.21,scrim:0.34},
     sunrise:{label:'شروق وقوس',ink:'#FFFDF6',dim:'rgba(255,253,246,.74)',gold:'#E8C583',heart:'#F3C9BE',heartLine:'rgba(232,197,131,.65)',verseY:0.47,lineY:0.785},
@@ -4400,7 +4398,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var mid=0;
     for(var i=0;i<tlBase.scenes.length;i++){ if(tlBase.scenes[i].k==='verse'){ mid=tlBase.scenes[i].start+Math.min(0.9,tlBase.scenes[i].d*0.4); break; } }
     host.innerHTML='';
-    Object.keys(STYLES).forEach(function(k){
+    Object.keys(STYLES).filter(function(k){return !STYLES[k].hidden}).forEach(function(k){
       var card=document.createElement('button');
       card.type='button';
       card.setAttribute('data-style',k);
