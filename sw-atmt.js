@@ -1,6 +1,6 @@
 // Service worker for «استوديو همسة» — network-first shell, never caches API calls.
-const CACHE = 'atmt-shell-20261218-0530';
-const BUILD = '20261218-0530';
+const CACHE = 'atmt-shell-20261218-1210';
+const BUILD = '20261218-1210';
 const SHELL = './studio-ai.html';
 const ROOT = new URL('./', self.location.href).pathname;
 
