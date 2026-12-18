@@ -220,7 +220,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-17-b2">
+<meta name="app-version" content="2026-12-18-b1">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -289,12 +289,20 @@ body{
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
         <div><label class="hm-hint" for="rl-style">الستايل</label>
         <select id="rl-style" class="hm-search" style="margin-top:6px">
+          <optgroup label="هادي وروحاني">
           <option value="sunrise">شروق وقوس</option>
           <option value="minimal">كريمي بسيط</option>
           <option value="night">سما ليل</option>
           <option value="mihrab">محراب</option>
           <option value="water">ماء</option>
           <option value="paper">ورق مصحف</option>
+          </optgroup>
+          <optgroup label="مبهج ومشرق">
+          <option value="confetti">كونفيتي مبهج</option>
+          <option value="bubbles">فقاعات فاتحة</option>
+          <option value="sunny">شمس مشرقة</option>
+          <option value="balloons">بالونات وحفلة</option>
+          </optgroup>
         </select></div>
         <div><label class="hm-hint" for="rl-dur">المدة</label>
         <select id="rl-dur" class="hm-search" style="margin-top:6px">
@@ -308,6 +316,11 @@ body{
       </div>
       <label class="hm-hint" for="rl-audio" style="margin-top:10px">تسجيلك الصوتي (اختياري — بيتحط على الفيديو)</label>
       <input id="rl-audio" class="hm-search" type="file" accept="audio/*" style="margin-top:8px">
+      <div id="rlHandoff" style="display:none;margin-top:10px;padding:11px 12px;border-radius:14px;background:#EAF7EE;border:1px solid #9FD3B0;color:#14532D;font-size:13px;line-height:1.85"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <a id="rlLibBtn" class="hm-btn" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 200px">🎧 المكتبة — اختاري ريل ونضّفيه</a>
+        <button id="rlLastBtn" class="hm-btn" type="button" style="display:none;flex:1 1 150px">↩ آخر صوت نضيف</button>
+      </div>
       <button id="rl-go" class="hm-btn hm-btn-primary hm-btn-wide" type="button" style="margin-top:10px">اعملي الريل</button>
       <div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
         <canvas id="rlPrev" width="1080" height="1920" style="width:148px;height:auto;border-radius:14px;border:1px solid var(--sand);background:#000;flex:none"></canvas>
@@ -635,14 +648,20 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261217-2000', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261218-0240', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
             var nw = reg.installing;
             if (!nw) return;
             nw.addEventListener('statechange', function(){
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) { /* new version ready */ }
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                /* نسخة جديدة جاهزة: بنبلّغها، والتحديث بيحصل لما تدوس */
+                try { if (window.hmBackupSaved) window.hmBackupSaved('studio'); } catch(e){}
+                show('✨ وصل تحديث جديد لاستوديو همسة', true);
+                go.textContent = 'حدّثي دلوقتي';
+                go.onclick = function(){ try { nw.postMessage({type:'SKIP_WAITING'}); } catch(e){} };
+              }
             });
           });
         }).catch(function(){});
@@ -2583,7 +2602,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     night:{label:'سما ليل',ink:'#F8F2E2',dim:'rgba(248,242,226,.72)',gold:'#E8C583',heart:'#F8F2E2',heartLine:'rgba(232,197,131,.6)',verseY:0.45,lineY:0.76},
     mihrab:{label:'محراب',ink:'#FFF6E4',dim:'rgba(255,246,228,.74)',gold:'#D9B36A',heart:'#EFD9B4',heartLine:'rgba(217,179,106,.6)',verseY:0.50,lineY:0.80},
     water:{label:'ماء',ink:'#F2F7F8',dim:'rgba(242,247,248,.72)',gold:'#9FC9D2',heart:'#BFD9DE',heartLine:'rgba(159,201,210,.6)',verseY:0.40,lineY:0.76},
-    paper:{label:'ورق مصحف',ink:'#3B2E1F',dim:'rgba(59,46,31,.66)',gold:'#B8873F',heart:'#DDB88E',heartLine:'rgba(184,135,63,.55)',verseY:0.45,lineY:0.76}
+    paper:{label:'ورق مصحف',ink:'#3B2E1F',dim:'rgba(59,46,31,.66)',gold:'#B8873F',heart:'#DDB88E',heartLine:'rgba(184,135,63,.55)',verseY:0.45,lineY:0.76},
+    /* ——— مجموعة مبهجة: ألوان مشرقة وحركة فيها حياة ——— */
+    confetti:{label:'كونفيتي مبهج',ink:'#3A1230',dim:'rgba(58,18,48,.82)',gold:'#FF8A3D',heart:'#FF5C8A',heartLine:'rgba(255,92,138,.55)',verseY:0.46,lineY:0.76},
+    bubbles:{label:'فقاعات فاتحة',ink:'#0E3A47',dim:'rgba(14,58,71,.80)',gold:'#1FA8BC',heart:'#FF8FB1',heartLine:'rgba(31,168,188,.5)',verseY:0.45,lineY:0.76},
+    sunny:{label:'شمس مشرقة',ink:'#5A2A05',dim:'rgba(90,42,5,.82)',gold:'#E07A00',heart:'#FF6B6B',heartLine:'rgba(224,122,0,.55)',verseY:0.47,lineY:0.78},
+    balloons:{label:'بالونات وحفلة',ink:'#2E1450',dim:'rgba(46,20,80,.82)',gold:'#C2189B',heart:'#FF7BAC',heartLine:'rgba(194,24,155,.55)',verseY:0.45,lineY:0.76}
   };
   var DOTS=[];(function(){var s=12345;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
     for(var i=0;i<52;i++)DOTS.push({x:r()*W,y:r()*H,r:1.1+r()*3.2,ph:r()*6.28,sp:.35+r()*.9,a:.18+r()*.3})})();
@@ -2871,7 +2895,119 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
     c.globalAlpha=1;
   }
-  var RENDER={sunrise:scSunrise,minimal:scMinimal,night:scNight,mihrab:scMihrab,water:scWater,paper:scPaper};
+  // ================= القوالب المبهجة =================
+  // كل قالب مشهد لوحده: خلفية وحركة وتركيب مختلف، مش نفس المشهد بلون تاني.
+  var CONF=[];(function(){var s=98765;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
+    var cs=['#FF6B6B','#FFD93D','#4ECDC4','#A66BFF','#FF9F1C','#00C2A8'];
+    for(var i=0;i<64;i++)CONF.push({x:r()*W,y:r()*H,w:9+r()*17,h:5+r()*9,c:cs[i%6],rot:r()*6.28,sp:0.55+r()*1.1,sw:0.6+r()*1.6,ph:r()*6.28})})();
+  function scConfetti(c,t,total,st){
+    c.fillStyle=vgrad(c,0,H,[[0,'#FFE9A6'],[0.45,'#FFB27A'],[1,'#FF7E9D']]); c.fillRect(0,0,W,H);
+    var blobs=[[0.20,0.24,320],[0.84,0.38,380],[0.32,0.84,430]];
+    for(var i=0;i<blobs.length;i++){
+      var b=blobs[i];
+      var bx=CX+(b[0]-0.5)*W+Math.sin(t*0.5+i*2)*W*0.07;
+      var by=H*b[1]+Math.cos(t*0.42+i)*48;
+      var g=c.createRadialGradient(bx,by,10,bx,by,b[2]);
+      g.addColorStop(0,'rgba(255,255,255,.30)'); g.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(bx,by,b[2],0,6.2832); c.fill();
+    }
+    for(var k=0;k<CONF.length;k++){
+      var d=CONF[k];
+      var y=((d.y+t*d.sp*150)%(H+140))-70;
+      var x=d.x+Math.sin(t*d.sw+d.ph)*48;
+      var rot=d.rot+t*d.sp*3.2;
+      c.save(); c.translate(x,y); c.rotate(rot);
+      c.globalAlpha=.92; c.fillStyle=d.c;
+      c.fillRect(-d.w/2,-d.h/2,d.w,d.h); c.restore();
+    }
+    c.globalAlpha=1;
+    for(var q=0;q<10;q++){
+      var sx=(q*197.3)%W, sy=(q*311.7)%(H*0.82);
+      var tw=0.4+0.6*Math.abs(Math.sin(t*1.6+q));
+      c.globalAlpha=tw*0.85; c.fillStyle='#FFF7D6';
+      c.beginPath(); c.arc(sx,sy,3+2*tw,0,6.2832); c.fill();
+    }
+    c.globalAlpha=1;
+    var vg=c.createRadialGradient(CX,H*0.47,180,CX,H*0.47,1080);
+    vg.addColorStop(0,'rgba(255,255,255,.34)'); vg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=vg; c.fillRect(0,0,W,H);
+  }
+  var BUB=[];(function(){var s=4242;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
+    for(var i=0;i<26;i++)BUB.push({x:r()*W,r:16+r()*54,sp:0.35+r()*0.75,ph:r()*6.28,sw:0.4+r()*1.1})})();
+  function scBubbles(c,t,total,st){
+    c.fillStyle=vgrad(c,0,H,[[0,'#D6F7FF'],[0.5,'#9FE3E0'],[1,'#6FD0C4']]); c.fillRect(0,0,W,H);
+    var gl=c.createRadialGradient(CX,H*0.10,20,CX,H*0.10,900);
+    gl.addColorStop(0,'rgba(255,255,255,.55)'); gl.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=gl; c.fillRect(0,0,W,H);
+    for(var i=0;i<BUB.length;i++){
+      var b=BUB[i];
+      var y=H+90-((t*b.sp*200+b.ph*160)%(H+240));
+      var x=b.x+Math.sin(t*b.sw*1.6+b.ph)*42;
+      var g=c.createRadialGradient(x-b.r*0.3,y-b.r*0.35,b.r*0.15,x,y,b.r);
+      g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(.55,'rgba(255,255,255,.26)'); g.addColorStop(1,'rgba(255,255,255,.05)');
+      c.fillStyle=g; c.beginPath(); c.arc(x,y,b.r,0,6.2832); c.fill();
+      c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.stroke();
+      c.fillStyle='rgba(255,255,255,.85)';
+      c.beginPath(); c.arc(x-b.r*0.34,y-b.r*0.36,b.r*0.14,0,6.2832); c.fill();
+    }
+  }
+  function scSunny(c,t,total,st){
+    c.fillStyle=vgrad(c,0,H,[[0,'#FFF3B0'],[0.5,'#FFD166'],[1,'#FFB347']]); c.fillRect(0,0,W,H);
+    var sx=CX, sy=H*0.16;
+    c.save(); c.translate(sx,sy); c.rotate(t*0.10);
+    for(var i=0;i<24;i++){
+      var a=(i/24)*6.2832, w=0.055;
+      c.globalAlpha=(i%2?0.10:0.17); c.fillStyle='#FFFFFF';
+      c.beginPath(); c.moveTo(0,0); c.arc(0,0,1500,a-w,a+w); c.closePath(); c.fill();
+    }
+    c.restore();
+    var sun=c.createRadialGradient(sx,sy,20,sx,sy,340);
+    sun.addColorStop(0,'#FFFDF0'); sun.addColorStop(.45,'rgba(255,249,196,.85)'); sun.addColorStop(1,'rgba(255,236,150,0)');
+    c.fillStyle=sun; c.beginPath(); c.arc(sx,sy,340,0,6.2832); c.fill();
+    for(var k=0;k<14;k++){
+      var px=(k*173.7+Math.sin(t*0.7+k)*60+W)%W;
+      var py=((k*233.1+t*(50+k*6))%(H+120))-60;
+      var rr=10+(k%4)*5;
+      c.save(); c.translate(px,py); c.rotate(t*0.9+k); c.globalAlpha=.75;
+      c.fillStyle=k%2?'#FF8FA3':'#FFB3C1';
+      for(var p=0;p<4;p++){ c.beginPath(); c.ellipse(0,-rr*0.7,rr*0.42,rr*0.8,0,0,6.2832); c.fill(); c.rotate(Math.PI/2); }
+      c.restore();
+    }
+    c.globalAlpha=1;
+    var vg2=c.createRadialGradient(CX,H*0.48,200,CX,H*0.48,1050);
+    vg2.addColorStop(0,'rgba(255,255,255,.36)'); vg2.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=vg2; c.fillRect(0,0,W,H);
+  }
+  var BAL=[];(function(){var s=1357;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
+    var cs=['#FF6B6B','#FFD93D','#7BD389','#7FB3FF','#F26BD8','#FF9F1C'];
+    for(var i=0;i<9;i++)BAL.push({x:110+r()*(W-220),r:52+r()*40,sp:0.30+r()*0.5,ph:r()*6.28,c:cs[i%6]})})();
+  function scBalloons(c,t,total,st){
+    c.fillStyle=vgrad(c,0,H,[[0,'#E9D5FF'],[0.45,'#C4B5FD'],[1,'#9D8DF1']]); c.fillRect(0,0,W,H);
+    drawStars(c,t,70,0.55);
+    for(var i=0;i<BAL.length;i++){
+      var b=BAL[i];
+      var y=H+150-((t*b.sp*130+b.ph*200)%(H+330));
+      var x=b.x+Math.sin(t*0.8+b.ph)*34;
+      var g=c.createRadialGradient(x-b.r*0.35,y-b.r*0.4,b.r*0.2,x,y,b.r*1.15);
+      g.addColorStop(0,'rgba(255,255,255,.92)'); g.addColorStop(.35,b.c); g.addColorStop(1,'rgba(0,0,0,.12)');
+      c.fillStyle=g;
+      c.beginPath(); c.ellipse(x,y,b.r*0.86,b.r,0,0,6.2832); c.fill();
+      c.strokeStyle='rgba(255,255,255,.6)'; c.lineWidth=2.2;
+      c.beginPath(); c.moveTo(x,y+b.r);
+      for(var k2=1;k2<=6;k2++){ var yy=y+b.r+k2*22, xx=x+Math.sin(t*1.2+i+k2*0.6)*10; c.lineTo(xx,yy); }
+      c.stroke();
+    }
+    for(var q=0;q<26;q++){
+      var dx=(q*141.7)%W, dy=H-((q*97.3+t*40)%190);
+      c.globalAlpha=.85; c.fillStyle=['#FF6B6B','#FFD93D','#7BD389','#FFFFFF'][q%4];
+      c.fillRect(dx,dy,10,6); c.globalAlpha=1;
+    }
+    var vg=c.createRadialGradient(CX,H*0.47,180,CX,H*0.47,1080);
+    vg.addColorStop(0,'rgba(255,255,255,.32)'); vg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=vg; c.fillRect(0,0,W,H);
+  }
+  var RENDER={sunrise:scSunrise,minimal:scMinimal,night:scNight,mihrab:scMihrab,water:scWater,paper:scPaper,
+    confetti:scConfetti,bubbles:scBubbles,sunny:scSunny,balloons:scBalloons};
   function drawScene(c,t,total,st,key){
     (RENDER[key]||scSunrise)(c,t,total,st);
   }
@@ -3282,7 +3418,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         font(ctx,46,'600',LINE_FONT);ctx.fillText('سيبها',8,220);ctx.restore();
         await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});
       }catch(e){}
-      var f=$('rl-audio').files[0];
+      var f=($('rl-audio').files&&$('rl-audio').files[0])||window.__handoffFile||null;
       if(f){
         audioEl=new Audio(URL.createObjectURL(f));audioEl.preload='auto';
         await new Promise(function(r){var done=false;function fin(){if(!done){done=true;r()}}
@@ -3361,6 +3497,84 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   window.__reelStill=function(t){var tl=currentTL(); if(pctx){drawFrame(pctx,t,tl); return prevEl.toDataURL('image/png')} return null;};
   window.__reelTL=function(){return currentTL()};
   window.__reelJpeg=function(t,q){var tl=currentTL();drawFrame(ctx,t,tl);return cv.toDataURL('image/jpeg',q||0.94)};
+})();
+</script>
+<script>
+/* ===== استقبال الصوت النضيف من «مزيل همسة» =====
+   المزيل بيحط الصوت في IndexedDB (نفس الموقع) وبيرجع هنا بـ?got=1.
+   بنحطّه في «تسجيلك الصوتي» وبنعرض معاه نتيجة فحص الموسيقى،
+   وبنمسح نسخة التسليم عشان ما يتكررش، وبنسيب «آخر صوت» للاسترجاع. */
+(function(){
+  var DB='hamsa-handoff', STORE='f';
+  function open(){ return new Promise(function(res,rej){
+    var q=indexedDB.open(DB,1);
+    q.onupgradeneeded=function(){ q.result.createObjectStore(STORE); };
+    q.onerror=function(){ rej(q.error); };
+    q.onsuccess=function(){ res(q.result); };
+  }); }
+  function get(db,key){ return new Promise(function(res,rej){
+    var g=db.transaction(STORE,'readonly').objectStore(STORE).get(key);
+    g.onsuccess=function(){ res(g.result||null); }; g.onerror=function(){ rej(g.error); };
+  }); }
+  function del(db,key){ try{ db.transaction(STORE,'readwrite').objectStore(STORE).delete(key); }catch(e){} }
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function esc(t){ return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]}); }
+  var box=document.getElementById('rlHandoff'), lastBtn=document.getElementById('rlLastBtn'), inp=document.getElementById('rl-audio');
+  function show(rec,kind){
+    if(!box) return;
+    var v=rec.verify||null, ok=v?v.musicRemoved>=75:true;
+    box.style.display='block';
+    box.style.background=ok?'#EAF7EE':'#FFF6E5';
+    box.style.borderColor=ok?'#9FD3B0':'#F0C36D';
+    box.style.color=ok?'#14532D':'#7A4A00';
+    var h='<b>'+(kind==='last'?'↩ آخر صوت نضيف من «مزيل همسة»':'✅ وصل الصوت النضيف من «مزيل همسة»')+'</b>';
+    h+='<br>'+esc(rec.name||'ملف صوت');
+    if(v){
+      h+='<br>الموسيقى اتشالت: <b>'+ar(v.musicRemoved)+'٪</b> · الصوت محفوظ: <b>'+ar(v.vocalKept)+'٪</b>';
+      if(!ok) h+='<br>لسه فيه أثر موسيقى — لو باين، نضّفيه تاني بالوضع العادي من «مزيل همسة».';
+    }
+    h+='<br>جاهز تحت في «تسجيلك الصوتي» — اضغطي «اعملي الريل».';
+    box.innerHTML=h;
+  }
+  function useFile(rec,kind){
+    try{
+      var f=new File([rec.blob], rec.name||'reel-audio.mp3', {type:(rec.blob&&rec.blob.type)||'audio/mpeg'});
+      window.__handoffFile=f;
+      if(inp&&window.DataTransfer){ try{ var dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files; }catch(e){} }
+    }catch(e){}
+    show(rec,kind);
+    try{
+      var tab=document.querySelector('.hm-tab[data-ai="reel"]');
+      if(tab&&!tab.classList.contains('is-on')) tab.click();
+      setTimeout(function(){ if(box&&box.scrollIntoView) box.scrollIntoView({behavior:'smooth',block:'center'}); },240);
+    }catch(e){}
+  }
+  if(inp) inp.addEventListener('change',function(){ window.__handoffFile=null; if(box) box.style.display='none'; });
+  var got=false;
+  try{ got=new URLSearchParams(location.search).get('got')==='1'; }catch(e){}
+  open().then(function(db){
+    return get(db,'reel').then(function(rec){
+      if(rec&&rec.blob){ del(db,'reel'); useFile(rec,'new'); }
+      return get(db,'last');
+    }).then(function(rec){
+      if(rec&&rec.blob&&lastBtn){ lastBtn.style.display='inline-flex'; lastBtn.onclick=function(){ useFile(rec,'last'); }; }
+    });
+  }).catch(function(){});
+  if(got){ try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
+
+  /* لقطة احتياطية للبيانات المحفوظة قبل أي تحديث — بنسيب آخر نسختين بس */
+  window.hmBackupSaved=function(tag){
+    try{
+      var dump={},i,k;
+      for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(!k||/^hm-backup-/.test(k)) continue; dump[k]=localStorage.getItem(k); }
+      var rec={t:Date.now(),ver:String(tag||''),data:dump};
+      localStorage.setItem('hm-backup-'+Date.now(), JSON.stringify(rec));
+      var keys=[];
+      for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(/^hm-backup-/.test(k)) keys.push(k); }
+      keys.sort();
+      while(keys.length>2){ try{ localStorage.removeItem(keys.shift()); }catch(e){} }
+    }catch(e){}
+  };
 })();
 </script>
 </body>
