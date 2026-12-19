@@ -7476,7 +7476,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
   })();
 
-  function reelTranscribe(){
+  window.reelTranscribe=function(){
     var box=$('rl-subs'), inp=$('rl-audio');
     var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
     if(!f) return Promise.reject(new Error('مفيش صوت'));
@@ -7499,7 +7499,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         invalidate(); try{previewStart=performance.now();}catch(e){}
         return box.value;
       });
-  }
+  };
 
   (function initSubsAuto(){
     var btn=$('rl-subs-auto'), box=$('rl-subs'), info=$('rl-subs-info');
