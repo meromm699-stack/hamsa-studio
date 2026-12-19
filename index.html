@@ -295,13 +295,15 @@ body{
   #aiChat .st-wrap{grid-template-columns:1fr;gap:8px}
   #aiChat .st-side{flex-direction:row;align-items:center;max-height:none;overflow-x:auto;padding:8px;gap:6px}
   #aiChat .st-side h4{display:none}
-  #aiChat .st-new{width:auto;flex:none;white-space:nowrap}
+  #aiChat .st-new{width:46px;min-width:46px;height:46px;padding:0;flex:none;font-size:0;position:relative;display:grid;place-items:center}
+  #aiChat .st-new::before{content:'+';font-size:26px;line-height:1;font-weight:800}
   #aiChat .st-topics{flex-direction:row;overflow-x:auto;overflow-y:hidden}
   #aiChat .st-topic{width:auto;white-space:nowrap}
   #aiChat .st-topic b{max-width:130px}
   #aiChat .st-main{padding:10px}
   #aiChat .st-log{min-height:44vh;max-height:none}
   #aiChat .st-msg{max-width:92%}
+  #aiChat .kb-hint{display:none}
 }
 </style>
 </head>
@@ -739,7 +741,7 @@ body{
             <button id="st-chat-send" class="hm-btn hm-btn-primary" type="button">إرسال</button>
           </div>
           <input type="file" id="st-chat-file" accept="image/jpeg,image/png,image/webp" style="display:none">
-          <p class="st-note">Enter يبعت · Shift+Enter سطر جديد · الصورة لحد ٤ ميجا</p>
+          <p class="st-note"><span class="kb-hint">Enter يبعت · Shift+Enter سطر جديد · </span>الصورة لحد ٤ ميجا</p>
         </div>
       </div>
     </div>
