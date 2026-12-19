@@ -6831,7 +6831,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(mode==='big'){
       var f1=fitLines(text,W*0.84,3,Math.round(W*0.072),Math.round(W*0.042),'800',LINE_FONT);
       if(!f1.lines.length||!f1.lines[0]) return;
-      var lh1=f1.size*1.32, bh1=lh1*f1.lines.length, cy1=H*0.62;
+      var lh1=f1.size*1.32, bh1=lh1*f1.lines.length, cy1=H*0.80;
       c.save(); c.globalAlpha=alpha; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
       c.fillStyle='#FFFFFF';
       if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=W*0.016;c.shadowOffsetY=W*0.003;}
