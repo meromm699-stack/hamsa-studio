@@ -341,7 +341,7 @@ body{
       <label class="hm-hint" for="rl-verse">الآية كاملة (أو اكتبيها بنفسك)</label>
       <textarea id="rl-verse" class="hm-search" rows="3" placeholder="اكتبي الآية بنصها الكامل، أو اختاريها من المكتبة فوق" style="margin-top:8px;min-height:88px;resize:vertical"></textarea>
       <label class="hm-hint" for="rl-tags">الهاشتاجات (بتتنسخ في الكابشن، مش في الفيديو)</label>
-      <input id="rl-tags" class="hm-search" type="text" value="#همسة_طمأنينة #سكينة #قرآن" style="margin-top:8px">
+      <input id="rl-tags" class="hm-search" type="text" style="margin-top:8px">
       <label class="hm-hint" for="rl-src">اسم السورة أو المصدر (اختياري — بيظهر تحت الآية)</label>
       <input id="rl-src" class="hm-search" type="text" placeholder="مثال: سورة الشرح — الآية ٥" style="margin-top:8px;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:15.5px">
       <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;font-weight:700;color:#204557;cursor:pointer">
@@ -361,6 +361,16 @@ body{
           <button id="rl-subs-auto" class="hm-btn" type="button" style="font-size:12.5px;padding:7px 11px">🎧 فرّغ صوت الريل لوحده</button>
         </div>
       </details>
+      <label class="hm-hint" for="rl-title" style="margin-top:12px;display:block">العنوان (اختياري — بيظهر على الفيديو)</label>
+      <input id="rl-title" class="hm-search" type="text" placeholder="مثال: سكينة القلب" style="margin-top:6px">
+      <label class="hm-hint" style="margin-top:12px;display:block">شكل الكتابة على الفيديو</label>
+      <div id="rlCapStyles" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">
+        <button type="button" data-cap="classic" style="cursor:pointer;border:2px solid #E6D9C3;background:#FFFDF7;border-radius:12px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:7px"><span style="font-family:Cairo,sans-serif;font-size:11px;font-weight:700;color:#FFFCF4;background:#1B3A47;padding:3px 7px;border-radius:5px">سكينة</span><b style="font-size:11px;color:#5F3D26">الحالي</b></button>
+        <button type="button" data-cap="big" style="cursor:pointer;border:2px solid #E6D9C3;background:#FFFDF7;border-radius:12px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-family:Amiri,serif;font-size:19px;font-weight:700;color:#204557">سكينة</span><b style="font-size:11px;color:#5F3D26">كبير</b></button>
+        <button type="button" data-cap="hamsa" style="cursor:pointer;border:2px solid #E6D9C3;background:#FFFDF7;border-radius:12px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:7px"><span style="font-family:Cairo,sans-serif;font-size:11px;font-weight:400;color:#204557">سكينة</span><b style="font-size:11px;color:#5F3D26">همسة</b></button>
+        <button type="button" data-cap="box" style="cursor:pointer;border:2px solid #E6D9C3;background:#FFFDF7;border-radius:12px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:7px"><span style="font-family:Cairo,sans-serif;font-size:11px;font-weight:600;color:#FFFFFF;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:7px">سكينة</span><b style="font-size:11px;color:#5F3D26">بوكس</b></button>
+      </div>
+      <div id="rlCapInfo" style="font-size:12px;line-height:1.6;opacity:.72;margin-top:6px">المعاينة تحت بتتغير مع الاختيار.</div>
       <div style="margin-top:12px">
         <button id="rlBgBtn" class="hm-btn hm-btn-wide" type="button">📷 خلفية من عندك — صورة أو فيديو</button>
         <input id="rl-bg" type="file" accept="image/*,video/*" style="display:none">
@@ -6817,6 +6827,51 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
   /* كابشن محروق: نفس خط همسة، في المنطقة الآمنة تحت الآية وفوق سطر البراند */
   function drawCaption(c,text,alpha,st,total){
+    var mode=window.__CAP_STYLE||'classic';
+    if(mode==='big'){
+      var f1=fitLines(text,W*0.84,3,Math.round(W*0.072),Math.round(W*0.042),'800',LINE_FONT);
+      if(!f1.lines.length||!f1.lines[0]) return;
+      var lh1=f1.size*1.32, bh1=lh1*f1.lines.length, cy1=H*0.50;
+      c.save(); c.globalAlpha=alpha; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle='#FFFFFF';
+      if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=W*0.016;c.shadowOffsetY=W*0.003;}
+      font(c,f1.size,'800',LINE_FONT);
+      for(var a1=0;a1<f1.lines.length;a1++){ c.fillText(f1.lines[a1],CX,cy1-bh1/2+lh1/2+lh1*a1); }
+      c.restore(); return;
+    }
+    if(mode==='hamsa'){
+      var f2=fitLines(text,W*0.78,1,Math.round(W*0.040),Math.round(W*0.028),'400',LINE_FONT);
+      if(!f2.lines.length||!f2.lines[0]) return;
+      c.save(); c.globalAlpha=alpha; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle='#FFFDF8';
+      if(!window.__lowfx){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=W*0.006;}
+      font(c,f2.size,'400',LINE_FONT);
+      c.fillText(f2.lines[0],CX,H*0.905);
+      c.restore(); return;
+    }
+    if(mode==='box'){
+      var f3=fitLines(text,W*0.72,2,Math.round(W*0.046),Math.round(W*0.030),'600',LINE_FONT);
+      if(!f3.lines.length||!f3.lines[0]) return;
+      var lh3=f3.size*1.36, bh3=lh3*f3.lines.length, cy3=H*0.845;
+      var padX=W*0.045, padY=f3.size*0.42;
+      var maxLine=0;
+      font(c,f3.size,'600',LINE_FONT);
+      for(var m3=0;m3<f3.lines.length;m3++){ maxLine=Math.max(maxLine,c.measureText(f3.lines[m3]).width); }
+      var bw=Math.min(W*0.90,maxLine+padX*2), bhh=bh3+padY*2;
+      c.save(); c.globalAlpha=alpha; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle='rgba(0,0,0,0.45)';
+      var bx=CX-bw/2, by=cy3-bhh/2, br=Math.min(f3.size*0.7,bhh*0.35);
+      c.beginPath();
+      c.moveTo(bx+br,by); c.lineTo(bx+bw-br,by); c.quadraticCurveTo(bx+bw,by,bx+bw,by+br);
+      c.lineTo(bx+bw,by+bhh-br); c.quadraticCurveTo(bx+bw,by+bhh,bx+bw-br,by+bhh);
+      c.lineTo(bx+br,by+bhh); c.quadraticCurveTo(bx,by+bhh,bx,by+bhh-br);
+      c.lineTo(bx,by+br); c.quadraticCurveTo(bx,by,bx+br,by);
+      c.closePath(); c.fill();
+      c.fillStyle='#FFFFFF';
+      font(c,f3.size,'600',LINE_FONT);
+      for(var q3=0;q3<f3.lines.length;q3++){ c.fillText(f3.lines[q3],CX,cy3-bh3/2+lh3/2+lh3*q3); }
+      c.restore(); return;
+    }
     var maxW=W*0.70;
     var fit=fitLines(text,maxW,2,Math.round(W*0.046),Math.round(W*0.030),'700',LINE_FONT);
     var size=fit.size, lines=fit.lines;
@@ -6829,7 +6884,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     c.save();
     c.globalAlpha=alpha;
     c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
-    /* ستارة ناعمة ورا الكلام عشان يبان على أي خلفية */
     var gb=c.createLinearGradient(0,boxTop,0,boxBottom);
     gb.addColorStop(0,'rgba(14,32,42,0.0)');
     gb.addColorStop(0.20,'rgba(14,32,42,0.86)');
@@ -6844,7 +6898,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     c.lineTo(rx+rr,boxBottom); c.quadraticCurveTo(rx,boxBottom,rx,boxBottom-rr);
     c.lineTo(rx,boxTop+rr); c.quadraticCurveTo(rx,boxTop,rx+rr,boxTop);
     c.closePath(); c.fill();
-    /* النص */
     c.fillStyle='#FFFCF4';
     if(!window.__lowfx){ c.shadowColor='rgba(0,0,0,.40)'; c.shadowBlur=W*0.006; c.shadowOffsetY=W*0.0015; }
     font(c,size,'700',LINE_FONT);
@@ -6898,6 +6951,21 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       }
     }
 
+    /* ===== العنوان (لو مكتوب) ===== */
+    var _ttl=String(window.__TITLE||'').trim();
+    if(_ttl){
+      var _tf=fitLines(_ttl,W*0.82,2,Math.round(W*0.058),Math.round(W*0.038),'700',LINE_FONT);
+      if(_tf.lines.length&&_tf.lines[0]){
+        c.save(); c.globalAlpha=0.97; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
+        c.fillStyle=(st&&st.ink)?st.ink:'#FFFCF4';
+        if(!window.__lowfx){ c.shadowColor='rgba(0,0,0,.45)'; c.shadowBlur=W*0.012; }
+        font(c,_tf.size,'700',LINE_FONT);
+        var _tlh=_tf.size*1.30, _ty=H*0.115;
+        for(var _q=0;_q<_tf.lines.length;_q++){ c.fillText(_tf.lines[_q],CX,_ty+(_q-(_tf.lines.length-1)/2)*_tlh); }
+        c.restore();
+      }
+    }
+
     var bA=cl((t-(tl.total-1.3))/0.8)*0.85;
     if(bA>0.01){
       var brandY=(tl.subs&&tl.subs.length)?H*0.962:H*0.935;
@@ -6935,16 +7003,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(sr)sr.dispatchEvent(new Event('input',{bubbles:true}));
       invalidate();
     });
-    // النص الافتراضي في المعاينة بييجي من المكتبة نفسها (مش مكتوب بالإيد)،
-    // فالنص والمصدر مستحيل يتعارضوا مهما اتغيّرت المكتبة.
-    (function(){
-      var d=1; if(!AYAT[d]) return;
-      sel.value=String(d);
-      var a=AYAT[d];
-      $('rl-verse').value=a.t;
-      var sr=$('rl-src'); if(sr) sr.value='سورة '+a.s+' — الآية '+arNum(a.n);
-      invalidate();
-    })();
   })();
 
   /* ===== ترجمة الآية من Quran.com (نفس مصدر أداة الصوت) ===== */
@@ -7057,6 +7115,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var a=Math.max(0.6,vStart+0.35), b=Math.max(a+0.9,tl.total-0.55);
       var span=b-a, each=span/raw.length;
       var real=(window.__SUB_TIMES&&window.__SUB_TIMES.length===raw.length)?window.__SUB_TIMES:null;
+      var _clip=(window.__clipDur&&isFinite(window.__clipDur))?window.__clipDur:0;
+      if(real&&_clip>0){
+        var _k=[],_r=[];
+        for(var _i=0;_i<real.length;_i++){ if(real[_i].t0 < _clip+0.4){ _k.push(raw[_i]); _r.push(real[_i]); } }
+        if(_k.length){ raw=_k; real=_r; }
+      }
       if(real){
         var d0=real[0].t0, d1=real[real.length-1].t1, dur=Math.max(0.5,d1-d0);
         tl.subs=raw.map(function(txt,ix){
@@ -7590,6 +7654,36 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         return box.value;
       });
   };
+
+  window.__CAP_STYLE=(function(){try{return localStorage.getItem('hmCapStyle')||'classic'}catch(e){return 'classic'}})();
+  window.__TITLE=(function(){try{return localStorage.getItem('hmTitle')||''}catch(e){return ''}})();
+  (function initCapStyles(){
+    var host=$('rlCapStyles');
+    function paint(){
+      if(!host) return;
+      var kids=host.querySelectorAll('[data-cap]');
+      for(var i=0;i<kids.length;i++){
+        var on=kids[i].getAttribute('data-cap')===(window.__CAP_STYLE||'classic');
+        kids[i].style.borderColor=on?'#204557':'#E6D9C3';
+        kids[i].style.boxShadow=on?'0 0 0 3px rgba(32,69,87,.16)':'none';
+      }
+    }
+    if(host){
+      host.addEventListener('click',function(e){
+        var b=e.target&&e.target.closest?e.target.closest('[data-cap]'):null;
+        if(!b) return;
+        window.__CAP_STYLE=b.getAttribute('data-cap');
+        try{localStorage.setItem('hmCapStyle',window.__CAP_STYLE)}catch(err){}
+        paint(); invalidate(); try{previewStart=performance.now();}catch(err){}
+      });
+    }
+    var ti=$('rl-title');
+    if(ti){
+      ti.value=window.__TITLE||'';
+      ti.addEventListener('input',function(){ window.__TITLE=ti.value; try{localStorage.setItem('hmTitle',ti.value)}catch(err){} invalidate(); });
+    }
+    paint();
+  })();
 
   (function initSubsAuto(){
     var btn=$('rl-subs-auto'), box=$('rl-subs'), info=$('rl-subs-info');
