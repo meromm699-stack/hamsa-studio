@@ -8552,6 +8552,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var f=new File([rec.blob], rec.name||'reel-audio.mp3', {type:(rec.blob&&rec.blob.type)||'audio/mpeg'});
       window.__handoffFile=f;
       if(inp&&window.DataTransfer){ try{ var dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files; }catch(e){} }
+      /* آيفون/سفاري مش بيقبلوا تحطيم inp.files — بنعتمد على __handoffFile ونبيّن الاسم بنفسنا */
+      try{
+        var wrap=inp?inp.parentNode:null, nm=wrap?wrap.querySelector('.name'):null;
+        if(nm) nm.textContent='الملف: '+(f.name||'صوت جاهز');
+        var al=document.querySelector('#aiReel>label[for="rl-audio"]');
+        if(al) al.textContent='الصوت جاهز ✓';
+      }catch(e){}
+      setTimeout(function(){ if(window.__rlWriteFromVoice){ try{ window.__rlWriteFromVoice(); }catch(e){} } },600);
     }catch(e){}
     show(rec,kind);
     try{
