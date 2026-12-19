@@ -9469,5 +9469,122 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   }catch(e){}
 })();
 </script>
+<script>
+(function(){
+  var P=document.getElementById('aiReel'); if(!P) return;
+  var link=document.getElementById('rlLibLink'); if(!link) return;
+  var AUD='https://meromm699-stack.github.io/maktabat-hamsa/assets/audio/';
+  var VOCAL='https://meromm699-stack.github.io/hamsat-vocal/';
+  var DATA='https://meromm699-stack.github.io/maktabat-hamsa/data.json';
+  function mk(tag,css,txt){ var e=document.createElement(tag); if(css)e.style.cssText=css; if(txt!=null)e.textContent=txt; return e; }
+  var sheet=mk('div','display:none;position:fixed;inset:0;z-index:99999;background:rgba(20,30,40,.45);padding:10px');
+  var box=mk('div','background:#FFFDF7;border-radius:18px;max-width:520px;margin:5vh auto 0;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25)');
+  var head=mk('div','display:flex;gap:6px;padding:10px;border-bottom:1px solid #E6D9C3;align-items:center');
+  var tabA=mk('button','flex:1;padding:9px;border-radius:10px;border:1px solid #E6D9C3;background:#204557;color:#FFFDF7;font:inherit;font-size:13px;font-weight:800','آية');
+  var tabR=mk('button','flex:1;padding:9px;border-radius:10px;border:1px solid #E6D9C3;background:#FBF4E8;color:#204557;font:inherit;font-size:13px;font-weight:800','ريل من المكتبة');
+  var cls=mk('button','padding:9px 12px;border-radius:10px;border:1px solid #E6D9C3;background:#FFFDF7;color:#204557;font:inherit;font-size:13px','✕');
+  tabA.type='button'; tabR.type='button'; cls.type='button';
+  head.appendChild(tabA); head.appendChild(tabR); head.appendChild(cls);
+  var paneA=mk('div','padding:10px;overflow:auto;flex:1');
+  var paneR=mk('div','padding:10px;overflow:auto;flex:1;display:none');
+  box.appendChild(head); box.appendChild(paneA); box.appendChild(paneR); sheet.appendChild(box);
+  document.body.appendChild(sheet);
+
+  var sel=document.getElementById('rl-lib');
+  if(sel){ var lab=document.querySelector('label[for="rl-lib"]'); if(lab) paneA.appendChild(lab); paneA.appendChild(sel); }
+  var hint=mk('div','font-size:12px;color:#8a7a63;margin-top:8px','اختاري آية وتنزل في خانة الكلام.');
+  paneA.appendChild(hint);
+
+  var search=mk('input','width:100%;box-sizing:border-box;padding:11px;border-radius:11px;border:1px solid #E6D9C3;background:#FFFDF7;font:inherit;font-size:14px;color:#204557');
+  search.setAttribute('placeholder','دوّري باسم القارئ أو الموضوع');
+  var list=mk('div','margin-top:8px');
+  paneR.appendChild(search); paneR.appendChild(list);
+
+  var audio=null, playingBtn=null, items=null;
+  function stopAudio(){ if(audio){ try{audio.pause();}catch(e){} audio=null; } if(playingBtn){ playingBtn.textContent='▶'; playingBtn=null; } }
+  function pick(file,label){
+    stopAudio();
+    box.innerHTML='';
+    var msg=mk('div','padding:26px 16px;text-align:center;font-size:15px;line-height:1.9;color:#204557','بشيل الموسيقى…');
+    box.appendChild(msg);
+    setTimeout(function(){
+      location.href=VOCAL+'?src='+encodeURIComponent(AUD+encodeURIComponent(file))+'&back=studio&reel='+encodeURIComponent(file);
+    },700);
+  }
+  function render(){
+    list.innerHTML='';
+    var q=(search.value||'').trim();
+    (items||[]).forEach(function(it){
+      if(q && it.label.indexOf(q)<0) return;
+      var row=mk('div','display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;border:1px solid #E6D9C3;background:#FFFDF7;margin-bottom:6px');
+      var b=mk('button','flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #E6D9C3;background:#FBF4E8;color:#204557;font-size:15px','▶');
+      b.type='button';
+      var t=mk('div','flex:1;min-width:0;font-size:13px;line-height:1.6;color:#204557;cursor:pointer',it.label);
+      t.style.overflow='hidden'; t.style.textOverflow='ellipsis'; t.style.whiteSpace='nowrap';
+      b.addEventListener('click',function(ev){
+        ev.stopPropagation();
+        if(playingBtn===b){ stopAudio(); return; }
+        stopAudio();
+        audio=new Audio(it.url); playingBtn=b; b.textContent='❚❚';
+        audio.onended=function(){ stopAudio(); };
+        audio.play().catch(function(){ stopAudio(); });
+      });
+      row.addEventListener('click',function(){ pick(it.file,it.label); });
+      row.appendChild(b); row.appendChild(t); list.appendChild(row);
+    });
+    if(!list.children.length) list.appendChild(mk('div','font-size:12.5px;color:#8a7a63;padding:8px','مفيش نتايج. جرّبي كلمة تانية.'));
+  }
+  function load(){
+    if(items) { render(); return; }
+    list.appendChild(mk('div','font-size:12.5px;color:#8a7a63;padding:8px','بجيب المكتبة…'));
+    fetch(DATA,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      items=[];
+      (d.reels||[]).forEach(function(r){
+        if(!r||!r.file) return;
+        var name=(r.handle?r.handle+' — ':'')+((r.topic||'').replace(/\s+/g,' ').trim()||'ريل');
+        if(r.duration) name+=' · '+Math.round(r.duration)+'ث';
+        items.push({file:r.file,label:name,url:AUD+encodeURIComponent(r.file)});
+      });
+      (d.readers||[]).forEach(function(rd){
+        var who=rd.name||rd.title||rd.handle||'';
+        (rd.audios||[]).forEach(function(a){
+          if(!a||!a.file) return;
+          items.push({file:a.file,label:(who?who+' — ':'')+(a.title||a.file),url:AUD+encodeURIComponent(a.file)});
+        });
+      });
+      render();
+    }).catch(function(){
+      list.innerHTML='';
+      list.appendChild(mk('div','font-size:12.5px;color:#7A3B33;padding:8px','مش قادر أفتح المكتبة دلوقتي. جرّبي تاني.'));
+    });
+  }
+  search.addEventListener('input',render);
+  function show(pane){
+    var a=(pane==='a');
+    paneA.style.display=a?'block':'none';
+    paneR.style.display=a?'none':'block';
+    tabA.style.background=a?'#204557':'#FBF4E8'; tabA.style.color=a?'#FFFDF7':'#204557';
+    tabR.style.background=a?'#FBF4E8':'#204557'; tabR.style.color=a?'#204557':'#FFFDF7';
+    if(!a) load();
+  }
+  tabA.addEventListener('click',function(){ show('a'); });
+  tabR.addEventListener('click',function(){ show('r'); });
+  cls.addEventListener('click',function(){ stopAudio(); sheet.style.display='none'; });
+  sheet.addEventListener('click',function(e){ if(e.target===sheet){ stopAudio(); sheet.style.display='none'; } });
+  if(sel) sel.addEventListener('change',function(){ sheet.style.display='none'; });
+  link.addEventListener('click',function(e){
+    e.preventDefault();
+    document.body.classList.remove('hm-lib');
+    sheet.style.display='block';
+    show('r');
+  });
+  /* لينك المكتبة الكاملة في تاب جديد */
+  var full=mk('a','display:block;text-align:center;margin:10px 0 0;font-size:12px;color:#9a8b74;text-decoration:underline','المكتبة كاملة');
+  full.href='https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels';
+  full.target='_blank'; full.rel='noopener';
+  var more=P.querySelector('a[href="#"]');
+  P.appendChild(full);
+})();
+</script>
 </body>
 </html>
