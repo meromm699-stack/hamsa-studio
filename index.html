@@ -363,6 +363,23 @@ body{
           <button id="rl-subs-auto" class="hm-btn" type="button" style="font-size:12.5px;padding:7px 11px">🎧 فرّغ صوت الريل لوحده</button>
         </div>
       </details>
+      <div id="rlAiBox" style="margin-top:12px;padding:11px 12px;border-radius:14px;background:#FBF6EA;border:1px solid #E6D9C3">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <b style="font-size:13px;color:#204557">✍️ العنوان والكابشن من الفويس</b>
+          <button id="rlAiGo" class="hm-btn" type="button" style="font-size:12.5px;padding:7px 11px">اكتبيهم دلوقتي</button>
+        </div>
+        <div id="rlAiNote" style="font-size:12px;line-height:1.7;margin-top:6px;color:#204557;opacity:.85">اختاري الصوت تحت، وأول ما يتفرّغ بيتكتب العنوان والكابشن والهاشتاجات لوحدهم — وتقدري تعدّليهم قبل ما تعملي الريل.</div>
+        <label class="hm-hint" for="rl-cap" style="margin-top:8px;display:block">كابشن الريل (جاهز للنشر — تقدري تعدّليه)</label>
+        <textarea id="rl-cap" class="hm-search" rows="3" placeholder="بيتكتب لوحده من الفويس: «الآية أو الجملة» 🤍 ثم الهاشتاجات" style="margin-top:6px;min-height:80px;resize:vertical"></textarea>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center">
+          <button id="rlCapCopy" class="hm-btn" type="button" style="font-size:12.5px;padding:7px 11px">📋 انسخي الكابشن</button>
+          <span id="rlCapState" style="font-size:12px;line-height:1.6;opacity:.72"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div><label class="hm-hint" for="rl-hook">الهوك (أول ٣ ثواني)</label><input id="rl-hook" class="hm-search" type="text" placeholder="بيتكتب من الفويس" style="margin-top:4px"></div>
+          <div><label class="hm-hint" for="rl-niche">النيش</label><input id="rl-niche" class="hm-search" type="text" placeholder="بيتكتب من الفويس" style="margin-top:4px"></div>
+        </div>
+      </div>
       <label class="hm-hint" for="rl-title" style="margin-top:12px;display:block">العنوان (اختياري — بيظهر على الفيديو)</label>
       <input id="rl-title" class="hm-search" type="text" placeholder="مثال: سكينة القلب" style="margin-top:6px">
       <label class="hm-hint" style="margin-top:12px;display:block">شكل الكتابة على الفيديو</label>
@@ -7198,7 +7215,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     try{ grabExportedFrame(vurl); }catch(e){}
     var vurl=URL.createObjectURL(blob);
     vid.src=vurl;dl.href=vurl;dl.download='hamsa-reel.'+(isMp4?'mp4':'webm');
-    cap.textContent='\u00ab'+meta.tl.verse+'\u00bb'+'\n🤍\n'+(meta.tl.lines.join('\n')?meta.tl.lines.join('\n')+'\n':'')+'\n'+meta.tl.tags;
+    var _capBox=$('rl-cap'), _capOwn=_capBox?String(_capBox.value||'').trim():'';
+    cap.textContent=_capOwn||('\u00ab'+meta.tl.verse+'\u00bb'+'\n🤍\n'+(meta.tl.lines.join('\n')?meta.tl.lines.join('\n')+'\n':'')+'\n'+meta.tl.tags);
     var warn=$('rlNoAudio');
     if(warn)warn.style.display=meta.audio?'none':'block';
     var note=$('rlCodecNote');
@@ -7331,7 +7349,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   go.addEventListener('click',async function(){
     if(running)return;
     err.classList.remove('on');res.classList.remove('on');
-    if(!$('rl-verse').value.trim()){return fail('اكتبي الآية أو الموضوع الأول.')}
+    var _af0=((($('rl-audio')||{}).files||[])[0])||window.__handoffFile||null;
+    if(!$('rl-verse').value.trim() && !_af0 && !($('rl-subs')&&$('rl-subs').value.trim())){return fail('ارفعي تسجيلك الصوتي الأول، أو اكتبي الكلام اللي في الصوت في خانة «الآية».')}
     running=true;cancelled=false;
     go.disabled=true;go.textContent='بيتسجّل…';load.classList.add('on');
     if(progEl){progEl.style.display='block';if(barEl)barEl.style.width='0%'}
@@ -7359,18 +7378,35 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if(_af&&_sb&&!_sb.value.trim()){
           go.textContent='بفرّغ الصوت…';
           if(_si){_si.textContent='بفرّغ الصوت تلقائي…';_si.style.color='#204557';}
-          var _ok=false;
+          var _ok=false; window.__TR_ERR='';
           for(var _a=0;_a<2&&!_ok;_a++){
-            try{ var _g=await reelTranscribe(); _ok=!!(_g&&String(_g).trim()); }
-            catch(_e){ if(_a===0) await new Promise(function(r){setTimeout(r,1200)}); }
+            try{ var _g=await (window.__rlTranscribe?window.__rlTranscribe():reelTranscribe()); _ok=!!(_g&&String(_g).trim()); }
+            catch(_e){ window.__TR_ERR=String((_e&&_e.message)||''); if(_a===0&&!_e.status) await new Promise(function(r){setTimeout(r,1200)}); }
           }
           if(_ok){
             window.__AUTO_SUBS='ok';
-            if(_si){_si.textContent='اتفرّغ الصوت تلقائي وحطّ الكلام في الخانة.';_si.style.color='#14532D';}
+            var _vEl=$('rl-verse');
+            if(_vEl&&!_vEl.value.trim()&&_sb&&_sb.value.trim()){
+              _vEl.value=_sb.value.trim().split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,3).join(' ');
+              _vEl.dispatchEvent(new Event('input',{bubbles:true}));
+              _sb.value=''; window.__SUB_TIMES=null;
+              if(_si){_si.textContent='اتفرّغ الصوت وحطّ الكلام في خانة «الآية» — عدّليه لو محتاج.';_si.style.color='#14532D';}
+            }else if(_si){_si.textContent='اتفرّغ الصوت تلقائي وحطّ الكلام في الخانة.';_si.style.color='#14532D';}
           }else{
             window.__AUTO_SUBS='fail';
-            if(_si){_si.textContent='التفريغ مش متاح دلوقتي — الفيديو طلع من غير كلام.';_si.style.color='#7A3B33';}
+            if(_si){_si.textContent='التفريغ مش متاح دلوقتي'+(window.__TR_ERR?' ('+window.__TR_ERR+')':'')+' — اكتبي الكلام اللي في الصوت في خانة «الآية» واضغطي «اعملي الريل» تاني.';_si.style.color='#7A3B33';}
+            if(!$('rl-verse').value.trim()&&!($('rl-subs')&&$('rl-subs').value.trim())){window.__NO_TEXT=1;}
           }
+          try{
+            var _v2=$('rl-verse'), _s2=$('rl-subs');
+            if(_v2&&!_v2.value.trim()&&_s2&&_s2.value.trim()){
+              _v2.value=_s2.value.trim().split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,3).join(' ');
+              _v2.dispatchEvent(new Event('input',{bubbles:true}));
+              _s2.value=''; window.__SUB_TIMES=null;
+            }
+          }catch(_e2){}
+          if(window.__NO_TEXT){ window.__NO_TEXT=0; running=false; go.disabled=false; go.textContent='اعملي الريل'; load.classList.remove('on'); if(progEl)progEl.style.display='none'; return fail('التفريغ مش متاح دلوقتي'+(window.__TR_ERR?' ('+window.__TR_ERR+')':'')+'. اكتبي الكلام اللي في الصوت في خانة «الآية» واضغطي «اعملي الريل» تاني.'); }
+          if(_ok&&window.__rlWriteFromVoice){ try{ await window.__rlWriteFromVoice(); }catch(_w){} }
           go.textContent='بيتسجّل…';
         }
       }catch(_ex){}
@@ -7639,7 +7675,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var url=window.__TR_URL||'https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
     var fd=new FormData(); fd.append('audio',f, f.name||'audio.m4a');
     return fetch(url,{method:'POST',body:fd})
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(r){
+        if(!r.ok){
+          return r.text().then(function(t){
+            var m='';
+            try{ var j=JSON.parse(t); m=(j&&j.error&&(j.error.message||j.error))||''; }catch(e){}
+            var err=new Error(m||('HTTP '+r.status)); err.status=r.status; throw err;
+          });
+        }
+        return r.json();
+      })
       .then(function(j){
         var segs=(j&&(j.segments||j.lines))||null;
         var text=(j&&(j.text||j.transcript))||'';
@@ -7702,12 +7747,204 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       reelTranscribe()
         .then(function(v){
           if(info){info.textContent=(window.__SUB_TIMES?'اتفرّغ بتوقيت كل سطر.':'اتفرّغ. التوقيت متوزّع بالتساوي.');info.style.color='#14532D';}
+          if(window.__rlWriteFromVoice){ window.__rlWriteFromVoice().catch(function(){}); }
         })
         .catch(function(e){
           if(info){info.textContent='التفريغ مش متاح دلوقتي ('+e.message+'). اكتبي الكلام بنفسك في الخانة، أو استخدمي «هات كلام أداة الصوت».';info.style.color='#7A3B33';}
         })
         .then(function(){ btn.disabled=false; });
     });
+  })();
+
+  /* ===== الكتابة من الفويس: العنوان + الكابشن + الهاشتاجات ===== */
+  window.__rlWriteFromVoice=(function(){
+    var HOOK='https://server10.ahmedelserafy.com/webhook/nader-chat';
+    var MODEL='gpt-6.1-terra';
+    var QURAN_TAGS=['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية'];
+    var POOL=['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية','#أدعية','#ذكر','#سكينة','#طمأنينة_القلب'];
+    var SYSTEM=[
+      'أنت كاتب محتوى صفحة «همسة طمأنينة» — ريلز قرآنية قصيرة. مهمتك: تقرا النص المتفَرّغ من صوت الريل وتطلع تلات حاجات بس: عنوان قصير، اقتباس من نفس الكلام، وهاشتاجات.',
+      'قواعد ثابتة:',
+      '- الكابشن هيتكتب بالشكل ده بالظبط: «الاقتباس» 🤍 ثم الهاشتاجات. إنت بتختار الاقتباس والهاشتاجات بس.',
+      '- الاقتباس لازم يكون من كلام الفويس نفسه، من غير أي كلام من عندك، ومن غير تفسير ولا وعظ ولا إضافة معنى.',
+      '- لو الكلام قرآن: الاقتباس يكون نص الآية الصح بالتشكيل، من غير اسم قارئ ولا اسم سورة ولا رقم آية، وتختار الجزء اللي فيه الإحساس لو الآية طويلة.',
+      '- العنوان من ٢ لـ٥ كلمات من روح الكلام، من غير علامات ترقيم ولا هاشتاجات.',
+      '- الهاشتاجات ٣ أو ٤، كل واحد يبدأ بـ#، ولازم يشمل #همسة_طمأنينة، والباقي من المجموعة دي بس: #القرآن_الكريم #آيات_قرآنية #أدعية #ذكر #سكينة #طمأنينة_القلب.',
+      '- الهوك: أول جملة قصيرة (٥-٩ كلمات) تجذب في أول ٣ ثواني، من غير مبالغة ولا وعد كاذب.',
+      '- النيش: تصنيف قصير للريل وجمهوره (مثال: «طمأنينة للقلب — بنات بتتعامل مع القلق»).',
+      '- رد بـJSON بس، من غير أي كلام قبله أو بعده:',
+      '{"kind":"quran|dua|speech","title":"...","quote":"...","hashtags":["#...","#..."],"hook":"...","niche":"..."}'
+    ].join('\n');
+    var running=null, trP=null;
+
+    function txt(id){ var el=$(id); return el?String(el.value||''):''; }
+    function setState(msg,err){ var el=$('rlCapState'); if(!el)return; el.textContent=msg||''; el.style.color=err?'#7A3B33':'#14532D'; }
+    function note(msg,err){ var el=$('rlAiNote'); if(!el)return; el.textContent=msg||''; el.style.color=err?'#7A3B33':'#204557'; el.style.opacity='1'; }
+    function normAr(v){
+      return String(v||'')
+        .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g,'')
+        .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه')
+        .replace(/[^\u0621-\u064A0-9\s]/g,' ')
+        .replace(/\s+/g,' ').trim();
+    }
+    function words(v){ return normAr(v).split(' ').filter(Boolean); }
+    function grounded(quote,transcript){
+      var q=words(quote); if(!q.length) return false;
+      var t=normAr(transcript);
+      if(t.indexOf(normAr(quote))>=0) return true;
+      var tw={}, hits=0;
+      words(transcript).forEach(function(w){ tw[w]=1; });
+      q.forEach(function(w){ if(tw[w]) hits++; });
+      return hits/q.length>=0.62;
+    }
+    function bestQuote(transcript){
+      var lines=String(transcript||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+      if(!lines.length) return '';
+      var pick=lines[0], n=words(lines[0]).length;
+      for(var i=1;i<lines.length;i++){ var k=words(lines[i]).length; if(k>n&&k<=28){ pick=lines[i]; n=k; } }
+      return pick.replace(/^[«"'،.\s]+|[»"'،.\s]+$/g,'').trim();
+    }
+    function parseJson(raw){
+      var v=String(raw||'').trim().replace(/^```[a-zA-Z]*\s*/,'').replace(/```$/,'').trim();
+      var a=v.indexOf('{'), b=v.lastIndexOf('}');
+      if(a<0||b<=a) return null;
+      try{ return JSON.parse(v.slice(a,b+1)); }catch(e){ return null; }
+    }
+    function post(payload){
+      var ctl=window.AbortController?new AbortController():null;
+      var opts={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
+      if(ctl) opts.signal=ctl.signal;
+      var timer=ctl?setTimeout(function(){try{ctl.abort()}catch(e){}},95000):null;
+      return fetch(HOOK,opts).then(function(r){
+        return r.text().then(function(t){
+          if(timer) clearTimeout(timer);
+          if(!r.ok) throw new Error('HTTP '+r.status);
+          var d={}; try{ d=JSON.parse(t); }catch(e){ d={text:t}; }
+          if(d&&d.error) throw new Error(String(d.error));
+          var out=d&&(d.text||d.result||d.output||(d.message&&d.message.content)||(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content));
+          if(typeof out!=='string'||!out.trim()) throw new Error('empty');
+          return out;
+        });
+      }).catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+    }
+    function transcribeOnce(){
+      if(trP) return trP;
+      trP=(async function(){
+        var ok=false;
+        for(var i=0;i<2&&!ok;i++){
+          try{ var g=await reelTranscribe(); ok=!!(g&&String(g).trim()); }
+          catch(e){ if(i===0) await new Promise(function(r){setTimeout(r,1200)}); }
+        }
+        return ok;
+      })();
+      trP.then(function(){ setTimeout(function(){ trP=null; },300); },function(){ setTimeout(function(){ trP=null; },300); });
+      return trP;
+    }
+    window.__rlTranscribe=transcribeOnce;
+
+    function write(){
+      if(running) return running;
+      running=(async function(){
+        var goBtn=$('rlAiGo');
+        if(goBtn){ goBtn.disabled=true; goBtn.textContent='بيكتب…'; }
+        var transcript=(txt('rl-subs')||txt('rl-verse')).trim();
+        try{
+          if(!transcript){
+            note('بفرّغ الصوت الأول…','');
+            setState('بفرّغ الصوت…','');
+            var ok=await transcribeOnce();
+            transcript=(txt('rl-subs')||txt('rl-verse')).trim();
+            if(!ok||!transcript) throw new Error('transcribe');
+          }
+          note('بيكتب العنوان والكابشن من كلامك…','');
+          setState('بيكتب…','');
+          var raw=await post({message:'النص المتفَرّغ من الفويس:\n<<<\n'+transcript+'\n>>>',history:[],model:MODEL,system:SYSTEM});
+          var d=parseJson(raw);
+          if(!d) throw new Error('parse');
+          var kind=String(d.kind||'').toLowerCase();
+          var title=String(d.title||'').replace(/\s+/g,' ').trim().replace(/^[«"'#\s]+|[»"'#\s]+$/g,'');
+          var quote=String(d.quote||'').replace(/\s+/g,' ').trim().replace(/^[«"']+|[»"']+$/g,'');
+          if(!title) throw new Error('title');
+          if(!quote) throw new Error('quote');
+          var fixed=false;
+          if(!grounded(quote,transcript)){ var bq=bestQuote(transcript); if(!bq) throw new Error('quote'); quote=bq; fixed=true; }
+          var tags=(Array.isArray(d.hashtags)?d.hashtags:[]).map(function(t){return String(t||'').trim()}).filter(function(t){return /^#[\u0621-\u064A0-9_]+$/.test(t)});
+          if(kind==='quran'){ tags=QURAN_TAGS.slice(); }
+          else{
+            tags=tags.filter(function(t){ return POOL.indexOf(t)>=0; });
+            if(tags.indexOf('#همسة_طمأنينة')<0) tags.unshift('#همسة_طمأنينة');
+            tags=tags.filter(function(t,i){ return tags.indexOf(t)===i; }).slice(0,4);
+          }
+          if(!tags.length) tags=QURAN_TAGS.slice();
+          var capText='«'+quote+'» 🤍\n\n'+tags.join(' ');
+          var ti=$('rl-title');
+          if(ti){ ti.value=title; ti.dispatchEvent(new Event('input',{bubbles:true})); }
+          var tg=$('rl-tags');
+          if(tg){ tg.value=tags.join(' '); tg.dispatchEvent(new Event('input',{bubbles:true})); }
+          var cb=$('rl-cap');
+          if(cb){ cb.value=capText; cb.dispatchEvent(new Event('input',{bubbles:true})); }
+          var hk=$('rl-hook'), nc=$('rl-niche'), miss=[];
+          var hook=String(d.hook||'').replace(/\s+/g,' ').trim();
+          var niche=String(d.niche||'').replace(/\s+/g,' ').trim();
+          if(hk){ hk.value=hook; hk.dispatchEvent(new Event('input',{bubbles:true})); }
+          if(nc){ nc.value=niche; nc.dispatchEvent(new Event('input',{bubbles:true})); }
+          if(window.__rlGrow) window.__rlGrow();
+          if(!hook) miss.push('الهوك');
+          if(!niche) miss.push('النيش');
+          note('',false);
+          setState((fixed?'ظبّطت الاقتباس من كلامك نفسه — ':'')+'العنوان والكابشن والهاشتاجات جاهزين فوق، عدّلي أي حاجة وبعدين اعملي الريل.',false);
+          if(miss.length) setState('اتكتب اللي فوق، بس ' + miss.join(' و') + ' مرجعوش من السرفر — سايبينهم فاضيين، اكتبيهم بنفسك لو محتاجاهم.', true);
+          return {ok:true,kind:kind,title:title,quote:quote,tags:tags,caption:capText,fixed:fixed};
+        }catch(e){
+          var why=String((e&&e.message)||'');
+          if(why==='transcribe'){
+            note('التفريغ مش متاح دلوقتي، فالكابشن والعنوان سايبين فاضيين. اكتبي الكلام بنفسك في الخانة أو جرّبي تاني.','#7A3B33');
+          }else{
+            note('مش عارف أكتب العنوان والكابشن دلوقتي، فالحقول سايبها فاضية زي ما هي. اضغطي «اكتبيهم دلوقتي» تاني.','#7A3B33');
+          }
+          setState('مفيش كتابة تلقائية دلوقتي — مفيش أي حاجة اتكتبت من عندي.',true);
+          return {ok:false,error:why};
+        }finally{
+          if(goBtn){ goBtn.disabled=false; goBtn.textContent='اكتبيهم دلوقتي'; }
+          running=null;
+        }
+      })();
+      return running;
+    }
+    window.__rlWriteFromVoice=write;
+
+    (function init(){
+      var goBtn=$('rlAiGo');
+      if(goBtn) goBtn.addEventListener('click',function(){ write().catch(function(){}); });
+      var cp=$('rlCapCopy');
+      if(cp) cp.addEventListener('click',function(){
+        var cb=$('rl-cap'); if(!cb||!cb.value.trim()){ setState('مفيش كابشن يتنسخ لسه.',true); return; }
+        var v=cb.value;
+        function done(ok){ setState(ok?'اتنسخ الكابشن ✓':'مش عارف أنسخ — حددي الكلام وانسخيه بإيدك.',!ok); }
+        if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(false)}); }
+        else { try{ cb.select(); document.execCommand('copy'); done(true); }catch(e){ done(false); } }
+      });
+      var inp=$('rl-audio');
+      function auto(){
+        var cb=$('rl-cap');
+        if(cb&&String(cb.value||'').trim()) return;
+        setTimeout(function(){
+          var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
+          if(!f) return;
+          write().catch(function(){});
+        },800);
+      }
+      if(inp) inp.addEventListener('change',auto);
+      var ho=$('rlHandoff');
+      if(ho&&window.MutationObserver){
+        var last='';
+        new MutationObserver(function(){
+          var d=ho.style.display||'';
+          if(d!==last){ last=d; if(d==='block') auto(); }
+        }).observe(ho,{attributes:true,attributeFilter:['style']});
+      }
+    })();
+    return write;
   })();
 
   function queueThumbs(){ if(thumbTimer) clearTimeout(thumbTimer); thumbTimer=setTimeout(buildStyleCards,500); }
@@ -9090,6 +9327,109 @@ window.HamsaVoice = {
   });
   if (!state.topics.length) newTopic();
   renderAll();
+})();
+</script>
+<style id="hmSimple">
+/* ===== شاشة بسيطة: ٥ حاجات بس ===== */
+body.hm-simple .hm-head .hm-sub{display:none}
+body.hm-simple #aiTools>h2,body.hm-simple #aiTools>p.hm-sub{display:none}
+body.hm-simple .hm-tabs{display:none}
+body.hm-simple.hm-more .hm-tabs{display:grid}
+body.hm-simple #aiReel .hm-tool-head,
+body.hm-simple #rl-lib,body.hm-simple label[for="rl-lib"],
+body.hm-simple #rl-tags,body.hm-simple label[for="rl-tags"],
+body.hm-simple #rl-src,body.hm-simple label[for="rl-src"],
+body.hm-simple #rl-tr,body.hm-simple label:has(> #rl-tr),
+body.hm-simple #rl-hl,body.hm-simple label[for="rl-hl"],
+body.hm-simple #rl-lines,body.hm-simple label[for="rl-lines"],
+body.hm-simple #rl-subs,body.hm-simple label[for="rl-subs"],
+body.hm-simple #rl-adv,body.hm-simple #rl-subs-voice,body.hm-simple #rl-subs-info,
+body.hm-simple #rlBgBtn,body.hm-simple #rl-bg,body.hm-simple #rlBgCancel,body.hm-simple #rlBgNote,
+body.hm-simple #rl-reel,body.hm-simple label[for="rl-reel"],body.hm-simple #rl-reel-go,body.hm-simple #rl-reel-note,
+body.hm-simple #rl-cut-a,body.hm-simple #rl-cut-b,body.hm-simple label[for="rl-cut-a"],body.hm-simple label[for="rl-cut-b"],
+body.hm-simple #rlLibBtn,body.hm-simple #rlLastBtn,body.hm-simple #rl-dur,body.hm-simple #rl-style,
+body.hm-simple #rlCapInfo,body.hm-simple #rlExpFrameWrap,body.hm-simple #rlPrev,
+body.hm-simple #rlAiBox>div:first-child,body.hm-simple #rlCapState,body.hm-simple #rlCapCopy
+{display:none!important}
+/* عناوين صغيرة قصيرة */
+body.hm-simple #aiReel>label.hm-hint,
+body.hm-simple #rlAiBox label.hm-hint{font-size:11.5px;opacity:.62;font-weight:600;margin:0 0 4px;display:block}
+/* زر الصوت كبير */
+body.hm-simple #aiReel>label[for="rl-audio"]{font-size:13px;opacity:.75;margin-bottom:6px}
+body.hm-simple .hm-file .pick{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:19px;font-weight:800;padding:18px 14px;border-radius:16px}
+/* مربعات قصيرة */
+body.hm-simple #rl-verse,body.hm-simple #rl-title,body.hm-simple #rl-cap,body.hm-simple #rl-hook,body.hm-simple #rl-niche{font-size:16px}
+body.hm-simple #aiReel>#rl-go{font-size:20px;padding:18px 16px;margin-top:16px}
+body.hm-simple #rlAiBox{background:transparent;border:0;padding:0;margin-top:14px}
+/* القوالب شريط أفقي واحد */
+body.hm-simple #rlStyles{display:flex!important;overflow-x:auto;gap:8px;margin:8px 0 2px;padding:0 0 8px;scroll-snap-type:x proximity}
+body.hm-simple #rlStyles>*{flex:0 0 82px;scroll-snap-align:start;margin:0}
+body.hm-simple #rlStyles::-webkit-scrollbar{height:6px}
+body.hm-simple #rlPrev+div,body.hm-simple .rl-live-box{display:none!important}
+body.hm-simple label[for="rl-dur"],body.hm-simple label[for="rl-style"]{display:none!important}
+body.hm-simple #rlAiNote:empty{display:none}
+body.hm-simple .hm-foot{display:none}
+body.hm-simple #verStamp{display:none}
+body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+</style>
+<script>
+(function(){
+  try{
+    document.body.classList.add('hm-simple');
+    var P=document.getElementById('aiReel'); if(!P) return;
+    var lab=document.querySelector('label[for="rl-audio"]');
+    var fileBox=lab?lab.nextElementSibling:null;
+    var styles=document.getElementById('rlStyles');
+    if(lab&&fileBox){ P.insertBefore(fileBox,P.firstChild); P.insertBefore(lab,P.firstChild); }
+    if(styles&&lab){ if(styles.parentNode!==P) P.insertBefore(styles,fileBox?fileBox.nextSibling:null); }
+    var nl=document.getElementById('rlAiNote'); if(nl) nl.textContent='';
+    try{
+      var cards=document.querySelectorAll('#rlCapStyles [data-cap]');
+      Array.prototype.forEach.call(cards,function(c){
+        var smp=c.querySelector('span'), nm=c.querySelector('b');
+        if(smp&&nm){ var cs=getComputedStyle(smp); nm.style.fontFamily=cs.fontFamily; nm.style.fontSize='15px'; nm.style.color='#204557'; nm.style.fontWeight='700'; smp.remove(); }
+      });
+    }catch(e){}
+    function grow(el){ if(!el) return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
+    try{
+      ['rl-hook','rl-niche'].forEach(function(id){
+        var inp=document.getElementById(id); if(!inp) return;
+        var ta=document.createElement('textarea');
+        ta.id=id; ta.className=inp.className; ta.rows=1;
+        ta.value=inp.value||'';
+        ta.setAttribute('placeholder',inp.getAttribute('placeholder')||'');
+        ta.style.cssText=(inp.getAttribute('style')||'')+';resize:none;overflow:hidden;min-height:52px;line-height:1.7';
+        inp.parentNode.replaceChild(ta,inp);
+      });
+      ['rl-verse','rl-cap','rl-hook','rl-niche'].forEach(function(id){
+        var el=document.getElementById(id); if(!el) return;
+        el.style.overflow='hidden'; el.style.resize='none';
+        el.addEventListener('input',function(){ grow(el); });
+        setTimeout(function(){ grow(el); },300);
+      });
+      window.__rlGrow=function(){ ['rl-verse','rl-cap','rl-hook','rl-niche'].forEach(function(id){ grow(document.getElementById(id)); }); };
+    }catch(e){}
+    var al=document.querySelector('label[for="rl-audio"]'); if(al) al.textContent='الصوت';
+    var short={ 'rl-verse':'الكلام اللي في الصوت', 'rl-title':'العنوان', 'rl-cap':'الوصف', 'rl-hook':'الهوك', 'rl-niche':'النيش' };
+    Object.keys(short).forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      var prev=el.previousElementSibling;
+      if(prev&&prev.tagName==='LABEL') prev.textContent=short[id];
+      el.setAttribute('placeholder',short[id]);
+    });
+    var more=document.createElement('a');
+    more.href='#';
+    more.textContent='أدوات تانية';
+    more.style.cssText='display:block;text-align:center;margin:26px 0 4px;font-size:12px;color:#9a8b74;text-decoration:underline';
+    more.addEventListener('click',function(e){
+      e.preventDefault();
+      document.body.classList.toggle('hm-more');
+      if(document.body.classList.contains('hm-more')){
+        var t=document.querySelector('.hm-tabs'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    });
+    P.appendChild(more);
+  }catch(e){}
 })();
 </script>
 </body>
