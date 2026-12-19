@@ -340,7 +340,7 @@ body{
       <div class="hm-tool-head"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="m16.5 12 5-3.2v6.4L16.5 12z"/><path d="M6 9.5h4"/></svg></span><div><b>اعملي الريل</b><small>آية + صوتك ← ريل ٥ مشاهد، جاهز للنشر، بيتعمل في متصفحك.</small></div></div>
       <label class="hm-hint" for="rl-lib">آية من المكتبة (نص كامل + السورة والرقم)</label>
       <select id="rl-lib" class="hm-search" style="margin-top:6px;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:15.5px"><option value="">— اختاري آية من المكتبة —</option></select>
-      <label class="hm-hint" for="rl-verse">الآية كاملة (أو اكتبيها بنفسك)</label>
+      <label class="hm-hint" for="rl-verse">الآية كاملة (أو اكتبيها بنفسك)<a id="rlLibLink" href="#" style="float:left;font-size:11.5px;color:#8a7a63;text-decoration:underline;font-weight:700">من المكتبة</a></label>
       <textarea id="rl-verse" class="hm-search" rows="3" placeholder="اكتبي الآية بنصها الكامل، أو اختاريها من المكتبة فوق" style="margin-top:8px;min-height:88px;resize:vertical"></textarea>
       <label class="hm-hint" for="rl-tags">الهاشتاجات (بتتنسخ في الكابشن، مش في الفيديو)</label>
       <input id="rl-tags" class="hm-search" type="text" style="margin-top:8px">
@@ -9370,6 +9370,8 @@ body.hm-simple label[for="rl-dur"],body.hm-simple label[for="rl-style"]{display:
 body.hm-simple #rlAiNote:empty{display:none}
 body.hm-simple .hm-foot{display:none}
 body.hm-simple #verStamp{display:none}
+body.hm-simple.hm-lib #rl-lib,body.hm-simple.hm-lib label[for="rl-lib"]{display:block!important}
+body.hm-simple label[for="rl-verse"]{position:relative}
 body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
 </style>
 <script>
@@ -9389,6 +9391,17 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
         var smp=c.querySelector('span'), nm=c.querySelector('b');
         if(smp&&nm){ var cs=getComputedStyle(smp); nm.style.fontFamily=cs.fontFamily; nm.style.fontSize='15px'; nm.style.color='#204557'; nm.style.fontWeight='700'; smp.remove(); }
       });
+    }catch(e){}
+    try{
+      var lnk=document.getElementById('rlLibLink');
+      if(lnk) lnk.addEventListener('click',function(e){
+        e.preventDefault();
+        document.body.classList.add('hm-lib');
+        var s2=document.getElementById('rl-lib');
+        if(s2){ s2.scrollIntoView({block:'center'}); try{ s2.focus(); if(s2.showPicker) s2.showPicker(); }catch(err){} }
+      });
+      var lib=document.getElementById('rl-lib');
+      if(lib) lib.addEventListener('change',function(){ document.body.classList.remove('hm-lib'); });
     }catch(e){}
     function grow(el){ if(!el) return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
     try{
@@ -9414,7 +9427,11 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     Object.keys(short).forEach(function(id){
       var el=document.getElementById(id); if(!el) return;
       var prev=el.previousElementSibling;
-      if(prev&&prev.tagName==='LABEL') prev.textContent=short[id];
+      if(prev&&prev.tagName==='LABEL'){
+        var keep=prev.querySelector('a');
+        prev.textContent=short[id];
+        if(keep) prev.appendChild(keep);
+      }
       el.setAttribute('placeholder',short[id]);
     });
     var more=document.createElement('a');
