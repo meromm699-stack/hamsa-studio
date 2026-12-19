@@ -8863,7 +8863,7 @@ window.HamsaVoice = {
     var d = document.createElement('div');
     d.className = 'st-msg ' + (m.role === 'user' ? 'me' : 'ai');
     d.textContent = String(m.content == null ? '' : m.content);
-    if (m.img) { var s2 = document.createElement('span'); s2.className = 'shot'; s2.textContent = '📷 صورة مرفقة'; d.appendChild(s2); }
+    if (m.img) { var s2 = document.createElement('span'); s2.className = 'img-note'; s2.textContent = '📷 صورة مرفقة'; d.appendChild(s2); }
     return d;
   }
   function renderLog() {
