@@ -376,12 +376,13 @@ body{
           <span id="rlCapState" style="font-size:12px;line-height:1.6;opacity:.72"></span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-          <div><label class="hm-hint" for="rl-hook">الهوك (أول ٣ ثواني)</label><input id="rl-hook" class="hm-search" type="text" placeholder="بيتكتب من الفويس" style="margin-top:4px"></div>
+          <div><label class="hm-hint" for="rl-hook">الهوك (أول ٣ ثواني)</label><input id="rl-hook" class="hm-search" type="text" placeholder="بيتكتب من الفويس" style="margin-top:4px"><div id="rlHookChips" style="display:none"></div></div>
           <div><label class="hm-hint" for="rl-niche">النيش</label><input id="rl-niche" class="hm-search" type="text" placeholder="بيتكتب من الفويس" style="margin-top:4px"></div>
         </div>
       </div>
       <label class="hm-hint" for="rl-title" style="margin-top:12px;display:block">العنوان (اختياري — بيظهر على الفيديو)</label>
       <input id="rl-title" class="hm-search" type="text" placeholder="مثال: سكينة القلب" style="margin-top:6px">
+      <div id="rlTitleChips" style="display:none"></div>
       <label class="hm-hint" style="margin-top:12px;display:block">شكل الكتابة على الفيديو</label>
       <div id="rlCapStyles" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">
         <button type="button" data-cap="classic" style="cursor:pointer;border:2px solid #E6D9C3;background:#FFFDF7;border-radius:12px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:7px"><span style="font-family:Cairo,sans-serif;font-size:11px;font-weight:700;color:#FFFCF4;background:#1B3A47;padding:3px 7px;border-radius:5px">سكينة</span><b style="font-size:11px;color:#5F3D26">الحالي</b></button>
@@ -7763,17 +7764,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var QURAN_TAGS=['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية'];
     var POOL=['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية','#أدعية','#ذكر','#سكينة','#طمأنينة_القلب'];
     var SYSTEM=[
-      'أنت كاتب محتوى صفحة «همسة طمأنينة» — ريلز قرآنية قصيرة. مهمتك: تقرا النص المتفَرّغ من صوت الريل وتطلع تلات حاجات بس: عنوان قصير، اقتباس من نفس الكلام، وهاشتاجات.',
-      'قواعد ثابتة:',
-      '- الكابشن هيتكتب بالشكل ده بالظبط: «الاقتباس» 🤍 ثم الهاشتاجات. إنت بتختار الاقتباس والهاشتاجات بس.',
-      '- الاقتباس لازم يكون من كلام الفويس نفسه، من غير أي كلام من عندك، ومن غير تفسير ولا وعظ ولا إضافة معنى.',
-      '- لو الكلام قرآن: الاقتباس يكون نص الآية الصح بالتشكيل، من غير اسم قارئ ولا اسم سورة ولا رقم آية، وتختار الجزء اللي فيه الإحساس لو الآية طويلة.',
-      '- العنوان من ٢ لـ٥ كلمات من روح الكلام، من غير علامات ترقيم ولا هاشتاجات.',
-      '- الهاشتاجات ٣ أو ٤، كل واحد يبدأ بـ#، ولازم يشمل #همسة_طمأنينة، والباقي من المجموعة دي بس: #القرآن_الكريم #آيات_قرآنية #أدعية #ذكر #سكينة #طمأنينة_القلب.',
-      '- الهوك: أول جملة قصيرة (٥-٩ كلمات) تجذب في أول ٣ ثواني، من غير مبالغة ولا وعد كاذب.',
-      '- النيش: تصنيف قصير للريل وجمهوره (مثال: «طمأنينة للقلب — بنات بتتعامل مع القلق»).',
-      '- رد بـJSON بس، من غير أي كلام قبله أو بعده:',
-      '{"kind":"quran|dua|speech","title":"...","quote":"...","hashtags":["#...","#..."],"hook":"...","niche":"..."}'
+      'أنت كاتب محتوى محترف لصفحة «همسة طمأنينة» — ريلز قرآنية قصيرة على إنستجرام. مهمتك: تقرا النص المتفَرّغ من صوت الريل وتطلع: ٣ عناوين، اقتباس من الكلام، هاشتاجات، هوكين، ونيش.',
+      'معايير العنوان (٣ اقتراحات): ٣-٦ كلمات، محدد ومرتبط بموضوع الصوت نفسه، فيه فايدة أو فضول أو زاوية. ممنوع «طمأنينة القلب» و«سكينة» وأي عنوان عام يصلح لأي ريل. التلاتة بزوايا مختلفة فعلًا مش نفس الكلام بصيغ مختلفة.',
+      'معايير الهوك (اقتراحين، أول ٣ ثواني، جملة تُقال): ٦-١٠ كلمات، توقف الإصبع: سؤال أو مفاجأة أو وعد محدد. ممنوع الكليشيهات زي «حين يبحث القلب…»، وممنوع مبالغة أو وعد كاذب.',
+      'معايير النيش: تصنيف محدد + الجمهور + المشكلة اللي الريل بيحلها. مثال: «ريلز قرآنية قصيرة للمرأة العاملة — طمأنينة في ١٥ ثانية». ممنوع كلمة واحدة عامة.',
+      'قواعد عامة: ممنوع تكرار نفس الكلمة المفتاحية في العنوان والهوك والنيش. الاقتباس من كلام الفويس نفسه بالحرف (أو نص الآية الصح بالتشكيل لو قرآن)، من غير اسم قارئ ولا سورة ولا رقم آية، ومن غير تفسير ولا وعظ. لو الكلام قرآن: العنوان والهوك ميجوزوش يغيروا معنى الآية ولا يضيفوا وعد ديني مش موجود.',
+      'الهاشتاجات ٣-٤، كل واحد يبدأ بـ#، ولازم يشمل #همسة_طمأنينة، والباقي من: #القرآن_الكريم #آيات_قرآنية #أدعية #ذكر #سكينة #طمأنينة_القلب.',
+      'رد بـJSON بس، من غير أي كلام قبله أو بعده:',
+      '{"kind":"quran|dua|speech","titles":["...","...","..."],"quote":"...","hashtags":["#...","#..."],"hooks":["...","..."],"niche":"..."}'
     ].join('\n');
     var running=null, trP=null;
 
@@ -7862,7 +7860,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           var d=parseJson(raw);
           if(!d) throw new Error('parse');
           var kind=String(d.kind||'').toLowerCase();
-          var title=String(d.title||'').replace(/\s+/g,' ').trim().replace(/^[«"'#\s]+|[»"'#\s]+$/g,'');
+          var tArr=(Array.isArray(d.titles)?d.titles:(d.title?[d.title]:[])).map(function(x){return String(x||'').replace(/\s+/g,' ').trim()}).filter(Boolean).slice(0,3);
+          var hArr=(Array.isArray(d.hooks)?d.hooks:(d.hook?[d.hook]:[])).map(function(x){return String(x||'').replace(/\s+/g,' ').trim()}).filter(Boolean).slice(0,3);
+          var title=tArr[0]?tArr[0].replace(/^[«"'#\s]+|[»"'#\s]+$/g,''):'';
           var quote=String(d.quote||'').replace(/\s+/g,' ').trim().replace(/^[«"']+|[»"']+$/g,'');
           if(!title) throw new Error('title');
           if(!quote) throw new Error('quote');
@@ -7884,11 +7884,31 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           var cb=$('rl-cap');
           if(cb){ cb.value=capText; cb.dispatchEvent(new Event('input',{bubbles:true})); }
           var hk=$('rl-hook'), nc=$('rl-niche'), miss=[];
-          var hook=String(d.hook||'').replace(/\s+/g,' ').trim();
+          var hook=hArr[0]||'';
           var niche=String(d.niche||'').replace(/\s+/g,' ').trim();
           if(hk){ hk.value=hook; hk.dispatchEvent(new Event('input',{bubbles:true})); }
           if(nc){ nc.value=niche; nc.dispatchEvent(new Event('input',{bubbles:true})); }
           if(window.__rlGrow) window.__rlGrow();
+          try{
+            function chips(hostId,items,el){
+              var h=document.getElementById(hostId); if(!h) return;
+              h.innerHTML='';
+              (items||[]).forEach(function(txt){
+                var c=document.createElement('button');
+                c.type='button'; c.textContent=txt;
+                c.style.cssText='display:block;width:100%;text-align:right;margin:4px 0 0;padding:7px 10px;border-radius:10px;border:1px solid #E6D9C3;background:#FFFDF7;color:#204557;font:inherit;font-size:12.5px;line-height:1.6;cursor:pointer';
+                c.addEventListener('click',function(){
+                  if(el){ el.value=txt; el.dispatchEvent(new Event('input',{bubbles:true})); }
+                  if(window.__rlGrow) window.__rlGrow();
+                });
+                h.appendChild(c);
+              });
+            }
+            chips('rlTitleChips',tArr.length>1?tArr.slice(1):[],document.getElementById('rl-title'));
+            chips('rlHookChips',hArr.length>1?hArr.slice(1):[],document.getElementById('rl-hook'));
+            var tc=document.getElementById('rlTitleChips'); if(tc) tc.style.display=(tArr.length>1?'block':'none');
+            var hc=document.getElementById('rlHookChips'); if(hc) hc.style.display=(hArr.length>1?'block':'none');
+          }catch(e){}
           if(!hook) miss.push('الهوك');
           if(!niche) miss.push('النيش');
           note('',false);
