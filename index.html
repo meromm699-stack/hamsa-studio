@@ -300,10 +300,15 @@ body{
       <label class="hm-hint" for="rl-subs" style="margin-top:12px;display:block">كلام الريل (بيتحرق على الفيديو)</label>
       <textarea id="rl-subs" class="hm-search" rows="3" placeholder="اكتبي الكلام هنا، كل سطر بيظهر لوحده على الفيديو." style="margin-top:6px;min-height:72px;resize:vertical"></textarea>
       <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
-        <button id="rl-subs-auto" class="hm-btn hm-btn-primary" type="button" style="font-size:13px;padding:8px 12px">🎧 فرّغ صوت الريل</button>
         <button id="rl-subs-voice" class="hm-btn" type="button" style="font-size:13px;padding:8px 12px">📋 هات كلام أداة الصوت</button>
         <span id="rl-subs-info" style="font-size:12px;line-height:1.6;opacity:.75"></span>
       </div>
+      <details id="rl-adv" style="margin-top:8px">
+        <summary style="cursor:pointer;font-size:12px;opacity:.6;font-weight:600">إعدادات متقدمة</summary>
+        <div style="margin-top:6px">
+          <button id="rl-subs-auto" class="hm-btn" type="button" style="font-size:12.5px;padding:7px 11px">🎧 فرّغ صوت الريل لوحده</button>
+        </div>
+      </details>
       <div style="margin-top:12px">
         <button id="rlBgBtn" class="hm-btn hm-btn-wide" type="button">📷 خلفية من عندك — صورة أو فيديو</button>
         <input id="rl-bg" type="file" accept="image/*,video/*" style="display:none">
@@ -7046,6 +7051,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       else if(meta.audio==='aac'){note.style.display='block';note.textContent='الملف بيطلع فيديو عادي بصوته، وجاهز للنشر زي ما هو.'}
       else{note.style.display='none'}
     }
+    try{
+      var _sn=$('rlSubsNote');
+      if(!_sn){_sn=document.createElement('div');_sn.id='rlSubsNote';_sn.style.cssText='margin-top:10px;padding:9px 12px;border-radius:12px;background:#FFF6E5;border:1px solid #E8C98A;color:#7A3B33;font-size:12.5px;line-height:1.7';res.appendChild(_sn);}
+      if(window.__AUTO_SUBS==='fail'){_sn.style.display='block';_sn.style.background='#FFF6E5';_sn.style.borderColor='#E8C98A';_sn.style.color='#7A3B33';_sn.textContent='التفريغ مش متاح دلوقتي — الفيديو طلع من غير كلام.';}
+      else if(window.__AUTO_SUBS==='ok'){_sn.style.display='block';_sn.style.background='#EAF7EE';_sn.style.borderColor='#9FD3B0';_sn.style.color='#14532D';_sn.textContent='الكلام اتفرّغ تلقائيًا واتحرق على الفيديو.';}
+      else{_sn.style.display='none';}
+    }catch(_e){}
     res.classList.add('on');load.classList.remove('on');
     /* ننقلها للنتيجة بعد ما تظهر فعلاً، وبمحاولة تانية بعد لحظة (سفاري بيفشل أحيانًا في الأولى) */
     try{requestAnimationFrame(function(){jumpTo(res);setTimeout(function(){jumpTo(res);},380);});}catch(e){jumpTo(res);}
@@ -7183,6 +7195,29 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         font(ctx,46,'600',LINE_FONT);ctx.fillText('سيبها',8,220);ctx.restore();
         await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});
       }catch(e){}
+      // ===== التفريغ التلقائي جوه «اعملي الريل» =====
+      try{
+        var _ai=$('rl-audio'), _af=(_ai&&_ai.files&&_ai.files[0])||window.__handoffFile||null;
+        var _sb=$('rl-subs'), _si=$('rl-subs-info');
+        window.__AUTO_SUBS='none';
+        if(_af&&_sb&&!_sb.value.trim()){
+          go.textContent='بفرّغ الصوت…';
+          if(_si){_si.textContent='بفرّغ الصوت تلقائي…';_si.style.color='#204557';}
+          var _ok=false;
+          for(var _a=0;_a<2&&!_ok;_a++){
+            try{ var _g=await reelTranscribe(); _ok=!!(_g&&String(_g).trim()); }
+            catch(_e){ if(_a===0) await new Promise(function(r){setTimeout(r,1200)}); }
+          }
+          if(_ok){
+            window.__AUTO_SUBS='ok';
+            if(_si){_si.textContent='اتفرّغ الصوت تلقائي وحطّ الكلام في الخانة.';_si.style.color='#14532D';}
+          }else{
+            window.__AUTO_SUBS='fail';
+            if(_si){_si.textContent='التفريغ مش متاح دلوقتي — الفيديو طلع من غير كلام.';_si.style.color='#7A3B33';}
+          }
+          go.textContent='بيتسجّل…';
+        }
+      }catch(_ex){}
       var f=($('rl-audio').files&&$('rl-audio').files[0])||window.__handoffFile||null;
       if(f){
         audioEl=new Audio(URL.createObjectURL(f));audioEl.preload='auto';
@@ -7441,40 +7476,49 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
   })();
 
+  function reelTranscribe(){
+    var box=$('rl-subs'), inp=$('rl-audio');
+    var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
+    if(!f) return Promise.reject(new Error('مفيش صوت'));
+    var url=window.__TR_URL||'https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
+    var fd=new FormData(); fd.append('audio',f, f.name||'audio.m4a');
+    return fetch(url,{method:'POST',body:fd})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){
+        var segs=(j&&(j.segments||j.lines))||null;
+        var text=(j&&(j.text||j.transcript))||'';
+        if(segs&&segs.length){
+          window.__SUB_TIMES=segs.map(function(g){return {t0:+g.start||0,t1:+g.end||0}});
+          box.value=segs.map(function(g){return (g.text||'').trim()}).filter(Boolean).join('\n');
+        }else if(text){
+          window.__SUB_TIMES=null;
+          box.value=String(text).split(/[.؟!،]\s+/).map(function(x){return x.trim()}).filter(Boolean).join('\n');
+        }else{
+          throw new Error('مفيش نص في الرد');
+        }
+        invalidate(); try{previewStart=performance.now();}catch(e){}
+        return box.value;
+      });
+  }
+
   (function initSubsAuto(){
     var btn=$('rl-subs-auto'), box=$('rl-subs'), info=$('rl-subs-info');
     if(!btn||!box) return;
-    var ENDPOINT='https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
     btn.addEventListener('click',function(){
-      var url=window.__TR_URL||ENDPOINT;
-      var f=null, inp=$('rl-audio');
-      if(inp&&inp.files&&inp.files[0]) f=inp.files[0];
+      var inp=$('rl-audio');
+      var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
       if(!f){
         if(info){info.textContent='اختاري صوت الريل الأول (تحت)، وبعدها اضغطي «فرّغ صوت الريل».';info.style.color='#7A3B33';}
         return;
       }
       if(info){info.textContent='بفرّغ الصوت… استنى شوية.';info.style.color='#204557';}
       btn.disabled=true;
-      var fd=new FormData(); fd.append('audio',f, f.name||'audio.m4a');
-      fetch(url,{method:'POST',body:fd})
-        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-        .then(function(j){
-          var segs=(j&&(j.segments||j.lines))||null;
-          var text=(j&&(j.text||j.transcript))||'';
-          if(segs&&segs.length){
-            window.__SUB_TIMES=segs.map(function(g){return {t0:+g.start||0,t1:+g.end||0}});
-            box.value=segs.map(function(g){return (g.text||'').trim()}).filter(Boolean).join('\n');
-          }else if(text){
-            window.__SUB_TIMES=null;
-            box.value=String(text).split(/[.؟!،]\s+/).map(function(x){return x.trim()}).filter(Boolean).join('\n');
-          }else{
-            throw new Error('مفيش نص في الرد');
-          }
+      reelTranscribe()
+        .then(function(v){
           if(info){info.textContent=(window.__SUB_TIMES?'اتفرّغ بتوقيت كل سطر.':'اتفرّغ. التوقيت متوزّع بالتساوي.');info.style.color='#14532D';}
-          invalidate(); try{previewStart=performance.now();}catch(e){}
         })
         .catch(function(e){
-          if(info){info.textContent='التفريغ التلقائي مش متاح دلوقتي ('+e.message+'). اكتبي الكلام بنفسك في الخانة، أو استخدمي «هات كلام أداة الصوت».';info.style.color='#7A3B33';}
+          if(info){info.textContent='التفريغ مش متاح دلوقتي ('+e.message+'). اكتبي الكلام بنفسك في الخانة، أو استخدمي «هات كلام أداة الصوت».';info.style.color='#7A3B33';}
         })
         .then(function(){ btn.disabled=false; });
     });
