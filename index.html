@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-20-b97">
+<meta name="app-version" content="2026-12-20-b98">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -965,7 +965,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0138', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0922', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -7741,17 +7741,21 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   })();
 
   window.reelTranscribe=function(){
+    if(window.__TR_DOWN_UNTIL&&Date.now()<window.__TR_DOWN_UNTIL){
+      return Promise.reject(new Error('خدمة التفريغ واقفة دلوقتي'));
+    }
     var box=$('rl-subs'), inp=$('rl-audio');
     var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
     if(!f) return Promise.reject(new Error('مفيش صوت'));
     var url=window.__TR_URL||'https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
-    var fd=new FormData(); fd.append('audio',f, f.name||'audio.m4a');
+    var fd=new FormData(); fd.append('file',f, f.name||'voice.m4a');
     return fetch(url,{method:'POST',body:fd})
       .then(function(r){
         if(!r.ok){
           return r.text().then(function(t){
             var m='';
             try{ var j=JSON.parse(t); m=(j&&j.error&&(j.error.message||j.error))||''; }catch(e){}
+            if(r.status===429||r.status===502){ window.__TR_DOWN_UNTIL=Date.now()+30*60000; }
             var err=new Error(m||('HTTP '+r.status)); err.status=r.status; throw err;
           });
         }
