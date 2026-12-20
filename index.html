@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-20-b93">
+<meta name="app-version" content="2026-12-20-b94">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -965,7 +965,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0118', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0124', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -993,51 +993,84 @@ body{
     /* تحديث تلقائي: بنقارن نسخة التطبيق الشغالة بالنسخة اللي على السيرفر،
        ولو مختلفة بنحدّث ونعمل reload مرة واحدة بس — من غير أي لوب ومن غير ما نضيّع شغلها. */
     (function(){
+      /* تحديث تلقائي حقيقي: فحص كل دقيقة ولما ترجع الصفحة للفوكس،
+         وبيتطبّق لوحده من غير ما تلمس حاجة. شريط صغير «اتحدّث» بيظهر ويختفي لوحده.
+         علم لكل إصدار يمنع أي لوب، وبيحترم إنها بتكتب أو ريل بيتعمل. */
       var MY=(document.querySelector('meta[name="app-version"]')||{}).content||'';
       if(!MY) return;
-      var touched=false;
+      var JUST='atmt-just', KEY='atmt-seen-';
+      function seen(t){ try{ return sessionStorage.getItem(KEY+t)==='1'; }catch(e){ return false; } }
+      function markSeen(t){ try{ sessionStorage.setItem(KEY+t,'1'); }catch(e){} }
+      function inUrl(t){ try{ return location.search.indexOf('v='+encodeURIComponent(t))>-1; }catch(e){ return false; } }
+
+      var el=null;
+      function showBar(msg){
+        try{
+          if(!el){
+            el=document.createElement('div');
+            el.id='updBar';
+            el.setAttribute('role','status');
+            el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:100000;'+
+              'background:#204557;color:#FFFDF7;font:inherit;font-size:13px;font-weight:700;'+
+              'padding:10px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.25);'+
+              'opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center';
+            document.body.appendChild(el);
+          }
+          el.textContent=msg;
+          requestAnimationFrame(function(){ if(el) el.style.opacity='1'; });
+        }catch(e){}
+      }
+      function hideBar(){
+        try{
+          if(!el) return;
+          el.style.opacity='0';
+          var n=el; el=null;
+          setTimeout(function(){ if(n&&n.parentNode) n.parentNode.removeChild(n); },400);
+        }catch(e){}
+      }
+
+      /* بعد ما الصفحة تتحدّث: شريط صغير يقول «اتحدّث» ويختفي لوحده */
       try{
-        Array.prototype.forEach.call(document.querySelectorAll('input,textarea,select'), function(el){
-          el.addEventListener('input', function(){ touched=true; }, {passive:true});
-          el.addEventListener('change', function(){ touched=true; }, {passive:true});
-        });
+        var just=sessionStorage.getItem(JUST);
+        if(just){
+          sessionStorage.removeItem(JUST);
+          if(just===MY){ showBar('اتحدّث ✓ — النسخة '+MY); setTimeout(hideBar,5000); }
+        }
       }catch(e){}
-      function store(){ try{ return JSON.parse(sessionStorage.getItem('atmt-upd')||'{}')||{}; }catch(e){ return {}; } }
-      function save(o){ try{ sessionStorage.setItem('atmt-upd', JSON.stringify(o)); }catch(e){} }
-      /* رقم المحاولة بيتكتب في العنوان نفسه كمان (u=<build>:<n>)،
-         عشان لو التخزين مقفول (سفاري خاص أو وضع التصفح المتخفي)
-         العدّاد ما يضيعش والصفحة تفضل تعيد التحميل للأبد. */
-      function urlTry(){
-        try{ var m=/[?&]u=([^&]*)/.exec(location.search); if(!m) return 0;
-          var parts=decodeURIComponent(m[1]).split(':'); return parseInt(parts[1]||'0',10)||0; }catch(e){ return 0; }
+
+      function busy(){
+        try{
+          var a=document.activeElement;
+          if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+          var p=document.getElementById('rlProg');
+          if(p && getComputedStyle(p).display!=='none') return true;
+          var s=document.getElementById('st-chat-send');
+          if(s && s.disabled) return true;
+        }catch(e){}
+        return false;
       }
-      function freshUrl(target,n){
-        var q=location.search.replace(/[?&]u=[^&]*/g,'');
-        if(q==='?'||q==='') q='?';
-        else if(q.charAt(0)!=='?') q='?'+q;
-        q += (q==='?'?'':'&')+'u='+encodeURIComponent(target)+':'+n;
-        return location.pathname+q+location.hash;
-      }
-      var busy=false, memTries=0;
-      function hmRecentReload(){ try{ return (Date.now()-(+(sessionStorage.getItem('atmt-rl')||0)))<6000; }catch(e){ return false; } }
+
+      var checking=false, last=0;
       function check(){
-        if(busy||touched||document.hidden) return;
-        busy=true;
-        fetch('version.json?ts='+Date.now(),{cache:'no-store'})
+        if(checking) return;
+        var now=Date.now();
+        if(now-last<15000) return;
+        checking=true; last=now;
+        fetch('version.json?ts='+now,{cache:'no-store'})
           .then(function(r){ return r.ok?r.json():null; })
           .then(function(j){
-            var target=j&&j.b;
-            if(!target||target===MY){ busy=false; return; }
-            var st=store(), n=st[target]||0;
-            var tries=Math.max(n,urlTry(),memTries);
-            if(tries>=2){ busy=false; return; }
-            memTries=tries+1;
-            st[target]=tries+1; save(st);
-            function go(){
-              if(hmRecentReload()){ busy=false; return; }
-              try{ sessionStorage.setItem('atmt-rl', String(Date.now())); }catch(e){}
-              location.replace(freshUrl(target,tries+1));
-            }
+            checking=false;
+            var t=j&&j.b;
+            if(!t||t===MY) return;
+            if(seen(t)||inUrl(t)) return;
+            if(busy()) return;
+            markSeen(t);
+            try{ sessionStorage.setItem(JUST,t); }catch(e){}
+            showBar('فيه تحديث — بيتحدّث لوحده…');
+            var go=function(){
+              var u=location.pathname+'?v='+encodeURIComponent(t)+(location.hash||'');
+              location.replace(u);
+            };
             try{
               if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
                 navigator.serviceWorker.getRegistration().then(function(reg){
@@ -1046,10 +1079,14 @@ body{
               } else { go(); }
             }catch(e){ go(); }
           })
-          .catch(function(){ busy=false; });
+          .catch(function(){ checking=false; });
       }
-      setTimeout(check, 1200);
-      document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(check, 600); });
+
+      setTimeout(check,1500);
+      setInterval(function(){ if(!document.hidden) check(); },60000);
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden){ last=0; check(); } });
+      window.addEventListener('focus', function(){ last=0; check(); });
+      window.addEventListener('pageshow', function(e){ if(e.persisted){ last=0; check(); } });
     })();
   })();
   </script>
