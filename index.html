@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-20-b96">
+<meta name="app-version" content="2026-12-20-b97">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -965,7 +965,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0128', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0138', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -7370,6 +7370,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(cancelled)break;
       await prepareCustomBgFrame(i/FPS);
         drawFrame(ctx,i/FPS,tl);
+      watchdogPing();
       var vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
       enc.encode(vf,{keyFrame:i%keyInt===0});
       vf.close();
@@ -7384,12 +7385,44 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     return {blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),frames:frames,codec:codec,audio:acfg?acfg.mux:'',cancelled:false};
   }
 
+  /* فكّ قفل الصوت من أول لمسة — من غير كده المتصفح بيسيب الـAudioContext مقفول
+     و«resume» بيفضل معلّق للأبد، فالرندر بيقف على ٠٪ من غير أي رسالة. */
+  (function unlockAudio(){
+    function unlock(){
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC) return;
+        if(!window.__hmAC) window.__hmAC=new AC();
+        if(window.__hmAC.state==='suspended'){ try{ window.__hmAC.resume(); }catch(e){} }
+      }catch(e){}
+    }
+    ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
+      document.addEventListener(ev, unlock, {passive:true});
+    });
+  })();
+
+  /* حارس: لو الرندر ما تقدّمش ٢٥ ثانية، بنوقّفه ونقولها — بدل ما يعلّق للأبد والزرار يموت */
+  var __wdTimer=null, __lastProg=0;
+  function watchdogPing(){ __lastProg=Date.now(); }
+  function watchdogStart(){
+    __lastProg=Date.now();
+    if(__wdTimer) clearInterval(__wdTimer);
+    __wdTimer=setInterval(function(){
+      if(!running){ clearInterval(__wdTimer); __wdTimer=null; return; }
+      if(Date.now()-__lastProg>25000){
+        clearInterval(__wdTimer); __wdTimer=null;
+        cancelled=true; running=false;
+        fail('الريل وقف في النص. جرّبي تاني — ولو حصل تاني، اعمليه من غير تسجيل صوتي.');
+      }
+    },4000);
+  }
+
   go.addEventListener('click',async function(){
     if(running)return;
     err.classList.remove('on');res.classList.remove('on');
     var _af0=((($('rl-audio')||{}).files||[])[0])||window.__handoffFile||null;
     if(!$('rl-verse').value.trim() && !_af0 && !($('rl-subs')&&$('rl-subs').value.trim())){return fail('ارفعي تسجيلك الصوتي الأول، أو اكتبي الكلام اللي في الصوت في خانة «الآية».')}
-    running=true;cancelled=false;
+    running=true;cancelled=false;try{watchdogStart();}catch(e){}
     go.disabled=true;go.textContent='بيتسجّل…';load.classList.add('on');
     if(progEl){progEl.style.display='block';if(barEl)barEl.style.width='0%'}
     jumpTo(progEl||load);
@@ -7413,11 +7446,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         var _ai=$('rl-audio'), _af=(_ai&&_ai.files&&_ai.files[0])||window.__handoffFile||null;
         var _sb=$('rl-subs'), _si=$('rl-subs-info');
         window.__AUTO_SUBS='none';
-        if(_af&&_sb&&!_sb.value.trim()){
+        if(_af&&_sb&&!_sb.value.trim()&&!($('rl-verse')&&$('rl-verse').value.trim())){
           go.textContent='بفرّغ الصوت…';
           if(_si){_si.textContent='بفرّغ الصوت تلقائي…';_si.style.color='#204557';}
           var _ok=false; window.__TR_ERR='';
-          for(var _a=0;_a<2&&!_ok;_a++){
+          for(var _a=0;_a<1&&!_ok;_a++){
             try{ var _g=await (window.__rlTranscribe?window.__rlTranscribe():reelTranscribe()); _ok=!!(_g&&String(_g).trim()); }
             catch(_e){ window.__TR_ERR=String((_e&&_e.message)||''); if(_a===0&&!_e.status) await new Promise(function(r){setTimeout(r,1200)}); }
           }
@@ -7480,10 +7513,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         return;
       }
       window.__lowfx=true;
-      var stream=cv.captureStream(FPS);
+      watchdogPing();var stream=cv.captureStream(FPS);
       var track=null;
       if(audioEl){
-        actx=new (window.AudioContext||window.webkitAudioContext)();
+        actx=window.__hmAC||(window.__hmAC=new (window.AudioContext||window.webkitAudioContext)());
         var src=actx.createMediaElementSource(audioEl),dest=actx.createMediaStreamDestination();
         src.connect(dest);src.connect(actx.destination);
         dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
@@ -7497,12 +7530,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var stopped=new Promise(function(r){rec.onstop=r});
       drawFrame(ctx,0,tl);
       await new Promise(function(r){setTimeout(r,200)});
-      rec.start(250);
-      if(audioEl){try{await actx.resume();audioEl.currentTime=0;await audioEl.play()}catch(e){}}
+      rec.start(250);watchdogPing();
+      if(audioEl){try{await Promise.race([Promise.resolve(actx.resume()).catch(function(){}),new Promise(function(r){setTimeout(r,800)})]);}catch(e){}try{audioEl.currentTime=0;await Promise.race([Promise.resolve(audioEl.play()).catch(function(){}),new Promise(function(r){setTimeout(r,1500)})]);}catch(e){}}
       var frames=Math.round(T*FPS);
       var t0=performance.now();
       for(var i=0;i<frames;i++){
         if(cancelled)break;
+        watchdogPing();
         var target=t0+(i*1000)/FPS;
         var wait=target-performance.now();
         if(wait>1)await new Promise(function(r){setTimeout(r,Math.floor(wait))});
@@ -8478,7 +8512,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var stream=cv.captureStream(FPS);
       if(kind==='video'&&vidEl){
         try{
-          actx=new (window.AudioContext||window.webkitAudioContext)();
+          actx=window.__hmAC||(window.__hmAC=new (window.AudioContext||window.webkitAudioContext)());
           var src=actx.createMediaElementSource(vidEl);
           var dest=actx.createMediaStreamDestination();
           src.connect(dest);
