@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-20-b99">
+<meta name="app-version" content="2026-12-20-b100">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -983,7 +983,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261220-0922', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261220-1740', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -10504,16 +10504,24 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
       b.type='button';
       var t=mk('div','flex:1;min-width:0;font-size:13px;line-height:1.6;color:#204557;cursor:pointer',it.label);
       t.style.overflow='hidden'; t.style.textOverflow='ellipsis'; t.style.whiteSpace='nowrap';
-      b.addEventListener('click',function(ev){
-        ev.stopPropagation();
+      function togglePlay(ev){
+        if(ev) ev.stopPropagation();
         if(playingBtn===b){ stopAudio(); return; }
         stopAudio();
         audio=new Audio(it.url); playingBtn=b; b.textContent='❚❚';
         audio.onended=function(){ stopAudio(); };
         audio.play().catch(function(){ stopAudio(); });
-      });
-      row.addEventListener('click',function(){ pick(it.file,it.label); });
-      row.appendChild(b); row.appendChild(t); list.appendChild(row);
+      }
+      b.addEventListener('click',togglePlay);
+      /* دوسة على السطر = تسميع/معاينة جوه المكتبة، من غير أي تحويل */
+      row.addEventListener('click',togglePlay);
+      var dlA=mk('a','flex:none;padding:7px 9px;border-radius:10px;border:1px solid #E6D9C3;background:#FBF4E8;color:#204557;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap','نزّلي');
+      dlA.href=it.url; dlA.setAttribute('download',it.file);
+      dlA.addEventListener('click',function(ev){ ev.stopPropagation(); });
+      var vc=mk('button','flex:none;padding:7px 9px;border-radius:10px;border:1px solid #E6D9C3;background:#204557;color:#FFFDF7;font-size:12px;font-weight:700;white-space:nowrap','شيل الموسيقى');
+      vc.type='button';
+      vc.addEventListener('click',function(ev){ ev.stopPropagation(); pick(it.file,it.label); });
+      row.appendChild(b); row.appendChild(t); row.appendChild(dlA); row.appendChild(vc); list.appendChild(row);
     });
     if(!list.children.length) list.appendChild(mk('div','font-size:12.5px;color:#8a7a63;padding:8px','مفيش نتايج. جرّبي كلمة تانية.'));
   }
