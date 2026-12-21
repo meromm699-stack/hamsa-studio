@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-20-b102">
+<meta name="app-version" content="2026-12-21-b103">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -10707,5 +10707,156 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   window.__rlMoved=moved;
 })();
 </script>
-<style>#rlMore:not([open])>*:not(summary){display:none!important}</style></body>
+<style>#rlMore:not([open])>*:not(summary){display:none!important}</style>
+<style id="hmBigChatCss">
+.rl-chat.big{padding:14px}
+.rl-chat.big .bc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rl-chat.big .bc-head b{font-size:16px}
+.rl-chat.big .bc-fold{background:#F3E9D2!important;color:#204557!important;padding:7px 12px!important;font-size:13px;border-radius:999px!important}
+.rl-chat.big .bc-models{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.rl-chat.big .bc-model{background:#FFFDF7!important;color:#204557!important;border:1.5px solid #E6D9C3!important;border-radius:12px!important;padding:8px 2px!important;font-size:13px;line-height:1.35}
+.rl-chat.big .bc-model small{display:block;font-size:9.5px;font-weight:600;opacity:.65;direction:ltr}
+.rl-chat.big .bc-model.on{background:#204557!important;color:#FFFDF7!important;border-color:#204557!important}
+.rl-chat.big .bc-log{margin-top:10px;max-height:340px;min-height:150px;overflow-y:auto;background:#FBF6EC;border:1px solid #E6D9C3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.rl-chat.big .bc-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.rl-chat.big .bc-msg.me{align-self:flex-start;background:#204557;color:#FFFDF7;border-bottom-left-radius:4px}
+.rl-chat.big .bc-msg.ai{align-self:flex-end;background:#FFFDF7;color:#204557;border:1px solid #E6D9C3;border-bottom-right-radius:4px}
+.rl-chat.big .bc-msg.typing{opacity:.65;font-size:13px}
+.rl-chat.big .bc-empty{color:#7a6a52;font-size:14px;line-height:1.8;text-align:center;margin:auto}
+.rl-chat.big .bc-attach{display:none;align-items:center;gap:8px;margin-top:8px;background:#FBF6EC;border:1px solid #E6D9C3;border-radius:12px;padding:7px 9px;font-size:13px;color:#204557}
+.rl-chat.big .bc-attach img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+.rl-chat.big .bc-attach button{margin-inline-start:auto;background:#F3E9D2!important;color:#204557!important;padding:6px 10px!important;border-radius:999px!important;font-size:12px}
+.rl-chat.big .bc-in{display:flex;gap:7px;margin-top:9px;align-items:stretch}
+.rl-chat.big .bc-in textarea{flex:1;min-width:0;font:inherit;font-size:16px;line-height:1.6;padding:12px;border-radius:13px;border:1.5px solid #E6D9C3;background:#FFFDF7;color:#204557;resize:vertical;min-height:56px;box-sizing:border-box}
+.rl-chat.big .bc-send{font-size:16px;padding:0 18px!important;border-radius:13px!important}
+.rl-chat.big .bc-cam{background:#F3E9D2!important;color:#204557!important;font-size:20px;padding:0 13px!important;border-radius:13px!important}
+.rl-chat.big .bc-tools{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.rl-chat.big .bc-tools button{background:#FFFDF7!important;color:#204557!important;border:1.5px solid #E6D9C3!important;border-radius:999px!important;padding:9px 14px!important;font-size:13.5px}
+.rl-chat.big.folded .bc-body{display:none}
+@media(max-width:420px){.rl-chat.big .bc-models{grid-template-columns:repeat(2,1fr)}.rl-chat.big .bc-log{max-height:300px}}
+</style>
+<script>
+/* b103: محادثة ChatGPT كبيرة على شاشة الريل — نفس وصلة الدردشة الشغالة ونفس النماذج حرفيًا، من غير أي رابط جديد */
+(function(){
+  function $(id){return document.getElementById(id)}
+  var box=document.querySelector('.rl-chat');
+  var modelEl=$('st-chat-model'), chatIn=$('st-chat-input'), chatSend=$('st-chat-send');
+  if(!box||!modelEl||!chatIn||!chatSend) return;
+  var MODELS=[
+    {id:'gpt-6.3-astra',label:'⭐ الأقوى'},
+    {id:'gpt-6.2-sol',label:'المتوازن'},
+    {id:'gpt-6.1-terra',label:'السريع'},
+    {id:'gpt-6-luna',label:'الأرخص'}
+  ];
+  box.classList.add('big'); box.id='rlBigChat';
+  box.innerHTML=
+    '<div class="bc-head"><b>💬 محادثة ChatGPT</b><button type="button" class="bc-fold" id="bcFold">صغّريها ▴</button></div>'
+    +'<div class="bc-body">'
+    +'<div class="bc-models" id="bcModels"></div>'
+    +'<div class="bc-log" id="bcLog"><div class="bc-empty">اكتبي تحت واتكلمي معاه هنا على طول 🤍<br>المحادثة بتفضل محفوظة.</div></div>'
+    +'<div class="bc-attach" id="bcAttach"><img id="bcAttachImg" alt=""><span id="bcAttachName">صورة جاهزة تتبعت</span><button type="button" id="bcAttachX">شيليها ✕</button></div>'
+    +'<div class="bc-in"><button type="button" class="bc-cam" id="bcCam" title="ارفعي صورة" aria-label="ارفعي صورة">📷</button>'
+    +'<textarea id="stChatIn" rows="2" placeholder="اكتبي كلامك هنا…"></textarea>'
+    +'<button type="button" class="bc-send" id="stChatGo">إرسال</button></div>'
+    +'<div class="bc-tools"><button type="button" id="bcImgPrompt">🎨 اكتبلي وصف صورة</button></div>'
+    +'<div class="in"><input id="stHadIn" type="text" placeholder="اكتبي حديث عاوزة تراجعيه…"><button type="button" id="stHadGo">راجعي الحديث</button></div>'
+    +'<div class="rl-note">راجعي أي رد قبل ما تحطيه في الريل.</div>'
+    +'</div>';
+  /* النماذج: نفس قايمة تبويب الدردشة، والاختيار بيتنقل لها حرفيًا */
+  var modelsBox=$('bcModels');
+  MODELS.forEach(function(m){
+    var b=document.createElement('button'); b.type='button'; b.className='bc-model'; b.dataset.model=m.id;
+    b.innerHTML=m.label+'<small>'+m.id+'</small>';
+    b.onclick=function(){ modelEl.value=m.id; modelEl.dispatchEvent(new Event('change',{bubbles:true})); syncModels(); };
+    modelsBox.appendChild(b);
+  });
+  function syncModels(){
+    Array.prototype.forEach.call(modelsBox.children,function(b){ b.classList.toggle('on',b.dataset.model===modelEl.value); });
+  }
+  modelEl.addEventListener('change',syncModels); syncModels();
+  /* طيّ المحادثة */
+  var fold=$('bcFold');
+  try{ if(localStorage.getItem('hmBigChatFold')==='1'){box.classList.add('folded');fold.textContent='افتحيها ▾';} }catch(e){}
+  fold.onclick=function(){
+    var f=box.classList.toggle('folded');
+    fold.textContent=f?'افتحيها ▾':'صغّريها ▴';
+    try{localStorage.setItem('hmBigChatFold',f?'1':'0')}catch(e){}
+  };
+  /* سجل الرسايل: من نفس محادثة تبويب الدردشة المحفوظة */
+  var log=$('bcLog'), lastSig='';
+  function render(){
+    var msgs=[];
+    try{
+      var d=JSON.parse(localStorage.getItem('studio.chat.v2')||'null');
+      if(d&&Array.isArray(d.topics)){
+        var cur=null;
+        d.topics.forEach(function(tp){ if(tp.id===d.current) cur=tp; });
+        if(!cur&&d.topics.length) cur=d.topics[0];
+        if(cur&&Array.isArray(cur.msgs)) msgs=cur.msgs;
+      }
+    }catch(e){}
+    var typing=!!document.querySelector('#st-chat-log .st-typing');
+    var sig=msgs.length+'|'+(msgs.length?msgs[msgs.length-1].content.length:0)+'|'+typing;
+    if(sig===lastSig) return; lastSig=sig;
+    log.innerHTML='';
+    if(!msgs.length){
+      var em=document.createElement('div'); em.className='bc-empty';
+      em.innerHTML='اكتبي تحت واتكلمي معاه هنا على طول 🤍<br>المحادثة بتفضل محفوظة.';
+      log.appendChild(em);
+    }
+    msgs.forEach(function(m){
+      var d=document.createElement('div');
+      d.className='bc-msg '+(m.role==='user'?'me':'ai');
+      d.textContent=String(m.content||'')+(m.img?'  📷':'');
+      log.appendChild(d);
+    });
+    if(typing){
+      var tp=document.createElement('div'); tp.className='bc-msg ai typing'; tp.textContent='بيكتب…';
+      log.appendChild(tp);
+    }
+    log.scrollTop=log.scrollHeight;
+  }
+  render(); setInterval(render,700);
+  /* رفع صورة: نفس زرار وملف تبويب الدردشة الشغال */
+  var attachBox=$('bcAttach'), attachImg=$('bcAttachImg'), attachName=$('bcAttachName');
+  function syncAttach(){
+    var src=$('st-chat-attach'), img=$('st-chat-attach-img'), name=$('st-chat-attach-name');
+    var on=src&&src.style.display!=='none'&&img&&img.getAttribute('src');
+    attachBox.style.display=on?'flex':'none';
+    if(on){ attachImg.src=img.getAttribute('src'); attachName.textContent=(name&&name.textContent)||'صورة جاهزة تتبعت'; }
+  }
+  setInterval(syncAttach,600);
+  $('bcCam').onclick=function(){ var c=$('st-chat-cam')||$('st-chat-file'); if(c)c.click(); };
+  $('bcAttachX').onclick=function(){ var x=$('st-chat-attach-x'); if(x)x.click(); setTimeout(syncAttach,150); };
+  /* الإرسال: نفس خانة وزرار تبويب الدردشة، بس من غير ما نسيب شاشة الريل */
+  function sendText(text){
+    chatIn.value=text;
+    chatIn.dispatchEvent(new Event('input',{bubbles:true}));
+    chatSend.click();
+    setTimeout(render,250);
+  }
+  function hasAttach(){ return attachBox.style.display==='flex'; }
+  $('stChatGo').onclick=function(){
+    var v=$('stChatIn').value.trim();
+    if(!v&&!hasAttach()){ $('stChatIn').focus(); return; }
+    $('stChatIn').value='';
+    sendText(v);
+  };
+  $('stChatIn').addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); $('stChatGo').click(); }
+  });
+  $('bcImgPrompt').onclick=function(){
+    var v=$('stChatIn').value.trim();
+    if(!v){ $('stChatIn').placeholder='اكتبي فكرة الصورة الأول، وبعدين دوسي «اكتبلي وصف صورة»…'; $('stChatIn').focus(); return; }
+    $('stChatIn').value='';
+    sendText('اكتبلي وصف صورة (prompt) جاهز للنسخ بالإنجليزي عشان أعمل بيه صورة، وصف دقيق ومفصل: الشكل، الألوان، الإضاءة، الجو العام، والمقاس الطولي 9:16، من غير أي كتابة جوه الصورة، ومن غير وجوه. وبعده اكتب سطرين بالعربي يشرحوا الصورة هتطلع إزاي. فكرة الصورة: '+v);
+  };
+  $('stHadGo').onclick=function(){
+    var h=$('stHadIn').value.trim(); if(!h){ $('stHadIn').focus(); return; }
+    $('stHadIn').value='';
+    sendText('راجعي الحديث ده ورتّبي الرد: ١) نص الحديث ٢) المصدر والتخريج ٣) الدرجة ٤) الترجمة الإنجليزية ٥) ملحوظة. لو مش متأكدة من المصدر أو الدرجة اكتبي «محتاج مراجعة مصدر» وما تقدّميهوش كمؤكد. الحديث: '+h);
+  };
+})();
+</script>
+</body>
 </html>
