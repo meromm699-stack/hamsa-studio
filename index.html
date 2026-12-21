@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-21-b103">
+<meta name="app-version" content="2026-12-21-b104">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -10640,6 +10640,39 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   }
   $('stChatGo').onclick=function(){askChat($('stChatIn').value.trim())};
   $('stChatIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('stChatGo').click()});
+
+  /* b104: توليد صورة من المحادثة — وصلة جديدة واحدة على سيرفرها */
+  $('bcGenImg').onclick=function(){
+    var v=$('stChatIn').value.trim();
+    if(!v){ $('stChatIn').placeholder='اكتبي فكرة الصورة الأول، وبعدين دوسي «اعملي صورة»…'; $('stChatIn').focus(); return; }
+    $('stChatIn').value='';
+    var log=$('bcLog'); var empty=log.querySelector('.bc-empty'); if(empty)empty.remove();
+    function bubble(cls,html){var d=document.createElement('div');d.className='bc-msg '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+    bubble('me','🎨 '+v.replace(/</g,'&lt;'));
+    var wait=bubble('ai','برسم الصورة… استني شوية 🎨');
+    var btn=$('bcGenImg'); btn.disabled=true;
+    fetch('https://server10.ahmedelserafy.com/webhook/f48a26ad-9c88-4836-8581-e64c2c9337c1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:v,size:'1024x1536'})})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      btn.disabled=false;
+      if(!j||!j.ok||!j.image){ wait.textContent=(j&&j.error)||'الصورة ما اتعملتش، جرّبي تاني.'; return; }
+      wait.innerHTML='<img src="'+j.image+'" alt="صورة مولّدة" style="max-width:100%;border-radius:12px;display:block">'
+        +'<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">'
+        +'<a href="'+j.image+'" download="hamsa-image.png" style="flex:1;text-align:center;padding:10px;border-radius:11px;background:#204557;color:#FFFDF7;font-weight:800;text-decoration:none">نزّليها ⬇</a>'
+        +'<button type="button" class="bc-use-bg" style="flex:1;padding:10px;border-radius:11px;border:1px solid #E6D9C3;background:#FFFDF7;color:#204557;font-weight:800;cursor:pointer">استخدميها خلفية للريل</button></div>';
+      log.scrollTop=log.scrollHeight;
+      wait.querySelector('.bc-use-bg').onclick=function(){
+        fetch(j.image).then(function(r){return r.blob()}).then(function(b){
+          var f=new File([b],'hamsa-image.png',{type:'image/png'});
+          var inp=$('rl-bg'); if(!inp)return;
+          var dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files;
+          inp.dispatchEvent(new Event('change',{bubbles:true}));
+          bubble('ai','حطيتها خلفية للريل 🤍 شوفي المعاينة تحت.');
+        });
+      };
+    })
+    .catch(function(){ btn.disabled=false; wait.textContent='توليد الصورة مش بيرد دلوقتي، جرّبي بعد شوية.'; });
+  };
   $('stHadGo').onclick=function(){var h=$('stHadIn').value.trim(); if(!h){note('اكتبي الحديث الأول 🤍');return;}
     askChat('راجعي الحديث ده ورتّبي الرد: ١) نص الحديث ٢) المصدر والتخريج ٣) الدرجة ٤) الترجمة الإنجليزية ٥) ملحوظة. لو مش متأكدة من المصدر أو الدرجة اكتبي «محتاج مراجعة مصدر» وما تقدّميهوش كمؤكد. الحديث: '+h);};
   /* التوقيع ونهاية الريل */
@@ -10736,7 +10769,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
 @media(max-width:420px){.rl-chat.big .bc-models{grid-template-columns:repeat(2,1fr)}.rl-chat.big .bc-log{max-height:300px}}
 </style>
 <script>
-/* b103: محادثة ChatGPT كبيرة على شاشة الريل — نفس وصلة الدردشة الشغالة ونفس النماذج حرفيًا، من غير أي رابط جديد */
+/* b104: محادثة ChatGPT كبيرة على شاشة الريل — نفس وصلة الدردشة الشغالة ونفس النماذج حرفيًا، من غير أي رابط جديد */
 (function(){
   function $(id){return document.getElementById(id)}
   var box=document.querySelector('.rl-chat');
@@ -10758,7 +10791,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     +'<div class="bc-in"><button type="button" class="bc-cam" id="bcCam" title="ارفعي صورة" aria-label="ارفعي صورة">📷</button>'
     +'<textarea id="stChatIn" rows="2" placeholder="اكتبي كلامك هنا…"></textarea>'
     +'<button type="button" class="bc-send" id="stChatGo">إرسال</button></div>'
-    +'<div class="bc-tools"><button type="button" id="bcImgPrompt">🎨 اكتبلي وصف صورة</button></div>'
+    +'<div class="bc-tools"><button type="button" id="bcGenImg">🎨 اعملي صورة</button><button type="button" id="bcImgPrompt">اكتبلي وصف صورة</button></div>'
     +'<div class="in"><input id="stHadIn" type="text" placeholder="اكتبي حديث عاوزة تراجعيه…"><button type="button" id="stHadGo">راجعي الحديث</button></div>'
     +'<div class="rl-note">راجعي أي رد قبل ما تحطيه في الريل.</div>'
     +'</div>';
