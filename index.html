@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-20-b100">
+<meta name="app-version" content="2026-12-20-b102">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -8624,7 +8624,7 @@ function scMishkat(c,t,total,st){
   })();
 
   window.reelTranscribe=function(){
-    if(window.__TR_DOWN_UNTIL&&Date.now()<window.__TR_DOWN_UNTIL){
+    if(window.__TR_DOWN_UNTIL&&Date.now()<window.__TR_DOWN_UNTIL&&!window.__TR_RETRY){
       return Promise.reject(new Error('خدمة التفريغ واقفة دلوقتي'));
     }
     var box=$('rl-subs'), inp=$('rl-audio');
@@ -8632,7 +8632,10 @@ function scMishkat(c,t,total,st){
     if(!f) return Promise.reject(new Error('مفيش صوت'));
     var url=window.__TR_URL||'https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
     var fd=new FormData(); fd.append('file',f, f.name||'voice.m4a');
-    return fetch(url,{method:'POST',body:fd})
+    var ctl=window.AbortController?new AbortController():null;
+    var opts={method:'POST',body:fd}; if(ctl) opts.signal=ctl.signal;
+    var timer=ctl?setTimeout(function(){try{ctl.abort()}catch(e){}},75000):null;
+    return fetch(url,opts).then(function(r){ if(timer)clearTimeout(timer); return r; },function(e){ if(timer)clearTimeout(timer); if(e&&e.name==='AbortError'){ var er=new Error('التفريغ أخد وقت طويل وما ردش'); er.status=0; throw er; } throw e; })
       .then(function(r){
         if(!r.ok){
           return r.text().then(function(t){
@@ -8727,7 +8730,7 @@ function scMishkat(c,t,total,st){
       'معايير الهوك (اقتراحين، أول ٣ ثواني، جملة تُقال): ٦-١٠ كلمات، توقف الإصبع: سؤال أو مفاجأة أو وعد محدد. ممنوع الكليشيهات زي «حين يبحث القلب…»، وممنوع مبالغة أو وعد كاذب.',
       'معايير النيش: تصنيف محدد + الجمهور + المشكلة اللي الريل بيحلها. مثال: «ريلز قرآنية قصيرة للمرأة العاملة — طمأنينة في ١٥ ثانية». ممنوع كلمة واحدة عامة.',
       'قواعد عامة: ممنوع تكرار نفس الكلمة المفتاحية في العنوان والهوك والنيش. الاقتباس من كلام الفويس نفسه بالحرف (أو نص الآية الصح بالتشكيل لو قرآن)، من غير اسم قارئ ولا سورة ولا رقم آية، ومن غير تفسير ولا وعظ. لو الكلام قرآن: العنوان والهوك ميجوزوش يغيروا معنى الآية ولا يضيفوا وعد ديني مش موجود.',
-      'الهاشتاجات ٣-٤، كل واحد يبدأ بـ#، ولازم يشمل #همسة_طمأنينة، والباقي من: #القرآن_الكريم #آيات_قرآنية #أدعية #ذكر #سكينة #طمأنينة_القلب.',
+      'الوصف الاحترافي (description): سطرين قصيرين يطمنوا اللي قلبه ضايق، آخرهم دعوة بسيطة يبعت الريل لحد محتاجه. الهاشتاجات ٣ بالظبط، كل واحد يبدأ بـ#، ولازم يشمل #همسة_طمأنينة، والباقي من: #القرآن_الكريم #آيات_قرآنية #أدعية #ذكر #سكينة #طمأنينة_القلب.',
       'رد بـJSON بس، من غير أي كلام قبله أو بعده:',
       '{"kind":"quran|dua|speech","titles":["...","...","..."],"quote":"...","hashtags":["#...","#..."],"hooks":["...","..."],"niche":"..."}'
     ].join('\n');
@@ -8831,10 +8834,11 @@ function scMishkat(c,t,total,st){
           else{
             tags=tags.filter(function(t){ return POOL.indexOf(t)>=0; });
             if(tags.indexOf('#همسة_طمأنينة')<0) tags.unshift('#همسة_طمأنينة');
-            tags=tags.filter(function(t,i){ return tags.indexOf(t)===i; }).slice(0,4);
+            tags=tags.filter(function(t,i){ return tags.indexOf(t)===i; }).slice(0,3);
           }
           if(!tags.length) tags=QURAN_TAGS.slice();
-          var capText='«'+quote+'» 🤍\n\n'+tags.join(' ');
+          var desc=String(d.description||'').replace(/\s+/g,' ').trim();
+          var capText=(desc?desc+'\n\n':'')+'«'+quote+'» 🤍\n\n'+tags.slice(0,3).join(' ');
           var ti=$('rl-title');
           if(ti){ ti.value=title; ti.dispatchEvent(new Event('input',{bubbles:true})); }
           var tg=$('rl-tags');
@@ -8904,8 +8908,6 @@ function scMishkat(c,t,total,st){
       });
       var inp=$('rl-audio');
       function auto(){
-        var cb=$('rl-cap');
-        if(cb&&String(cb.value||'').trim()) return;
         setTimeout(function(){
           var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
           if(!f) return;
@@ -10578,7 +10580,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
 })();
 </script>
 <script>
-/* ===== إضافة فوق الشغال (b98): خطوات بسيطة + توقيع + شات ظاهر — من غير لمس أي أداة أو وصلة ===== */
+/* ===== إضافة فوق الشغال (b100): خطوات بتعكس التوصيل التلقائي + توقيع + شات ظاهر — من غير لمس أي أداة أو وصلة ===== */
 (function(){
   function $(i){return document.getElementById(i)}
   var P=$('aiReel'); if(!P||$('rlSteps')) return;
@@ -10600,11 +10602,11 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   document.head.appendChild(css);
   var box=document.createElement('div'); box.className='rl-steps'; box.id='rlSteps';
   box.innerHTML='<h3>اعملي ريلك خطوة خطوة 🤍</h3>'
-  +'<p>ابدئي من فوق، وكل خطوة توصّلك للي بعدها. المكتبة والمزيل والاستوديو تطبيقات منفصلة، فالنقل بينهم مش تلقائي — بتنزّلي الصوت النضيف وترجعي ترفعيه هنا.</p>'
+  +'<p>اختاري ريل من المكتبة، والمزيل هيشيل الموسيقى بالوضع الخفيف ويرجع بيه لوحده، والاستوديو هيفرّغ الكلام ويجهز الهوك والوصف. ولو عندك صوت من عندك ارفعيه على طول.</p>'
   +'<div class="rl-big"><button type="button" id="stUp">🎧 ارفعي صوت من عندي</button><button type="button" id="stLib">📚 اختاري ريل من المكتبة</button></div>'
   +'<div class="rl-row">'
   +'<button type="button" id="stRem">٢ · شيلي الموسيقى — الوضع الخفيف</button>'
-  +'<button type="button" id="stClean">٣ · ارفعي الصوت النضيف</button>'
+  +'<button type="button" id="stClean">٣ · الصوت النضيف بيوصل لوحده</button>'
   +'<button type="button" id="stTrans">٤ · فرّغي الكلام</button>'
   +'<button type="button" id="stTpl">٥ · اختاري قالب</button>'
   +'<button type="button" id="stCap">٦ · جهزي الوصف والهوك</button>'
@@ -10618,15 +10620,17 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   function mark(id){['stRem','stClean','stTrans','stTpl','stCap','stMake'].forEach(function(x){var e=$(x); if(e)e.classList.toggle('on',x===id)})}
   function scrollToEl(el){if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
   $('stUp').onclick=function(){mark('stTrans');var a=$('rl-audio'); if(a)a.click();};
-  $('stLib').onclick=function(){mark('stRem');var l=$('rlLibLink'); if(l)l.click(); note('اختاري الريل، وبعدها شيلي الموسيقى بالوضع الخفيف وارجعي ارفعي الصوت النضيف هنا.');};
-  $('stRem').onclick=function(){mark('stClean');window.open('https://meromm699-stack.github.io/hamsat-vocal/','_blank');note('اختاري «الوضع الخفيف» في المزيل، نزّلي الصوت النضيف، وارجعي ارفعيه هنا.');};
-  $('stClean').onclick=function(){mark('stTrans');var a=$('rl-audio'); if(a)a.click();};
+  $('stLib').onclick=function(){mark('stRem');note('اختاري الريل، والمزيل هيشيل الموسيقى بالوضع الخفيف ويرجع بيه لوحده ويفرّغ ويجهز الريل.');location.href='https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels';};
+  $('stRem').onclick=function(){mark('stClean');note('المزيل هيشيل الموسيقى بالوضع الخفيف، وبعد التنضيف هيرجع بيكي للاستوديو لوحده.');location.href='https://meromm699-stack.github.io/hamsat-vocal/?back=studio';};
+  $('stClean').onclick=function(){if(window.__handoffFile){mark('stTpl');note('الصوت النضيف وصل لوحده، والتفريغ والهوك والوصف بيجهزوا. اختاري قالب.');scrollToEl($('rlStyles')||$('rl-style'));}else{mark('stRem');note('الصوت النضيف بيوصل لوحده بعد ما المزيل يخلص، من غير تنزيل ولا رفع.');}};
   $('stTrans').onclick=function(){mark('stTpl');var b=$('rl-subs-auto'); if(b){scrollToEl(b);b.click();} };
   $('stTpl').onclick=function(){mark('stCap');scrollToEl($('rlStyles')||$('rl-style'));note('المعاينة الحية باينة وبتتحرك، وأي قالب تدوسيه بيبان عليها فورًا.');};
   $('stCap').onclick=function(){mark('stMake');var a=$('rl-audio');var has=(a&&a.files&&a.files[0])||window.__handoffFile;
     if(!has){note('ارفعي الصوت الأول، وبعدها الهوك والنيش والوصف والهاشتاجات بيتكتبوا لوحدهم من الفويس.');scrollToEl($('rlAiBox'));return;}
     var g=$('rlAiGo'); if(g){scrollToEl($('rlAiBox'));g.click();}};
   $('stMake').onclick=function(){scrollToEl($('rl-go'));};
+  var gotWait=setInterval(function(){if(window.__handoffFile){clearInterval(gotWait);mark('stTpl');note('الصوت النضيف وصل لوحده، والتفريغ والهوك والوصف بيجهزوا. اختاري قالب وبعدها اعملي الريل.');}},700);
+  setTimeout(function(){clearInterval(gotWait)},120000);
   function askChat(text){
     if(!text){note('اكتبي سؤالك الأول 🤍');return;}
     var tab=document.querySelector('[data-ai="chat"]'); if(tab)tab.click();
@@ -10659,5 +10663,49 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     setInterval(hs,1200);}
 })();
 </script>
-</body>
+
+<script>
+/* b101: ريل بسيط — اختيارات قليلة فوق، والباقي في «اختيارات زيادة» مقفولة، من غير حذف أي حاجة */
+(function(){
+  function el(id){return document.getElementById(id)}
+  var panel=el('aiReel'); if(!panel) return;
+  // زر إعادة محاولة التفريغ/الكتابة
+  var box=el('rlAiBox');
+  if(box&&!el('rlRetry')){
+    var rb=document.createElement('button'); rb.id='rlRetry'; rb.type='button'; rb.className='hm-btn';
+    rb.textContent='🔁 جرّبي التفريغ والوصف تاني'; rb.style.cssText='font-size:12.5px;padding:7px 11px;margin-top:8px';
+    rb.addEventListener('click',function(){ window.__TR_RETRY=true; window.__TR_DOWN_UNTIL=0;
+      var n=el('rlAiNote'); if(n)n.textContent='بجرّب تاني…';
+      if(window.__rlWriteFromVoice) window.__rlWriteFromVoice().catch(function(){}).then(function(){window.__TR_RETRY=false;});
+    });
+    box.appendChild(rb);
+  }
+  // نقل الاختيارات الكتير لتحت مقفولة
+  var det=document.createElement('details'); det.id='rlMore';
+  det.style.cssText='margin-top:14px;border:1px solid #E6D9C3;border-radius:14px;padding:10px 12px;background:#FFFDF7';
+  var sum=document.createElement('summary'); sum.textContent='اختيارات زيادة (مش لازم تفتحيها)';
+  sum.style.cssText='cursor:pointer;font-weight:800;color:#204557;font-size:13.5px'; det.appendChild(sum);
+  var ids=['rl-lib','rl-verse','rl-tags','rl-src','rl-tr','rl-subs','rl-subs-voice','rl-adv','rl-title','rlTitleChips','rlCapStyles','rlCapInfo','rlBgBtn','rl-hl','rl-lines','rl-style','rl-dur','rl-reel','rl-reel-go'];
+  var moved=[];
+  ids.forEach(function(id){ var n=el(id); if(!n) return;
+    var wrap=n;
+    // انقل اللابل اللي قبل العنصر معاه لو موجود
+    var prev=n.previousElementSibling;
+    if(prev&&(prev.tagName==='LABEL')){ det.appendChild(prev); }
+    if(n.parentNode&&n.parentNode!==panel&&n.parentNode.id!=='rlAiBox'&&n.id!=='rl-tr'){
+      // عناصر جوه حاويات صغيرة: انقل الحاوية
+      var par=n.parentNode;
+      if(par.children.length<=3 && par.id!=='aiReel'){ wrap=par; }
+    }
+    det.appendChild(wrap); moved.push(id);
+  });
+  // حط «اختيارات زيادة» قبل زرار اعملي الريل لو لقيناه، وإلا آخر البانل
+  var go=panel.querySelector('[id*="Go"],[id*="go"],button[type="submit"]');
+  var live=panel.querySelector('.rl-live-box');
+  if(live&&live.parentNode===panel) panel.insertBefore(det,live.nextSibling);
+  else panel.appendChild(det);
+  window.__rlMoved=moved;
+})();
+</script>
+<style>#rlMore:not([open])>*:not(summary){display:none!important}</style></body>
 </html>
