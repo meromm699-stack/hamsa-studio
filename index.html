@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-21-b105">
+<meta name="app-version" content="2026-12-22-b106">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -10955,6 +10955,182 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     /* لو اختارت أداة من جواه، القسم يفضل مفتوح عشان تشوف مكانها */
     tabs.addEventListener('click',function(){det.open=true;});
   }
+})();
+</script>
+
+<style id="hmSimple106Css">
+/* b106: تبسيط جذري — أول شاشة رفع صوت ومكتبة وملاحظة بس، والمحادثة كبيرة زي ما هي */
+details:not([open])>*:not(summary){display:none!important}
+.hm-head{padding:10px 0 2px!important}
+.hm-head .hm-sub{display:none!important}
+.hm-head .hm-mark{display:none!important}
+.hm-title{font-size:21px!important;margin:0!important}
+#aiTools>h2,#aiTools>p.hm-sub{display:none!important}
+#hmSimple106{background:linear-gradient(160deg,#FFFDF7,#FBF1DE);border:1px solid #E6D9C3;border-radius:20px;padding:18px 16px;margin:8px 0 14px;text-align:center}
+#hmSimple106 .hm-s-q{font-size:17px;font-weight:800;color:#204557;margin:0 0 14px}
+#hmSimple106 .hm-s-btn{display:block;width:100%;box-sizing:border-box;font:inherit;cursor:pointer;border:0;border-radius:16px;background:#204557;color:#FFFDF7;font-weight:800;font-size:18px;padding:18px 10px;margin:0 0 10px}
+#hmSimple106 .hm-s-btn.alt{background:#FFFDF7;color:#204557;border:1.5px solid #204557}
+#hmNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:13px;border-radius:13px;border:1.5px solid #E6D9C3;background:#FFFDF7;color:#204557;text-align:center}
+#hmStatus{display:none;font-size:14.5px;line-height:1.8;color:#204557;background:#FFFDF7;border:1px solid #E6D9C3;border-radius:13px;padding:10px 12px;margin-top:12px}
+#hmMake{display:none;margin-top:14px}
+#hmMake.on{display:block}
+#hmMake .rl-prev{display:flex;flex-direction:column;align-items:center;gap:6px}
+#hmMake #rlPrev{width:min(200px,54vw)!important;height:auto!important;border-radius:16px}
+#hmStripLabel{font-size:14px;font-weight:800;color:#204557;margin:14px 0 6px}
+#hmStrip{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 10px}
+#hmStrip #rlStyles{display:flex!important;gap:8px;margin:0!important}
+#hmStrip #rlStyles>*{flex:0 0 86px!important;min-width:86px}
+#hmStrip canvas,#hmStrip img{width:100%!important;height:auto!important}
+.hm-s-opt{display:flex;gap:8px;margin:4px 0 12px}
+.hm-s-opt button,.hm-s-opt a{flex:1;font:inherit;cursor:pointer;border-radius:13px;border:1.5px solid #E6D9C3;background:#FFFDF7;color:#204557;font-weight:700;font-size:13.5px;padding:12px 6px;text-decoration:none;text-align:center}
+#hmMake #rl-go{width:100%;font-size:19px!important;padding:17px 10px!important;border-radius:16px!important}
+#hmAllTools{margin:14px 0;border:1px solid #E6D9C3;border-radius:16px;padding:12px;background:#FFFDF7}
+#hmAllTools>summary{cursor:pointer;font-weight:800;color:#204557;font-size:15px;padding:4px 0}
+</style>
+<script>
+/* b106: شاشة بسيطة — ارفعي الصوت أو اختاري من المكتبة، والباقي تلقائي.
+   المحادثة الكبيرة زي ما هي بالحرف، وكل الأدوات والاختيارات مقفولة تحت من غير حذف. */
+(function(){
+  function $(id){return document.getElementById(id)}
+  var inner=document.querySelector('.hm-inner'), tools=$('aiTools');
+  if(!inner||!tools||$('hmSimple106')) return;
+
+  var box=document.createElement('div'); box.id='hmSimple106';
+  box.innerHTML='<p class="hm-s-q">اعملي ريلك 🤍</p>'
+    +'<button type="button" class="hm-s-btn" id="hmUp">🎧 ارفعي الصوت</button>'
+    +'<button type="button" class="hm-s-btn alt" id="hmLib">📚 اختاري ريل من المكتبة</button>'
+    +'<input id="hmNote" type="text" placeholder="ملاحظة بسيطة لو حابة">'
+    +'<div id="hmStatus"></div>'
+    +'<div id="hmMake"></div>';
+  inner.insertBefore(box,tools);
+
+  var status=$('hmStatus'), make=$('hmMake');
+  function say(t){ if(t){status.textContent=t;status.style.display='block';} else status.style.display='none'; }
+
+  /* نقل المعاينة والقوالب وزرار الريل ونتيجته لمنطقة «اعملي الريل» البسيطة */
+  var prev=document.querySelector('.rl-prev');
+  if(prev) make.appendChild(prev);
+  var stripLabel=document.createElement('div'); stripLabel.id='hmStripLabel';
+  stripLabel.textContent='اختاري القالب بس 🎨'; make.appendChild(stripLabel);
+  var strip=document.createElement('div'); strip.id='hmStrip'; make.appendChild(strip);
+  var styles=$('rlStyles'); if(styles) strip.appendChild(styles);
+  var opt=document.createElement('div'); opt.className='hm-s-opt';
+  var bgBtn=$('rlBgBtn');
+  if(bgBtn){ bgBtn.textContent='🖼️ صورة أو فيديو من عندي'; opt.appendChild(bgBtn); }
+  var rem=document.createElement('a'); rem.id='hmRemOpt';
+  rem.textContent='شيلي الموسيقى (اختياري)';
+  rem.href='https://meromm699-stack.github.io/hamsat-vocal/?back=studio';
+  opt.appendChild(rem); make.appendChild(opt);
+  ['rl-go','rlProg','rlLoad','rlErr','rlRes'].forEach(function(id){ var n=$(id); if(n) make.appendChild(n); });
+  var handoff=$('rlHandoff'); if(handoff) box.insertBefore(handoff,make);
+
+  /* المحادثة الكبيرة زي ما هي بالحرف: تتنقل بس تحت الشاشة البسيطة، كبيرة وباينة */
+  var chat=$('rlBigChat');
+  if(chat) inner.insertBefore(chat,tools);
+
+  /* كل الباقي مقفول تحت */
+  var all=document.createElement('details'); all.id='hmAllTools';
+  var sum=document.createElement('summary');
+  sum.textContent='🧰 كل الأدوات والاختيارات (مش لازم تفتحيها)';
+  all.appendChild(sum);
+  inner.insertBefore(all,tools);
+  all.appendChild(tools);
+  /* لو اختارت أداة من التبويبات وهي جوه، القسم يفضل مفتوح عشان تشوفها */
+  all.addEventListener('toggle',function(){ if(all.open){ var d=$('hmMoreTools'); if(d)d.open=true; } });
+  var tabs=document.querySelector('.hm-tabs');
+  if(tabs) tabs.addEventListener('click',function(){ all.open=true; var d=$('hmMoreTools'); if(d)d.open=true; });
+
+  /* الملاحظة: تتحفظ وتظهر سطر في الريل لو خانة السطرين فاضية */
+  var note=$('hmNote');
+  try{ note.value=localStorage.getItem('hmSimpleNote')||''; }catch(e){}
+  note.addEventListener('input',function(){
+    try{localStorage.setItem('hmSimpleNote',note.value)}catch(e){}
+    var lines=$('rl-lines');
+    if(lines && !lines.value.trim() && note.value.trim()){
+      lines.value=note.value.trim();
+      lines.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+  });
+
+  $('hmUp').onclick=function(){ var a=$('rl-audio'); if(a)a.click(); };
+  $('hmLib').onclick=function(){
+    say('اختاري الريل من المكتبة، ولو حابة شيلي الموسيقى هناك، وبعدها هترجعي هنا نعمل الفيديو 🤍');
+    location.href='https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels';
+  };
+
+  /* مطابقة الآية المتفرّغة مع مكتبة الآيات الموثوقة: لو تطابقت تتملى السورة والترجمة،
+     ولو مش متأكدين ما نكتبش حاجة غلط */
+  function norm(t){return String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[^\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim();}
+  var matched=false;
+  function tryMatchVerse(){
+    if(matched) return;
+    var src=$('rl-src'); if(src&&src.value.trim()){matched=true;return;}
+    var subs=norm(($('rl-subs')||{}).value), verse=norm(($('rl-verse')||{}).value);
+    var text=subs||verse; if(text.length<12) return;
+    var sel=$('rl-lib'); if(!sel) return;
+    for(var i=0;i<sel.options.length;i++){
+      var o=sel.options[i]; if(!o.value) continue;
+      var ot=norm(String(o.textContent).split('·').pop());
+      /* نص الآية جوه عنوان الاختيار: نطابق أطول جزء عربي */
+      var parts=ot.split(' ').filter(function(w){return w.length>2});
+      if(parts.length<3) continue;
+      var hit=0; parts.forEach(function(w){ if(text.indexOf(w)>=0) hit++; });
+      if(hit>=Math.max(3,Math.ceil(parts.length*0.8))){
+        sel.value=o.value;
+        sel.dispatchEvent(new Event('change',{bubbles:true}));
+        matched=true;
+        var tr=$('rl-tr'); if(tr&&!tr.checked){tr.checked=true;tr.dispatchEvent(new Event('change',{bubbles:true}));}
+        return;
+      }
+    }
+  }
+  /* الترجمة من المصدر الموثوق تظهر افتراضيًا لما الآية معروفة */
+  var tr0=$('rl-tr'); if(tr0&&!tr0.checked){tr0.checked=true;}
+
+  /* وصول الصوت: معاينة + قالب + زرار واحد، والتفريغ والهوك والوصف تلقائي */
+  var audioSeen=false, transcribeTried=false;
+  function hasAudio(){
+    var a=$('rl-audio');
+    return !!((a&&a.files&&a.files[0])||window.__handoffFile);
+  }
+  function onAudio(){
+    if(audioSeen) return; audioSeen=true;
+    make.classList.add('on');
+    say('الصوت وصل 🤍 بيفرّغ الكلام وبيجهز الهوك والوصف…');
+    setTimeout(function(){
+      var subs=($('rl-subs')||{}).value||'';
+      var noteEl=$('rlAiNote'), busy=noteEl&&/بيفرّغ|بيكتب|بيجهز/.test(noteEl.textContent||'');
+      if(!subs.trim()&&!busy&&!transcribeTried){
+        transcribeTried=true;
+        var b=$('rl-subs-auto'); if(b)b.click();
+      }
+    },2500);
+  }
+  var audioInp=$('rl-audio');
+  if(audioInp) audioInp.addEventListener('change',function(){
+    audioSeen=false; transcribeTried=false; matched=false; onAudio();
+  });
+  setInterval(function(){
+    if(hasAudio()&&!audioSeen) onAudio();
+    if(!audioSeen) return;
+    tryMatchVerse();
+    var vEl=$('rl-verse'), sEl=$('rl-subs');
+    if(vEl&&sEl&&!vEl.value.trim()&&sEl.value.trim()){
+      vEl.value=sEl.value.trim().split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,3).join(' ');
+      vEl.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    var subs=(($('rl-subs')||{}).value||'').trim();
+    var cap=(($('rl-cap')||{}).value||'').trim();
+    var hook=(($('rl-hook')||{}).value||'').trim();
+    var err=(($('rlErr')||{}).textContent||'').trim();
+    if(err && /التفريغ/.test(err)) say('التفريغ مش متاح دلوقتي. اكتبي الكلام في «كل الأدوات والاختيارات» تحت، أو جرّبي تاني بعد شوية.');
+    else if(subs&&(cap||hook)) say('جاهز 🤍 اختاري القالب ودوسي «اعملي الريل». الكلام والعنوان والوصف اتجهزوا لوحدهم.');
+    else if(subs) say('اتفرّغ الكلام 🤍 بيجهز الهوك والوصف بشكل احترافي…');
+    else say('الصوت وصل 🤍 بيفرّغ الكلام وبيجهز الهوك والوصف…');
+  },900);
+  if(hasAudio()) onAudio();
 })();
 </script>
 </body>
