@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-21-b104">
+<meta name="app-version" content="2026-12-21-b105">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -529,6 +529,11 @@ body{
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <a id="rlLibBtn" class="hm-btn" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 200px">🎧 المكتبة — اختاري ريل ونضّفيه</a>
         <button id="rlLastBtn" class="hm-btn" type="button" style="display:none;flex:1 1 150px">↩ آخر صوت نضيف</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
+        <b style="font-size:13px;color:#204557">جودة الفيديو:</b>
+        <button type="button" id="rlQlight" class="hm-btn" style="font-size:13px;padding:8px 14px">خفيف — حجم صغير (الأفضل للموبايل)</button>
+        <button type="button" id="rlQhigh" class="hm-btn" style="font-size:13px;padding:8px 14px">عالي — حجم أكبر</button>
       </div>
       <button id="rl-go" class="hm-btn hm-btn-primary hm-btn-wide" type="button" style="margin-top:10px">اعملي الريل</button>
       <div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
@@ -8110,6 +8115,7 @@ function scMishkat(c,t,total,st){
 
   function previewLoop(){
     if(!pctx)return;
+    if(window.__RL_EXPORTING){requestAnimationFrame(previewLoop);return;}
     try{
       var tl=currentTL();
       var t=((performance.now()-previewStart)/1000)%tl.total;
@@ -8119,12 +8125,14 @@ function scMishkat(c,t,total,st){
   }
   if(pctx)requestAnimationFrame(previewLoop);
 
+  window.__RL_QUALITY=(function(){try{return localStorage.getItem('hmRlQuality')||'light'}catch(e){return 'light'}})();
+  function rlBitrate(){ return window.__RL_QUALITY==='high'?6000000:2200000; }
   function pickMime(){
     var list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     for(var i=0;i<list.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(list[i]))return list[i]}
     return '';
   }
-  function fail(m){load.classList.remove('on');if(progEl)progEl.style.display='none';err.textContent=m;err.classList.add('on');go.disabled=false;go.textContent='اعملي الريل'}
+  function fail(m){window.__RL_EXPORTING=false;load.classList.remove('on');if(progEl)progEl.style.display='none';err.textContent=m;err.classList.add('on');go.disabled=false;go.textContent='اعملي الريل'}
 
   var cancelled=false,running=false;
   if(cancelEl)cancelEl.addEventListener('click',function(){cancelled=true;cancelEl.disabled=true;if(barEl)barEl.style.width='0%'});
@@ -8160,13 +8168,13 @@ function scMishkat(c,t,total,st){
     if(cancelEl)cancelEl.style.display='none';
     go.disabled=false;go.textContent='اعملي ريل تاني';
     window.__reelInfo={mime:meta.mime,bytes:blob.size,dur:Math.round(meta.T*100)/100,fps:FPS,frames:meta.frames,size:[W,H],scenes:meta.tl.scenes.length,engine:meta.engine||'',codec:meta.codec||'',audioCodec:meta.audio||'',timeline:meta.tl.scenes.map(function(s){return{k:s.k,start:Math.round(s.start*100)/100,d:Math.round(s.d*100)/100}})};
-    running=false;
+    running=false;window.__RL_EXPORTING=false;
   }
   async function pickVideoCodec(){
     if(typeof VideoEncoder==='undefined')return null;
     var cands=['avc1.640028','avc1.4D401F','avc1.42E01E','avc1.42E01F'];
     for(var i=0;i<cands.length;i++){
-      try{ var s=await VideoEncoder.isConfigSupported({codec:cands[i],width:W,height:H,bitrate:9000000,framerate:FPS});
+      try{ var s=await VideoEncoder.isConfigSupported({codec:cands[i],width:W,height:H,bitrate:rlBitrate(),framerate:FPS});
         if(s&&s.supported)return cands[i];
       }catch(e){}
     }
@@ -8247,7 +8255,7 @@ function scMishkat(c,t,total,st){
     if(acfg)await encodeAudioTrack(muxer,ab,acfg,T);
     var encErr=null;
     var enc=new VideoEncoder({output:function(chunk,meta){try{muxer.addVideoChunk(chunk,meta)}catch(e){encErr=e}},error:function(e){encErr=e}});
-    enc.configure({codec:codec,width:W,height:H,bitrate:9000000,framerate:FPS,latencyMode:'quality'});
+    enc.configure({codec:codec,width:W,height:H,bitrate:rlBitrate(),framerate:FPS,latencyMode:(window.__RL_QUALITY==='high'?'quality':'realtime')});
     var frames=Math.round(T*FPS),keyInt=FPS*2;
     for(var i=0;i<frames;i++){
       if(cancelled)break;
@@ -8257,8 +8265,8 @@ function scMishkat(c,t,total,st){
       var vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
       enc.encode(vf,{keyFrame:i%keyInt===0});
       vf.close();
-      if(enc.encodeQueueSize>6)await new Promise(function(r){setTimeout(r,0)});
-      if(barEl&&i%2===0)barEl.style.width=Math.round(100*(i+1)/frames)+'%';
+      while(enc.encodeQueueSize>4&&!cancelled)await new Promise(function(r){setTimeout(r,8)});
+      if(i%6===0){var _pct=Math.round(100*(i+1)/frames); if(barEl)barEl.style.width=_pct+'%'; go.textContent='بيتعمل الريل… '+_pct+'٪'; watchdogPing();}
       if(i%12===0)await new Promise(function(r){requestAnimationFrame(function(){r()})});
     }
     await enc.flush();enc.close();
@@ -8305,7 +8313,7 @@ function scMishkat(c,t,total,st){
     err.classList.remove('on');res.classList.remove('on');
     var _af0=((($('rl-audio')||{}).files||[])[0])||window.__handoffFile||null;
     if(!$('rl-verse').value.trim() && !_af0 && !($('rl-subs')&&$('rl-subs').value.trim())){return fail('ارفعي تسجيلك الصوتي الأول، أو اكتبي الكلام اللي في الصوت في خانة «الآية».')}
-    running=true;cancelled=false;try{watchdogStart();}catch(e){}
+    running=true;cancelled=false;window.__RL_EXPORTING=true;try{watchdogStart();}catch(e){}
     go.disabled=true;go.textContent='بيتسجّل…';load.classList.add('on');
     if(progEl){progEl.style.display='block';if(barEl)barEl.style.width='0%'}
     jumpTo(progEl||load);
@@ -8405,7 +8413,7 @@ function scMishkat(c,t,total,st){
         dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
       }
       var mime=pickMime();
-      var opt={videoBitsPerSecond:16000000,audioBitsPerSecond:128000};
+      var opt={videoBitsPerSecond:rlBitrate(),audioBitsPerSecond:128000};
       if(mime)opt.mimeType=mime;
       rec=new MediaRecorder(stream,opt);
       var chunks=[];
@@ -8631,6 +8639,36 @@ function scMishkat(c,t,total,st){
     var f=(inp&&inp.files&&inp.files[0])||window.__handoffFile||null;
     if(!f) return Promise.reject(new Error('مفيش صوت'));
     var url=window.__TR_URL||'https://server10.ahmedelserafy.com/webhook/hamsa-transcribe';
+    var prep=(f.size>6000000||/\.wav$/i.test(f.name||'')||f.type==='audio/wav'||f.type==='audio/x-wav')
+      ? shrinkForTranscribe(f).catch(function(){return f})
+      : Promise.resolve(f);
+    return prep.then(function(ff){ return sendTranscribe(url,ff); });
+  };
+  function shrinkForTranscribe(f){
+    return f.arrayBuffer().then(function(buf){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      var ac=new AC();
+      return ac.decodeAudioData(buf.slice(0)).then(function(ab){
+        try{ac.close()}catch(e){}
+        var sr=16000, len=Math.max(1,Math.ceil(ab.duration*sr));
+        var oac=new OfflineAudioContext(1,len,sr);
+        var src=oac.createBufferSource(); src.buffer=ab; src.connect(oac.destination); src.start(0);
+        return oac.startRendering();
+      }).then(function(out){
+        var d=out.getChannelData(0), n=d.length;
+        var buf2=new ArrayBuffer(44+n*2), v=new DataView(buf2);
+        function ws(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+        ws(0,'RIFF'); v.setUint32(4,36+n*2,true); ws(8,'WAVEfmt ');
+        v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+        v.setUint32(24,16000,true); v.setUint32(28,32000,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+        ws(36,'data'); v.setUint32(40,n*2,true);
+        for(var i=0;i<n;i++){var s=Math.max(-1,Math.min(1,d[i])); v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}
+        return new File([buf2],'voice.wav',{type:'audio/wav'});
+      });
+    });
+  }
+  function sendTranscribe(url,f){
+    var box=$('rl-subs');
     var fd=new FormData(); fd.append('file',f, f.name||'voice.m4a');
     var ctl=window.AbortController?new AbortController():null;
     var opts={method:'POST',body:fd}; if(ctl) opts.signal=ctl.signal;
@@ -10641,8 +10679,8 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   $('stChatGo').onclick=function(){askChat($('stChatIn').value.trim())};
   $('stChatIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('stChatGo').click()});
 
-  /* b104: توليد صورة من المحادثة — وصلة جديدة واحدة على سيرفرها */
-  $('bcGenImg').onclick=function(){
+  /* b105: توليد صورة من المحادثة — وصلة جديدة واحدة على سيرفرها */
+  document.addEventListener('click',function(ev){ if(!ev.target||ev.target.id!=='bcGenImg')return;
     var v=$('stChatIn').value.trim();
     if(!v){ $('stChatIn').placeholder='اكتبي فكرة الصورة الأول، وبعدين دوسي «اعملي صورة»…'; $('stChatIn').focus(); return; }
     $('stChatIn').value='';
@@ -10672,7 +10710,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
       };
     })
     .catch(function(){ btn.disabled=false; wait.textContent='توليد الصورة مش بيرد دلوقتي، جرّبي بعد شوية.'; });
-  };
+  });
   $('stHadGo').onclick=function(){var h=$('stHadIn').value.trim(); if(!h){note('اكتبي الحديث الأول 🤍');return;}
     askChat('راجعي الحديث ده ورتّبي الرد: ١) نص الحديث ٢) المصدر والتخريج ٣) الدرجة ٤) الترجمة الإنجليزية ٥) ملحوظة. لو مش متأكدة من المصدر أو الدرجة اكتبي «محتاج مراجعة مصدر» وما تقدّميهوش كمؤكد. الحديث: '+h);};
   /* التوقيع ونهاية الريل */
@@ -10769,7 +10807,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
 @media(max-width:420px){.rl-chat.big .bc-models{grid-template-columns:repeat(2,1fr)}.rl-chat.big .bc-log{max-height:300px}}
 </style>
 <script>
-/* b104: محادثة ChatGPT كبيرة على شاشة الريل — نفس وصلة الدردشة الشغالة ونفس النماذج حرفيًا، من غير أي رابط جديد */
+/* b105: محادثة ChatGPT كبيرة على شاشة الريل — نفس وصلة الدردشة الشغالة ونفس النماذج حرفيًا، من غير أي رابط جديد */
 (function(){
   function $(id){return document.getElementById(id)}
   var box=document.querySelector('.rl-chat');
@@ -10889,6 +10927,34 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     $('stHadIn').value='';
     sendText('راجعي الحديث ده ورتّبي الرد: ١) نص الحديث ٢) المصدر والتخريج ٣) الدرجة ٤) الترجمة الإنجليزية ٥) ملحوظة. لو مش متأكدة من المصدر أو الدرجة اكتبي «محتاج مراجعة مصدر» وما تقدّميهوش كمؤكد. الحديث: '+h);
   };
+})();
+</script>
+<script>
+/* b105: اختيار جودة الفيديو + أدوات تانية مقفولة + إصلاحات */
+(function(){
+  function $(id){return document.getElementById(id)}
+  var l=$('rlQlight'),h=$('rlQhigh');
+  function paint(){var q=window.__RL_QUALITY||'light';
+    if(l){l.style.background=q==='light'?'#204557':'';l.style.color=q==='light'?'#FFFDF7':'';}
+    if(h){h.style.background=q==='high'?'#204557':'';h.style.color=q==='high'?'#FFFDF7':'';}}
+  function set(q){window.__RL_QUALITY=q;try{localStorage.setItem('hmRlQuality',q)}catch(e){}paint();}
+  if(l)l.onclick=function(){set('light')};
+  if(h)h.onclick=function(){set('high')};
+  paint();
+  /* بساطة: شبكة الأدوات في قسم مقفول، والريل والمحادثة في الأول */
+  var tabs=document.querySelector('.hm-tabs');
+  if(tabs&&!$('hmMoreTools')){
+    var det=document.createElement('details');det.id='hmMoreTools';
+    det.style.cssText='margin:10px 0 4px;border:1px solid #E6D9C3;border-radius:14px;padding:10px 12px;background:#FFFDF7';
+    var sum=document.createElement('summary');
+    sum.textContent='🧰 أدوات تانية (كابشن، استفسار، عناوين، أفكار…)';
+    sum.style.cssText='cursor:pointer;font-weight:800;color:#204557;font-size:14px;padding:4px 0';
+    det.appendChild(sum);
+    tabs.parentNode.insertBefore(det,tabs);
+    det.appendChild(tabs);
+    /* لو اختارت أداة من جواه، القسم يفضل مفتوح عشان تشوف مكانها */
+    tabs.addEventListener('click',function(){det.open=true;});
+  }
 })();
 </script>
 </body>
