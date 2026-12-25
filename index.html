@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-24-b112">
+<meta name="app-version" content="2026-12-25-b113">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -8283,6 +8283,7 @@ function scMishkat(c,t,total,st){
 
   (function initLib(){
     var sel=$('rl-lib');if(!sel)return;
+    window.__hmAyat=AYAT;
     for(var i=0;i<AYAT.length;i++){
       var o=document.createElement('option');
       o.value=String(i);
@@ -10986,8 +10987,25 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     });
   }
   search.addEventListener('input',function(){ shownN=60; render(); });
+  /* b113: قايمة الآيات اتنقلت لـ«أدوات تانية» فالشباك كان بيفتح فاضي. هنا الآيات بنصها، والدوسة بتشغّل نفس القايمة القديمة */
+  function ayatPane(){
+    if(box.contains(paneA)) return;
+    paneA=mk('div','padding:10px;overflow:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch'); box.insertBefore(paneA,paneR);
+    paneA.appendChild(mk('div','font-size:13px;color:#7a6a52;margin:2px 4px 10px;line-height:1.7','دوسي على الآية، وهتنزل في الريل بنصها واسم السورة.'));
+    (window.__hmAyat||[]).forEach(function(v,i){
+      var b=mk('button','display:block;width:100%;text-align:right;padding:13px 14px;margin-bottom:8px;border-radius:14px;border:1px solid #E6D9C3;background:#FFFDF7;color:#204557;cursor:pointer'); b.type='button'; b.className='hm-ayah';
+      b.appendChild(mk('div',"font-family:Amiri,'Noto Naskh Arabic',serif;font-size:19px;line-height:2",v.t));
+      b.appendChild(mk('div','font-size:12.5px;font-weight:700;color:#8a7a63;margin-top:4px','سورة '+v.s+' — الآية '+String(v.n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})));
+      b.addEventListener('click',function(){
+        stopAudio(); sheet.style.display='none'; if(!sel) return;
+        sel.value=String(i); sel.dispatchEvent(new Event('change',{bubbles:true}));
+        var mkBox=document.getElementById('hmMake'); if(mkBox) setTimeout(function(){ mkBox.scrollIntoView({behavior:'smooth',block:'start'}); },150);
+      });
+      paneA.appendChild(b);
+    });
+  }
   function show(pane){
-    var a=(pane==='a');
+    var a=(pane==='a'); if(a) ayatPane();
     paneA.style.display=a?'block':'none';
     paneR.style.display=a?'none':'block';
     tabA.style.background=a?'#204557':'#FBF4E8'; tabA.style.color=a?'#FFFDF7':'#204557';
