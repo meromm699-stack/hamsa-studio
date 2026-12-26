@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-26-b122">
+<meta name="app-version" content="2026-12-26-b123">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -5873,8 +5873,13 @@ function scMishkat(c,t,total,st){
   try{ pickFont=localStorage.getItem('hmFont')||'auto'; pickFrame=localStorage.getItem('hmFrame')||'none'; }catch(e){}
   if(pickFont!=='auto'&&!FONTS[pickFont]) pickFont='auto';
   function fontKey(k){ return pickFont!=='auto'?pickFont:(FONT_OF[k]||'cairo'); }
-  function applyFont(){ var k=($('rl-style')||{}).value; LINE_FONT=FONTS[fontKey(CUSTOM_BG?'':k)][1]; }
-  function loadFonts(){ return document.fonts?Promise.all(Object.keys(FONTS).map(function(k){ return document.fonts.load('700 60px '+FONTS[k][1],'أبجد').catch(function(){}); })):Promise.resolve(); }
+  /* b123: الخط اللي بتختاريه بيغير الكلام كله. الآية ليها خط شبهه بس كامل علامات المصحف، لأن خطوط الزينة ناقصها ١٢ علامة */
+  var NASKH=VERSE_FONT, BRAND0=BRAND_FONT, AYF={cairo:['Ayah Sans','ayah-sans',0.94],messiri:['Ayah Shehrazad','ayah-shehrazad',1.08],kufi:['Ayah Kufi','ayah-kufi',0.90],ruqaa:['Ayah Lateef','ayah-lateef',1.30],marhey:['Ayah Harmattan','ayah-harmattan',1.18],baloo:['Ayah Sans','ayah-sans',0.94],lemonada:['Ayah Harmattan','ayah-harmattan',1.18],amiri:['Amiri','',1.04]}, ayP={}, ayOk={Amiri:1}, TR_FONT='Lora, serif', AY_SC=1;
+  function ayLoad(k){ var q=AYF[k]; if(!q||ayOk[q[0]]||!window.FontFace) return Promise.resolve(); if(!ayP[q[0]]) ayP[q[0]]=new FontFace(q[0],'url(fonts/'+q[1]+'.woff2) format("woff2")',{weight:'400 700'}).load().then(function(f){ document.fonts.add(f); return Promise.all([['trans-latin','U+0000-00FF,U+2000-206F'],['trans-latin-ext','U+0100-02FF,U+1E00-1EFF']].map(function(z){ return new FontFace('Tr Latin','url(fonts/'+z[0]+'.woff2) format("woff2")',{weight:'400 700',unicodeRange:z[1]}).load().then(function(g){ document.fonts.add(g); }).catch(function(){}); })); }).then(function(){ ayOk[q[0]]=1; invalidate(); if(window.__rlInvalidate) window.__rlInvalidate(); }).catch(function(){ delete ayP[q[0]]; }); return ayP[q[0]]; }
+  function applyFont(){ var k=($('rl-style')||{}).value; LINE_FONT=FONTS[fontKey(CUSTOM_BG?'':k)][1];
+    var q=pickFont!=='auto'?AYF[pickFont]:null, on=q&&ayOk[q[0]]; if(q&&!on) ayLoad(pickFont);
+    VERSE_FONT=on?'"'+q[0]+'", '+NASKH:NASKH; AY_SC=on?q[2]:1; BRAND_FONT=q?LINE_FONT:BRAND0; TR_FONT=!q||pickFont==='amiri'||pickFont==='ruqaa'?'Lora, serif':'"Tr Latin", Cairo, sans-serif'; }
+  function loadFonts(){ return document.fonts?Promise.all([pickFont!=='auto'?ayLoad(pickFont):0].concat(Object.keys(FONTS).map(function(k){ return document.fonts.load('700 60px '+FONTS[k][1],'أبجد').catch(function(){}); }))):Promise.resolve(); }
   window.__hmLoadFonts=loadFonts;
 
   var GOLD='#D9A441';
@@ -8415,8 +8420,8 @@ function scMishkat(c,t,total,st){
     list.forEach(function(q,i){
       var n=list[i+1]; q.t0=Math.max(i?list[i-1].t1:0,q.t0-0.08);
       if(n){ var nx=Math.max(q.t0+0.3,n.t0-0.08); q.t1=(nx-q.t1<1.4)?nx:Math.min(nx,q.t1+0.5); } else q.t1=Math.min(total,Math.max(q.t1+0.7,q.t0+0.8));
-      var fam=q.q?VERSE_FONT:LINE_FONT, start=q.q?112:88, lhk=q.q?1.86:1.52;
-      var f=memoFit(q.text,W*0.66,q.tr?3:4,start,50,'700',fam), g=q.tr?memoFit(q.tr,W*0.66,5,42,27,'600','Lora, serif'):null;
+      var fam=q.q?VERSE_FONT:LINE_FONT, start=q.q?Math.round(112*AY_SC):88, lhk=q.q?1.86/Math.max(1,Math.min(1.2,AY_SC)):1.52;
+      var f=memoFit(q.text,W*0.66,q.tr?3:4,start,50,'700',fam), g=q.tr?memoFit(q.tr,W*0.66,5,42,27,'600',TR_FONT):null;
       var h1=f.lines.length*f.size*lhk, h2=g?g.lines.length*g.size*1.44+30:0, h3=q.label?96:0, room=H*0.47;
       while(h1+h2+h3>room&&f.size>44){ f=memoFit(q.text,W*0.66,6,f.size-6,40,'700',fam); h1=f.lines.length*f.size*lhk; if(f.lines.length>5) break; }
       q.f=f;q.g=g;q.lh=f.size*lhk;q.h1=h1;q.h2=h2;q.h3=h3;q.h=h1+h2+h3;q.fam=fam; q.w=Math.max(f.w,g?g.w:0);
@@ -8440,7 +8445,7 @@ function scMishkat(c,t,total,st){
       drawRevealLine(c,f.lines[i],y+q.lh*i,f.size,'700',q.fam,st.ink,k,a,0,m);
     }
     var a2=a*easeOut(cl((u-0.15)/0.4)); y=q.top+rise+q.h1;
-    if(q.g){ c.save(); noShadow(c); c.globalAlpha=a2*0.96; c.fillStyle=st.ink; c.direction='ltr'; c.textAlign='center'; font(c,q.g.size,'600','Lora, serif');
+    if(q.g){ c.save(); noShadow(c); c.globalAlpha=a2*0.96; c.fillStyle=st.ink; c.direction='ltr'; c.textAlign='center'; font(c,q.g.size,'600',TR_FONT);
       for(i=0;i<q.g.lines.length;i++) c.fillText(q.g.lines[i],CX,y+22+q.g.size*0.8+i*q.g.size*1.44); c.restore(); y+=q.h2; }
     if(q.label){ c.save(); noShadow(c); ornament(c,y+26,st,a2*0.9,240); c.globalAlpha=a2; c.fillStyle=st.ink; c.direction='rtl'; c.textAlign='center'; font(c,46,'700',BRAND_FONT);
       var z=46; while(c.measureText(q.label).width>W*0.68&&z>28){z-=2;font(c,z,'700',BRAND_FONT)} c.fillText(q.label,CX,y+84); c.restore(); }
