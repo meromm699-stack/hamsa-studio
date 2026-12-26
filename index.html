@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-25-b113">
+<meta name="app-version" content="2026-12-26-b114">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -8283,7 +8283,6 @@ function scMishkat(c,t,total,st){
 
   (function initLib(){
     var sel=$('rl-lib');if(!sel)return;
-    window.__hmAyat=AYAT;
     for(var i=0;i<AYAT.length;i++){
       var o=document.createElement('option');
       o.value=String(i);
@@ -10926,22 +10925,24 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   var shownN=60;
   function render(){
     list.innerHTML='';
-    var q=(search.value||'').trim(), seen=0, more=0;
-    (items||[]).forEach(function(it){
-      if(q && it.label.indexOf(q)<0) return;
+    var q=flat(search.value), seen=0, more=0;
+    var rows=(items||[]).filter(function(it){ return mode!=='a'||it.quran; });
+    if(q) rows=rows.map(function(it,i){ return {it:it,i:i,k:rank(it,q)}; }).filter(function(x){ return x.k; }).sort(function(a,b){ return b.k-a.k||a.i-b.i; }).map(function(x){ return x.it; });
+    rows.forEach(function(it){
       if(++seen>shownN){ more++; return; }
       var row=mk('div','display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;border:1px solid #E6D9C3;background:#FFFDF7;margin-bottom:6px');
       var b=mk('button','flex:none;width:46px;height:46px;cursor:pointer;border-radius:50%;border:1px solid #E6D9C3;background:#FBF4E8;color:#204557;font-size:15px','▶');
       b.type='button';
       b.setAttribute('aria-label','اسمعي الريل');
-      var t=mk('div','flex:1 1 60%;min-width:0;font-size:14px;font-weight:600;line-height:1.6;color:#204557;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden',it.label);
+      var t=mk('div','flex:1 1 60%;min-width:0;font-size:14px;font-weight:600;line-height:1.6;color:#204557;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden',mode==='a'?it.qlabel:it.label);
       function togglePlay(ev){
         if(ev) ev.stopPropagation();
         if(playingBtn===b){ stopAudio(); return; }
         stopAudio();
-        audio=new Audio(it.url); playingBtn=b; b.textContent='❚❚';
-        audio.onended=function(){ stopAudio(); };
-        audio.play().catch(function(){ stopAudio(); });
+        var au=new Audio(it.url); audio=au; playingBtn=b; b.textContent='…';
+        au.onplaying=function(){ if(audio===au) b.textContent='❚❚'; };
+        au.onended=function(){ if(audio===au) stopAudio(); };
+        au.play().catch(function(e){ if(audio!==au) return; stopAudio(); if(e&&e.name==='AbortError') return; t.textContent='الصوت ما اشتغلش. دوسي تاني.'; setTimeout(function(){ t.textContent=mode==='a'?it.qlabel:it.label; },2500); });
       }
       b.addEventListener('click',togglePlay);
       /* دوسة على السطر = تسميع/معاينة جوه المكتبة، من غير أي تحويل */
@@ -10957,7 +10958,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
       row.appendChild(b); row.appendChild(t); row.appendChild(us); row.appendChild(vc); row.appendChild(dlA); list.appendChild(row);
     });
     if(more){ var mb=mk('button','width:100%;padding:14px;border-radius:12px;border:1px solid #E6D9C3;background:#FBF4E8;color:#204557;font:inherit;font-weight:800;cursor:pointer','هاتي كمان ('+more+')'); mb.type='button'; mb.onclick=function(){shownN+=60;render()}; list.appendChild(mb); }
-    if(!list.children.length) list.appendChild(mk('div','font-size:12.5px;color:#8a7a63;padding:8px','مفيش نتايج. جرّبي كلمة تانية.'));
+    if(!seen) list.appendChild(mk('div','font-size:12.5px;color:#8a7a63;padding:8px','مفيش نتايج. جرّبي كلمة تانية.'));
   }
   function load(){
     if(items) { render(); return; }
@@ -10965,18 +10966,19 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     list.innerHTML='<div style="padding:16px;text-align:center;color:#204557">بجيب المكتبة…</div>';
     var c2=window.AbortController?new AbortController():null, t2=setTimeout(function(){ if(c2) c2.abort(); },20000);
     fetch(DATA,c2?{cache:'no-store',signal:c2.signal}:{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-      clearTimeout(t2); items=[];
+      clearTimeout(t2); items=[]; var names={}; (d.accounts||[]).forEach(function(a){ names[a.handle]=a.name; });
       (d.reels||[]).forEach(function(r){
         if(!r||!r.file) return;
         var name=(r.handle?r.handle+' — ':'')+((r.topic||'').replace(/\s+/g,' ').trim()||'ريل');
         if(r.duration) name+=' · '+Math.round(r.duration)+'ث';
-        items.push({file:r.file,label:name,url:AUD+encodeURIComponent(r.file)});
+        items.push({file:r.file,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
       });
       (d.readers||[]).forEach(function(rd){
         var who=rd.name||rd.title||rd.handle||'';
         (rd.audios||[]).forEach(function(a){
           if(!a||!a.file) return;
-          items.push({file:a.file,label:(who?who+' — ':'')+(a.title||a.file),url:AUD+encodeURIComponent(a.file)});
+          var q=isQuran(a.title);
+          items.push({file:a.file,label:(who?who+' — ':'')+(a.title||a.file),url:AUD+encodeURIComponent(a.file),name:who,quran:q,qlabel:q?String(a.title).replace(/\s+/g,' ').trim()+(who?' — '+who:'')+(a.duration?' · '+Math.round(a.duration)+'ث':''):''});
         });
       });
       render();
@@ -10987,30 +10989,35 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     });
   }
   search.addEventListener('input',function(){ shownN=60; render(); });
-  /* b113: قايمة الآيات اتنقلت لـ«أدوات تانية» فالشباك كان بيفتح فاضي. هنا الآيات بنصها، والدوسة بتشغّل نفس القايمة القديمة */
-  function ayatPane(){
-    if(box.contains(paneA)) return;
+  /* b114: «آية» = تلاوات قرآن بالصوت بس. بنعرض اللي مكتوب عليه سورة أو آية، عشان ما يدخلش دعاء أو نشيد أو كلام */
+  function isQuran(t){ t=String(t||''); return /سورة |﴿|آيات النعيم|خواتيم سورة|^وتولى عنهم وقال يا أسفى|^Surah /.test(t)&&!/مقاصد|تفسير|شرح|درس|خطبة/.test(t); }
+  function flat(t){ return String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200e\u200f]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase().replace(/[^0-9a-z\u0621-\u064A\u0660-\u0669]+/g,' ').trim(); }
+  /* b114: السيرش بالاسم العربي ومن أول حرف: 4 أول الاسم، 3 كلمة في الاسم، 2 أول أي كلمة، 1 جوه الكلام */
+  function rank(it,q){
+    if(it.hay===undefined){ it.who=' '+flat(it.name); it.hay=' '+flat((it.name||'')+' '+it.label+' '+(it.qlabel||'')); }
+    var w=q.split(' '), best=4;
+    for(var i=0;i<w.length;i++){
+      var a=w[i], al=a.length>3&&a.indexOf('ال')===0?a.slice(2):a, k=0;
+      [a,al].forEach(function(x){ [' '+x,' ال'+x].forEach(function(y){ if(it.who.indexOf(y)===0) k=4; else if(it.who.indexOf(y)>=0) k=Math.max(k,3); else if(it.hay.indexOf(y)>=0) k=Math.max(k,2); }); if(x.length>2&&it.hay.indexOf(x)>=0) k=Math.max(k,1); });
+      if(!k) return 0; best=Math.min(best,k);
+    }
+    return best;
+  }
+  var mode='r', listR=list, searchR=search, searchA=null, listA=null;
+  function ayaPane(){
+    if(listA) return;
     paneA=mk('div','padding:10px;overflow:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch'); box.insertBefore(paneA,paneR);
-    paneA.appendChild(mk('div','font-size:13px;color:#7a6a52;margin:2px 4px 10px;line-height:1.7','دوسي على الآية، وهتنزل في الريل بنصها واسم السورة.'));
-    (window.__hmAyat||[]).forEach(function(v,i){
-      var b=mk('button','display:block;width:100%;text-align:right;padding:13px 14px;margin-bottom:8px;border-radius:14px;border:1px solid #E6D9C3;background:#FFFDF7;color:#204557;cursor:pointer'); b.type='button'; b.className='hm-ayah';
-      b.appendChild(mk('div',"font-family:Amiri,'Noto Naskh Arabic',serif;font-size:19px;line-height:2",v.t));
-      b.appendChild(mk('div','font-size:12.5px;font-weight:700;color:#8a7a63;margin-top:4px','سورة '+v.s+' — الآية '+String(v.n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})));
-      b.addEventListener('click',function(){
-        stopAudio(); sheet.style.display='none'; if(!sel) return;
-        sel.value=String(i); sel.dispatchEvent(new Event('change',{bubbles:true}));
-        var mkBox=document.getElementById('hmMake'); if(mkBox) setTimeout(function(){ mkBox.scrollIntoView({behavior:'smooth',block:'start'}); },150);
-      });
-      paneA.appendChild(b);
-    });
+    searchA=searchR.cloneNode(); searchA.value=''; searchA.setAttribute('placeholder','دوّري باسم السورة أو القارئ');
+    listA=mk('div','margin-top:8px'); paneA.appendChild(searchA); paneA.appendChild(listA);
+    searchA.addEventListener('input',function(){ shownN=60; render(); });
   }
   function show(pane){
-    var a=(pane==='a'); if(a) ayatPane();
+    var a=(pane==='a'); ayaPane(); stopAudio(); shownN=60; mode=a?'a':'r'; list=a?listA:listR; search=a?searchA:searchR;
     paneA.style.display=a?'block':'none';
     paneR.style.display=a?'none':'block';
     tabA.style.background=a?'#204557':'#FBF4E8'; tabA.style.color=a?'#FFFDF7':'#204557';
     tabR.style.background=a?'#FBF4E8':'#204557'; tabR.style.color=a?'#204557':'#FFFDF7';
-    if(!a) load();
+    load();
   }
   tabA.addEventListener('click',function(){ show('a'); });
   tabR.addEventListener('click',function(){ show('r'); });
