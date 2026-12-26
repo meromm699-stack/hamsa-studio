@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-26-b124">
+<meta name="app-version" content="2026-12-26-b125">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1100,23 +1100,54 @@ body{
             var t=j&&j.b;
             if(!t||t===MY) return;
             if(seen(t)||inUrl(t)) return;
-            if(busy()) return;
-            markSeen(t);
-            try{ sessionStorage.setItem(JUST,t); }catch(e){}
-            showBar('فيه تحديث — بيتحدّث لوحده…');
-            var go=function(){
-              var u=location.pathname+'?v='+encodeURIComponent(t)+(location.hash||'');
-              location.replace(u);
-            };
-            try{
-              if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
-                navigator.serviceWorker.getRegistration().then(function(reg){
-                  if(reg&&reg.update){ reg.update().then(go,go); } else { go(); }
-                }, go);
-              } else { go(); }
-            }catch(e){ go(); }
+            if(busy()){ askUpdate(t); return; }
+            applyUpdate(t, 'فيه تحديث — بيتحدّث لوحده…');
           })
           .catch(function(){ checking=false; });
+      }
+
+      function applyUpdate(t, msg){
+        markSeen(t);
+        try{ sessionStorage.setItem(JUST,t); }catch(e){}
+        showBar(msg);
+        var go=function(){
+          var u=location.pathname+'?v='+encodeURIComponent(t)+(location.hash||'');
+          location.replace(u);
+        };
+        try{
+          if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
+            navigator.serviceWorker.getRegistration().then(function(reg){
+              if(reg&&reg.update){ reg.update().then(go,go); } else { go(); }
+            }, go);
+          } else { go(); }
+        }catch(e){ go(); }
+      }
+
+      /* لو فيه ريل مفتوح: بدل ما نستنى في صمت، بنسألها بشريط صغير وهي اللي تدوس تحدّث */
+      var askEl=null, LATER='atmt-later-';
+      function askUpdate(t){
+        try{
+          if(askEl || sessionStorage.getItem(LATER+t)==='1') return;
+          askEl=document.createElement('div');
+          askEl.id='updAsk';
+          askEl.setAttribute('role','alertdialog');
+          askEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:100000;'+
+            'background:#204557;color:#FFFDF7;font:inherit;font-size:13px;font-weight:700;'+
+            'padding:10px 12px 10px 16px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.25);'+
+            'max-width:92vw;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;text-align:center';
+          var msg=document.createElement('span');
+          msg.textContent='فيه نسخة جديدة من الاستديو. تحدّثي دلوقتي؟ (الريل المفتوح هيتقفل)';
+          var yes=document.createElement('button');
+          yes.type='button'; yes.textContent='حدّثي';
+          yes.style.cssText='font:inherit;font-weight:800;border:0;border-radius:99px;padding:6px 14px;background:#FFFDF7;color:#204557;cursor:pointer';
+          var no=document.createElement('button');
+          no.type='button'; no.textContent='بعدين';
+          no.style.cssText='font:inherit;font-weight:700;border:1px solid rgba(255,253,247,.5);border-radius:99px;padding:6px 12px;background:transparent;color:#FFFDF7;cursor:pointer';
+          yes.onclick=function(){ var n=askEl; askEl=null; if(n&&n.parentNode) n.parentNode.removeChild(n); applyUpdate(t,'بيتحدّث…'); };
+          no.onclick=function(){ try{ sessionStorage.setItem(LATER+t,'1'); }catch(e){} var n=askEl; askEl=null; if(n&&n.parentNode) n.parentNode.removeChild(n); };
+          askEl.appendChild(msg); askEl.appendChild(yes); askEl.appendChild(no);
+          document.body.appendChild(askEl);
+        }catch(e){}
       }
 
       setTimeout(check,1500);
