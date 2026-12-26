@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-26-b120">
+<meta name="app-version" content="2026-12-26-b121">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -6106,7 +6106,7 @@ function scMishkat(c,t,total,st){
     c.textAlign='center';c.direction='rtl';c.fillStyle=color;
     c.globalAlpha=alpha;
     if(!window.__lowfx){ var _k=/^#/.test(color)?hex2rgb(color):[255,255,255]; if((0.299*_k[0]+0.587*_k[1]+0.114*_k[2])>150){c.shadowColor='rgba(0,0,0,.42)'; c.shadowBlur=22; c.shadowOffsetY=6;} else {c.shadowColor='rgba(255,253,247,.75)'; c.shadowBlur=16;} }
-    c.fillText(text,CX,y+((1-easeOut(cl(reveal*1.25)))*rise));
+    c.fillText(text,CX+(m.x===undefined?(m.x=inkOf(text,size,weight,fam).x):m.x),y+((1-easeOut(cl(reveal*1.25)))*rise));
     c.restore();
     c.globalAlpha=1;
   }
@@ -8328,6 +8328,8 @@ function scMishkat(c,t,total,st){
     }
     return f;
   }
+  /* b121: التوسيط على الحبر الفعلي للحروف، مش على مقاس الخط: فوق وتحت ويمين وشمال */
+  function inkOf(text,size,weight,fam,base){ mctx.save(); font(mctx,size,weight,fam); mctx.textAlign='center'; mctx.textBaseline=base||'alphabetic'; mctx.direction=/[\u0600-\u06FF]/.test(text)?'rtl':'ltr'; var m=mctx.measureText(text), r={u:m.actualBoundingBoxAscent||0,d:m.actualBoundingBoxDescent||0,x:((m.actualBoundingBoxLeft||0)-(m.actualBoundingBoxRight||0))/2}; mctx.restore(); return r; }
   function hookText(){ if(window.__hmNoTitle) return ''; return String(($('rl-hook')||{}).value||window.__HOOK||'').trim()||String(window.__TITLE||'').trim(); }
   function noShadow(c){ c.shadowColor='transparent'; c.shadowBlur=0; c.shadowOffsetY=0; }
   /* أشكال مفرغة جنب العنوان: مرسومة هنا بالكود، مقاسها من -1 لـ 1 */
@@ -8372,15 +8374,15 @@ function scMishkat(c,t,total,st){
     drawStickers(c,st,t);
     var txt=hookText(); if(!txt) return;
     var sh=titleShape(); if(sh) txt=txt.replace(/[\u2190-\u2BFF\uFE0F]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g,'').replace(/\s+/g,' ').trim()||txt;
-    var one=txt.indexOf(' ')<0, f=memoFit(txt,W*(sh?0.56:0.64),2,one?122:84,42,'700',LINE_FONT), lh=f.size*1.42, sr=sh?f.size*(one?0.36:0.42):0, ex=sh?sr*2+f.size*0.42:0, bw=Math.min(W*0.82,f.w+ex+104), bh=f.lines.length*lh+(one?34:50);
+    var one=txt.indexOf(' ')<0, f=memoFit(txt,W*(sh?0.54:0.64),2,one?122:84,42,'700',LINE_FONT), lh=f.size*1.42, sr=sh?f.size*(one?0.36:0.42):0, ex=sh?sr*2+f.size*0.30:0, bw=Math.min(W*0.86,f.w+ex*2+(sh?64:104)), n=f.lines.length, k0=inkOf(f.lines[0],f.size,'700',LINE_FONT,'middle'), k1=inkOf(f.lines[n-1],f.size,'700',LINE_FONT,'middle'), dy=(k0.u-k1.d)/2, bh=f.lines.length*lh+(one?34:50);
     var y=H*0.170, s=0.965+0.035*easeOut(cl(t/0.5)), lite=lightInk(st);
     c.save(); c.translate(CX,y); c.scale(s,s); c.globalAlpha=1; noShadow(c);
     pillPath(c,-bw/2,-bh/2,bw,bh,40);
     c.fillStyle=lite?'rgba(13,34,45,.74)':'rgba(255,253,247,.90)'; c.fill();
     c.lineWidth=3; c.strokeStyle=st.gold; c.globalAlpha=0.85; c.stroke(); c.globalAlpha=1;
     c.fillStyle=lite?'#FFFDF6':st.ink; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; font(c,f.size,'700',LINE_FONT);
-    for(var i=0;i<f.lines.length;i++) c.fillText(f.lines[i],ex/2,(i-(f.lines.length-1)/2)*lh+3);
-    if(sh) strokeShape(c,sh,ex/2-f.w/2-ex+sr,2,sr*shapePose(sh,t,0).s,Math.max(5,sr*0.17),st.gold,sh==='sun'||sh==='flower'?shapePose(sh,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3));
+    for(var i=0;i<f.lines.length;i++) c.fillText(f.lines[i],inkOf(f.lines[i],f.size,'700',LINE_FONT,'middle').x,(i-(n-1)/2)*lh+dy);
+    if(sh) strokeShape(c,sh,-f.w/2-ex+sr,0,sr*shapePose(sh,t,0).s,Math.max(5,sr*0.17),st.gold,sh==='sun'||sh==='flower'?shapePose(sh,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3));
     c.restore();
   }
   function drawPillText(c,st,text,y,size,a,strong,ltr){
@@ -8389,7 +8391,7 @@ function scMishkat(c,t,total,st){
     var lite=lightInk(st); pillPath(c,CX-w/2-36,y-size*0.98,w+72,size*1.96,size);
     c.fillStyle=strong?st.gold:(lite?'rgba(13,34,45,.52)':'rgba(255,253,247,.74)'); c.fill();
     var gd=hex2rgb(st.gold), dk=(0.299*gd[0]+0.587*gd[1]+0.114*gd[2])/255<0.6;
-    c.fillStyle=strong?(dk?'#FFFFFF':'#17303C'):(lite?'#FFFDF6':st.ink); c.fillText(text,CX,y+2); c.restore();
+    c.fillStyle=strong?(dk?'#FFFFFF':'#17303C'):(lite?'#FFFDF6':st.ink); var k=inkOf(text,size,'700',LINE_FONT,'middle'); c.fillText(text,CX+k.x,y+(k.u-k.d)/2); c.restore();
   }
   function drawSign(c,st,t,total,yS,yE){
     var sign=String(window.__SIGN===undefined?'@hamsat.tamanina.ai':window.__SIGN).trim(), end=String(window.__ENDMODE||'none'), a=cl((t-(total-1.9))/0.45);
@@ -8418,7 +8420,8 @@ function scMishkat(c,t,total,st){
       var h1=f.lines.length*f.size*lhk, h2=g?g.lines.length*g.size*1.44+30:0, h3=q.label?96:0, room=H*0.47;
       while(h1+h2+h3>room&&f.size>44){ f=memoFit(q.text,W*0.66,6,f.size-6,40,'700',fam); h1=f.lines.length*f.size*lhk; if(f.lines.length>5) break; }
       q.f=f;q.g=g;q.lh=f.size*lhk;q.h1=h1;q.h2=h2;q.h3=h3;q.h=h1+h2+h3;q.fam=fam; q.w=Math.max(f.w,g?g.w:0);
-      q.top=Math.max(hookText()?H*0.255:H*0.17,Math.min(H*0.430-q.h/2,H*0.735-q.h)); q.cum=f.lines.map(function(l){return lineCum(l,f.size,'700',fam)});
+      var n1=f.lines.length, i0=inkOf(f.lines[0],f.size,'700',fam), i1=inkOf(f.lines[n1-1],f.size,'700',fam), it=q.lh*0.66-i0.u, ib=q.label?h1+h2+94:g?h1+22+g.size*0.8+(g.lines.length-1)*g.size*1.44+g.size*0.22:q.lh*0.66+(n1-1)*q.lh+i1.d;
+      var tp=Math.max(hookText()?H*0.272:H*0.17,Math.min(H*0.475-(ib-it)/2,H*0.785-(ib-it))); q.top=tp-it; q.cy=tp+(ib-it)/2; q.ih=ib-it; q.cum=f.lines.map(function(l){return lineCum(l,f.size,'700',fam)});
     });
     var tg=($('rl-tags')||{}).value||'', all=raw.join(' ');
     return {auto:1,scenes:[{k:'verse',start:0,end:total,d:total}],ov:0.01,total:total,style:st,key:key,verse:all.length>220?all.slice(0,220)+'…':all,src:'',lines:[],tags:String(tg).trim()||'#همسة_طمأنينة #سكينة #قرآن',hl:'',subs:[],cues:list};
@@ -8426,7 +8429,7 @@ function scMishkat(c,t,total,st){
   function drawCue(c,st,q,t,total){
     var u=t-q.t0, a=Math.min(easeOut(cl(u/0.32)),cl((q.t1-t)/0.16)); if(a<=0.01) return;
     var lite=lightInk(st), rise=(1-easeOut(cl(u/0.5)))*24, f=q.f, i, y;
-    var rx=Math.min(W*0.66,q.w/2+210), ry=q.h/2+150, cy=q.top+q.h/2, rgb=lite?'10,28,38':'255,253,247', bare=t>=0&&st===STYLES.story;
+    var rx=Math.min(W*0.66,q.w/2+210), ry=q.ih/2+165, cy=q.cy, rgb=lite?'10,28,38':'255,253,247', bare=t>=0&&st===STYLES.story;
     c.save(); noShadow(c); c.translate(CX,cy); c.scale(rx,ry); c.globalAlpha=a;
     var g=c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,'rgba('+rgb+','+(lite?.46:bare?.97:.80)+')'); g.addColorStop(0.55,'rgba('+rgb+','+(lite?.34:bare?.93:.62)+')'); g.addColorStop(1,'rgba('+rgb+',0)');
     c.fillStyle=g; c.fillRect(-1,-1,2,2); c.restore();
