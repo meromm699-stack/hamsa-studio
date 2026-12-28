@@ -1037,9 +1037,9 @@ body{
       var MY=(document.querySelector('meta[name="app-version"]')||{}).content||'';
       if(!MY) return;
       var JUST='atmt-just', KEY='atmt-seen-';
-      function seen(t){ try{ return sessionStorage.getItem(KEY+t)==='1'; }catch(e){ return false; } }
-      function markSeen(t){ try{ sessionStorage.setItem(KEY+t,'1'); }catch(e){} }
-      function inUrl(t){ try{ return location.search.indexOf('v='+encodeURIComponent(t))>-1; }catch(e){ return false; } }
+      /* b128: بدل محاولة واحدة بس، بنحاول لحد ٣ مرات. من التانية بنمسح أي كاش قديم قبل ما نفتح الصفحة */
+      function tries(t){ try{ return +(sessionStorage.getItem(KEY+t)||0)||0; }catch(e){ return 0; } }
+      function markSeen(t){ try{ sessionStorage.setItem(KEY+t,String(tries(t)+1)); }catch(e){} }
 
       var el=null;
       function showBar(msg){
@@ -1101,7 +1101,7 @@ body{
             checking=false;
             var t=j&&j.b;
             if(!t||t===MY) return;
-            if(seen(t)||inUrl(t)) return;
+            if(tries(t)>=3){ stuck(t); return; }
             if(busy()){ askUpdate(t); return; }
             applyUpdate(t, 'فيه تحديث — بيتحدّث لوحده…');
           })
@@ -1109,13 +1109,21 @@ body{
       }
 
       function applyUpdate(t, msg){
-        markSeen(t);
+        var n=tries(t); markSeen(t);
         try{ sessionStorage.setItem(JUST,t); }catch(e){}
         showBar(msg);
         var go=function(){
-          var u=location.pathname+'?v='+encodeURIComponent(t)+(location.hash||'');
+          var u=location.pathname+'?v='+encodeURIComponent(t)+'&r='+Date.now()+(location.hash||'');
           location.replace(u);
         };
+        if(n>=1){
+          /* المحاولة الأولى ما جابتش النسخة الجديدة: نمسح الكاش ونسجّل الـservice worker من جديد وبعدين نفتح */
+          var clean=[];
+          try{ if(window.caches&&caches.keys) clean.push(caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })); }catch(e){}
+          try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) clean.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+          var done=false, fin=function(){ if(!done){ done=true; go(); } };
+          Promise.all(clean).then(fin,fin); setTimeout(fin,2500); return;
+        }
         try{
           if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
             navigator.serviceWorker.getRegistration().then(function(reg){
@@ -1126,10 +1134,16 @@ body{
       }
 
       /* لو فيه ريل مفتوح: بدل ما نستنى في صمت، بنسألها بشريط صغير وهي اللي تدوس تحدّث */
-      var askEl=null, LATER='atmt-later-';
+      var askEl=null, LATER='atmt-later-', stuckShown=false;
+      /* لو ٣ محاولات ما نفعوش: نقولها خطوة واحدة بسيطة */
+      function stuck(t){
+        if(stuckShown) return; stuckShown=true;
+        showBar('فيه نسخة جديدة. اقفلي الاستديو خالص وافتحيه تاني عشان تنزل.'); setTimeout(hideBar,12000);
+      }
       function askUpdate(t){
         try{
-          if(askEl || sessionStorage.getItem(LATER+t)==='1') return;
+          /* «بعدين» بتأجّل ١٠ دقايق بس، وبعدها نسألها تاني */
+          if(askEl) return; var lt=+(sessionStorage.getItem(LATER+t)||0); if(lt===1||(lt&&Date.now()-lt<10*60*1000)) { if(lt===1) sessionStorage.setItem(LATER+t,String(Date.now())); return; }
           askEl=document.createElement('div');
           askEl.id='updAsk';
           askEl.setAttribute('role','alertdialog');
@@ -1146,7 +1160,7 @@ body{
           no.type='button'; no.textContent='بعدين';
           no.style.cssText='font:inherit;font-weight:700;border:1px solid rgba(255,253,247,.5);border-radius:99px;padding:6px 12px;background:transparent;color:#FFFDF7;cursor:pointer';
           yes.onclick=function(){ var n=askEl; askEl=null; if(n&&n.parentNode) n.parentNode.removeChild(n); applyUpdate(t,'بيتحدّث…'); };
-          no.onclick=function(){ try{ sessionStorage.setItem(LATER+t,'1'); }catch(e){} var n=askEl; askEl=null; if(n&&n.parentNode) n.parentNode.removeChild(n); };
+          no.onclick=function(){ try{ sessionStorage.setItem(LATER+t,String(Date.now())); }catch(e){} var n=askEl; askEl=null; if(n&&n.parentNode) n.parentNode.removeChild(n); };
           askEl.appendChild(msg); askEl.appendChild(yes); askEl.appendChild(no);
           document.body.appendChild(askEl);
         }catch(e){}
