@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-28-b127">
+<meta name="app-version" content="2026-12-28-b128">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -8649,11 +8649,22 @@ function scMishkat(c,t,total,st){
     c.strokeStyle=rgbS(ink,lite?0.55:0.78); c.lineWidth=5; pillPath(c,x0+22,y0+22,cw-44,ch-44,30); c.stroke();
     c.strokeStyle=rgbS(ink,lite?0.32:0.45); c.lineWidth=2; pillPath(c,x0+36,y0+36,cw-72,ch-72,22); c.stroke();
     /* النجمة بتلف على مهلها */
-    var y=y0+122, pr=1+0.035*Math.sin(u*2.4);
+    var y=y0+122, pr=1+0.035*Math.sin(u*2.4), lg=window.__LOGO_IMG, lw=lg&&(lg.naturalWidth||lg.width), lh=lg&&(lg.naturalHeight||lg.height);
+    if(lw&&lh){
+      /* b128: لوجو صاحب الحساب مكان النجمة، في دايرة زي صورة البروفايل */
+      var R=68, ls=0.9+0.1*easeOut(cl(u/0.6)); y+=6;
+      c.save(); c.translate(0,y); c.scale(ls*(1+0.02*Math.sin(u*2.4)),ls*(1+0.02*Math.sin(u*2.4)));
+      c.fillStyle=rgbS(acc); c.beginPath(); c.arc(0,0,R+7,0,6.2832); c.fill();
+      c.fillStyle=lite?'rgb(255,253,247)':rgbS(fill); c.beginPath(); c.arc(0,0,R,0,6.2832); c.fill();
+      c.save(); c.beginPath(); c.arc(0,0,R,0,6.2832); c.clip();
+      var fit=window.__LOGO_FIT==='contain', k2=fit?Math.min(R*1.7/lw,R*1.7/lh):Math.max(2*R/lw,2*R/lh);
+      try{ c.drawImage(lg,-lw*k2/2,-lh*k2/2,lw*k2,lh*k2); }catch(e){}
+      c.restore(); c.restore(); y+=86;
+    } else {
     c.save(); c.translate(0,y); c.rotate(u*0.18); c.scale(pr,pr); c.fillStyle=rgbS(acc); starPath(c,64,46); c.fill(); c.restore();
     c.fillStyle=rgbS(fill); c.beginPath(); c.arc(0,y,25,0,6.2832); c.fill();
     c.fillStyle=rgbS(ink,0.85); c.beginPath(); c.arc(0,y,12,0,6.2832); c.fill();
-    y+=86;
+    y+=86; }
     c.textAlign='center'; c.textBaseline='middle';
     if(name){ var fz=90; font(c,fz,'700',LINE_FONT); while(c.measureText(name).width>cw-150&&fz>40){ fz-=3; font(c,fz,'700',LINE_FONT); }
       c.direction=/[\u0600-\u06FF]/.test(name)?'rtl':'ltr'; c.fillStyle=st.ink; var k=inkOf(name,fz,'700',LINE_FONT,'middle'); c.fillText(name,k.x,y+40+(k.u-k.d)/2); y+=110; }
@@ -12989,6 +13000,52 @@ details:not([open])>*:not(summary){display:none!important}
   var css=document.createElement('style');
   css.textContent='#hmSignBox{margin:12px 0 4px;padding:12px;border:1px solid #E6D9C3;border-radius:16px;background:#FFFDF7}#hmSignBox label{display:block}#hmSignMore{margin-top:10px}#hmSignMore>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#204557;list-style:none}#hmSignMore>summary::before{content:"✍️ "}#hmSignMore .rl-sign{display:block;margin-top:6px}#hmSignMore .rl-sign>div{margin-top:8px}';
   document.head.appendChild(css);
+})();
+</script>
+
+<script>
+/* b128: لوجو مربع المتابعة. كل واحد يرفع لوجو مرة واحدة ويتحفظ على جهازه، ولو مفيش لوجو تفضل النجمة */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var sg=document.querySelector('.rl-sign'); if(!sg||$('rl-logo')) return;
+  var row=document.createElement('div');
+  row.innerHTML='<label class="hm-hint" for="rl-logo">لوجو مربع المتابعة (اختياري، بيظهر مكان النجمة)</label>'
+    +'<div style="display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap">'
+    +'<img id="hmLogoPrev" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;display:none;border:2px solid #E6D9C3;background:#FFFDF7">'
+    +'<button type="button" class="hm-copy" id="hmLogoPick" style="position:static">اختاري صورة اللوجو</button>'
+    +'<button type="button" class="hm-copy" id="hmLogoDel" style="position:static;display:none">شيلي اللوجو</button>'
+    +'<input type="file" id="rl-logo" accept="image/*" style="display:none"></div>'
+    +'<p class="hm-hint" id="hmLogoNote" style="margin:4px 0 0;opacity:.75">بيتقص دايرة زي صورة البروفايل، وبيتحفظ عندك على الجهاز ده.</p>';
+  var hint=sg.querySelector('p.hm-hint'); sg.insertBefore(row,hint||null);
+  var inp=$('rl-logo'), prev=$('hmLogoPrev'), del=$('hmLogoDel'), note=$('hmLogoNote');
+  function redraw(){ if(window.__rlInvalidate) try{ window.__rlInvalidate(); }catch(e){} }
+  function use(url){
+    if(!url){ window.__LOGO_IMG=null; window.__LOGO_FIT=''; prev.style.display='none'; del.style.display='none'; $('hmLogoPick').textContent='اختاري صورة اللوجو'; redraw(); return; }
+    var im=new Image(); im.onload=function(){
+      /* لو اللوجو خلفيته شفافة يتحط جوه الدايرة كامل، غير كده يملا الدايرة */
+      var fit='cover'; try{ var t=document.createElement('canvas'); t.width=t.height=24; var x=t.getContext('2d'); x.drawImage(im,0,0,24,24);
+        var d=x.getImageData(0,0,24,24).data, n=0; [[0,0],[23,0],[0,23],[23,23],[12,0],[0,12]].forEach(function(q){ if(d[(q[1]*24+q[0])*4+3]<200) n++; }); if(n>=3) fit='contain'; }catch(e){}
+      window.__LOGO_FIT=fit; window.__LOGO_IMG=im; prev.src=url; prev.style.objectFit=fit; prev.style.display=''; del.style.display=''; $('hmLogoPick').textContent='غيّري اللوجو'; redraw(); };
+    im.src=url;
+  }
+  try{ use(localStorage.getItem('hmLogo')||''); }catch(e){}
+  $('hmLogoPick').onclick=function(){ inp.click(); };
+  del.onclick=function(){ try{ localStorage.removeItem('hmLogo'); }catch(e){} inp.value=''; use(''); };
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0]; if(!f) return;
+    var rd=new FileReader(); rd.onload=function(){
+      var im=new Image(); im.onload=function(){
+        /* نصغّرها لـ ٣٢٠ بكسل عشان تتحفظ من غير ما تتقل التطبيق */
+        var m=320, k=Math.min(1,m/Math.max(im.width,im.height)), cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(im.width*k)); cv.height=Math.max(1,Math.round(im.height*k)); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        var url=cv.toDataURL('image/png'); if(url.length>400000) url=cv.toDataURL('image/jpeg',0.9);
+        var saved=true; try{ localStorage.setItem('hmLogo',url); }catch(e){ saved=false; }
+        note.textContent=saved?'اتحفظ اللوجو عندك، ومش هتحتاجي ترفعيه تاني.':'اللوجو هيظهر في الريلز دي، بس الجهاز مقدرش يحفظه للمرة الجاية.';
+        use(url); };
+      im.onerror=function(){ note.textContent='الصورة دي مش راضية تفتح، جرّبي صورة PNG أو JPG.'; };
+      im.src=rd.result; };
+    rd.readAsDataURL(f);
+  };
 })();
 </script>
 
