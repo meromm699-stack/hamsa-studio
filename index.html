@@ -8725,7 +8725,7 @@ function scMishkat(c,t,total,st){
     var sign=String(window.__SIGN===undefined?'@hamsat.tamanina.ai':window.__SIGN).trim(), rec=String(window.__RECITER||'').trim(), ca=tl?endCardA(t,tl):0, b=cl(1-ca*3);
     if(b>0.01){
       var sp=!!window.__hmSignPlain;
-      if(rec) drawPillText(c,st,rec,sign?yS-86:yS,42,b,false,!/[\u0600-\u06FF]/.test(rec),/Ruqaa|Kufi/.test(LINE_FONT)?'Cairo, sans-serif':LINE_FONT,sp);
+      if(rec) drawPillText(c,st,rec,sign?yS-86:yS,42,b,false,!/[\u0600-\u06FF]/.test(rec),/Ruqaa|Kufi/.test(LINE_FONT)?'Cairo, sans-serif':LINE_FONT,!!window.__hmRecPlain);
       if(sign) drawPillText(c,st,sign,yS,38,b,false,!/[\u0600-\u06FF]/.test(sign),null,sp);
     }
     if(tl) drawEndCard(c,st,t,tl);
@@ -12560,7 +12560,10 @@ details:not([open])>*:not(summary){display:none!important}
   window.__hmPvBtn();
   var tog=document.createElement('div'); tog.className='hm-s-opt'; tog.id='hmTogs'; pick.appendChild(tog);
   var bT=document.createElement('button'), bTr=document.createElement('button'), bB=document.createElement('button'); bT.type=bTr.type=bB.type='button'; bT.id='hmTitleTog'; bTr.id='hmTrTog'; bB.id='hmTitleBoxTog'; tog.appendChild(bT); tog.appendChild(bB); tog.appendChild(bTr);
-  /* b128: التوقيع واسم القارئ اللي تحت من غير خلفية (اختيار بيتحفظ) */
+  /* b128: اسم القارئ والتوقيع اللي تحت، كل واحد له اختيار من غير خلفية (بيتحفظ) */
+  var bR=document.createElement('button'); bR.type='button'; bR.id='hmRecBoxTog'; tog.appendChild(bR);
+  try{ window.__hmRecPlain=localStorage.getItem('hmRecPlain')==='1'; }catch(e){}
+  bR.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmRecPlain=!window.__hmRecPlain; try{ localStorage.setItem('hmRecPlain',window.__hmRecPlain?'1':'0'); }catch(e){} paintTogs(); redraw(true); };
   var bS=document.createElement('button'); bS.type='button'; bS.id='hmSignBoxTog'; tog.appendChild(bS);
   try{ window.__hmSignPlain=localStorage.getItem('hmSignPlain')==='1'; }catch(e){}
   bS.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmSignPlain=!window.__hmSignPlain; try{ localStorage.setItem('hmSignPlain',window.__hmSignPlain?'1':'0'); }catch(e){} paintTogs(); redraw(true); };
@@ -12680,6 +12683,7 @@ details:not([open])>*:not(summary){display:none!important}
     var on=!!($('rl-tr')&&$('rl-tr').checked), tt=!window.__hmNoTitle;
     bT.textContent=tt?'شيلي العنوان':'رجّعي العنوان'; bT.setAttribute('aria-pressed',tt?'true':'false'); bT.classList.toggle('on',tt);
     var pl=!!window.__hmTitlePlain; bB.hidden=!tt; bB.textContent=pl?'رجّعي خلفية العنوان':'العنوان من غير خلفية'; bB.setAttribute('aria-pressed',pl?'true':'false'); bB.classList.toggle('on',pl);
+    var rpl=!!window.__hmRecPlain; bR.textContent=rpl?'رجّعي خلفية اسم القارئ':'اسم القارئ من غير خلفية'; bR.setAttribute('aria-pressed',rpl?'true':'false'); bR.classList.toggle('on',rpl);
     var spl=!!window.__hmSignPlain; bS.textContent=spl?'رجّعي خلفية التوقيع':'التوقيع من غير خلفية'; bS.setAttribute('aria-pressed',spl?'true':'false'); bS.classList.toggle('on',spl);
     shp.hidden=!tt; if(shp.previousSibling) shp.previousSibling.hidden=!tt; var sk=window.__hmShape===undefined?'open':window.__hmShape; Array.prototype.forEach.call(shp.children,function(b){ var y=b.getAttribute('data-k')===sk; b.classList.toggle('on',y); b.setAttribute('aria-pressed',y?'true':'false'); });
     bTr.textContent=!on?'شغّلي الترجمة':trBusy?'بيترجم…':trBad?'الترجمة ما وصلتش، جرّبي تاني':'الترجمة شغالة ✓'; bTr.setAttribute('aria-pressed',on?'true':'false'); bTr.classList.toggle('on',on&&!trBad); paintCut();
