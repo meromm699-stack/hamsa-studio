@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b142">
+<meta name="app-version" content="2026-12-29-b145">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261220-1740', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261229-b145', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -1126,11 +1126,12 @@ body{
           var u=location.pathname+'?v='+encodeURIComponent(t)+'&r='+Date.now()+(location.hash||'');
           location.replace(u);
         };
-        if(n>=1){
-          /* المحاولة الأولى ما جابتش النسخة الجديدة: نمسح الكاش ونسجّل الـservice worker من جديد وبعدين نفتح */
+        if(n>=0){
+          /* b145: مع كل تحديث نمسح الكاش القديم كله الأول (الإعدادات المحفوظة ما بتتلمسش)،
+             ولو المحاولة الأولى ما جابتش النسخة الجديدة بنشيل الـservice worker القديم كمان */
           var clean=[];
           try{ if(window.caches&&caches.keys) clean.push(caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })); }catch(e){}
-          try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) clean.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+          if(n>=1) try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) clean.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
           var done=false, fin=function(){ if(!done){ done=true; go(); } };
           Promise.all(clean).then(fin,fin); setTimeout(fin,2500); return;
         }
@@ -9542,7 +9543,7 @@ function scMishkat(c,t,total,st){
   // ===== كروت الستايلات: كل كارت بيتولّد من نفس drawFrame اللي بيرسم الفيديو =====
   var thumbTimer=null;
   /* b107: صور القوالب بترسم مرة واحدة، وبس لما تظهر في الشريط. الأحلى والأبهج الأول. */
-  var FIRST=['mashrabiya','pomegranate','paperhills','astrolabe','maktaba','arcade','lanternalley','seacave','mistvalley','goldpath','swingtree','whitevillage','glownight','kites','rainwindow','sunflower','flowerframe','island','balloons','lotus','andalus','lighthouse','skylanterns','paradiseriver','tulip','coral','seasunset','springeye','oasis','goldsunrise','riverbridge','rosebloom','nile','greendome','pearlsea','mirrorlake','cottonsky','spring','redrose','fajrsea','oasissunset','jasmine','pinkclouds','mishkat','wheatgold','garden','beach','waterfall','moonsea','mosque','friday','birdsky','kaabalight'],
+  var FIRST=['hmcalm','hmramadan','hmdawn','hmsea','hmgarden','hmramadanreel','mashrabiya','pomegranate','paperhills','astrolabe','maktaba','arcade','lanternalley','seacave','mistvalley','goldpath','swingtree','whitevillage','glownight','kites','rainwindow','sunflower','flowerframe','island','balloons','lotus','andalus','lighthouse','skylanterns','paradiseriver','tulip','coral','seasunset','springeye','oasis','goldsunrise','riverbridge','rosebloom','nile','greendome','pearlsea','mirrorlake','cottonsky','spring','redrose','fajrsea','oasissunset','jasmine','pinkclouds','mishkat','wheatgold','garden','beach','waterfall','moonsea','mosque','friday','birdsky','kaabalight'],
       LAST=['story','brush','water','forest','river','autumn','lavender'];
   function markCard(){ var host=$('rlStyles'), sel=$('rl-style'); if(!host||!sel) return;
     Array.prototype.forEach.call(host.children,function(ch){ var on=!CUSTOM_BG&&ch.getAttribute('data-style')===sel.value; ch.classList.toggle('on',on); ch.setAttribute('aria-pressed',on?'true':'false'); }); }
@@ -13501,6 +13502,55 @@ details:not([open])>*:not(summary){display:none!important}
     note.textContent='نزل الغلاف صورة ١٠٨٠×١٩٢٠ 🤍 وقت النشر اختاري «تعديل الغلاف» وحطي الصورة دي.';
   };
   timeEl.textContent='حرّكي الشريط لاختيار لحظة الغلاف';
+})();
+</script>
+<script>
+/* b145: قوالب همسة الهادية باينة ككروت واضحة أول صانع الريل، مش مستخبية في قائمة */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var sel=$('rl-style'); if(!sel||$('hmTplBox')) return;
+  var T=[['hmcalm','آية هادية','linear-gradient(180deg,#F8CDBE,#FDEED6 55%,#608074)','#3E3A4A'],
+    ['hmramadan','رمضان هادي','linear-gradient(180deg,#121C3E,#484C6E)','#FFF6E0'],
+    ['hmdawn','فجر ذهبي','linear-gradient(180deg,#FCC496,#FEE4BA 55%,#587664)','#4A3428'],
+    ['hmsea','بحر وغروب','linear-gradient(180deg,#FAC6B2,#FCE2CC 55%,#7894BE)','#3A3450'],
+    ['hmgarden','حديقة هادية','linear-gradient(180deg,#FCE8DE,#FDF3E6 55%,#80A282)','#2E4A34'],
+    ['hmramadanreel','رمضان — الريل','linear-gradient(180deg,#0D1738,#3E4470)','#FFF6E0']];
+  var box=document.createElement('div'); box.id='hmTplBox';
+  box.style.cssText='margin:14px 0 4px;padding:14px;border:2px solid #D9A441;border-radius:18px;background:#FFFDF7';
+  var html='<b style="color:#204557;font-size:16px">🤍 قوالب همسة الهادية — القوالب الستة الجديدة</b>'
+    +'<p class="hm-hint" style="margin:6px 0 10px">دوسي على أي قالب وهيتطبق على المعاينة على طول، بألوان خط مناسبة له. القالب فاضي، والآية وكلامك بيظهروا فوقه.</p>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
+  T.forEach(function(t){
+    html+='<button type="button" class="hmTplCard" data-k="'+t[0]+'" aria-pressed="false" style="border:2px solid #E6D9C3;border-radius:14px;padding:0;overflow:hidden;background:#fff;cursor:pointer;font:inherit">'
+      +'<span style="display:block;height:74px;background:'+t[2]+'"></span>'
+      +'<span style="display:block;padding:7px 2px;font-weight:800;font-size:13px;color:'+t[3]+'">'+t[1]+'</span></button>';
+  });
+  html+='</div>'
+    +'<button type="button" id="hmCoverJump" class="hm-btn" style="width:100%;margin-top:10px">🖼️ غلاف الفيديو — اختاري أي لحظة</button>'
+    +'<p class="hm-hint" style="margin:8px 0 0;text-align:center">الإصدار الجديد b145 · القوالب الستة والغلاف هنا</p>';
+  box.innerHTML=html;
+  var grid=sel.parentNode&&sel.parentNode.parentNode;
+  if(grid&&grid.parentNode) grid.parentNode.insertBefore(box,grid);
+  else sel.parentNode.insertBefore(box,sel);
+  function mark(){ Array.prototype.forEach.call(box.querySelectorAll('.hmTplCard'),function(b){
+    var on=b.getAttribute('data-k')===sel.value;
+    b.style.borderColor=on?'#204557':'#E6D9C3'; b.style.boxShadow=on?'0 0 0 2px #D9A441':'none';
+    b.setAttribute('aria-pressed',on?'true':'false'); }); }
+  Array.prototype.forEach.call(box.querySelectorAll('.hmTplCard'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-k');
+      var card=document.querySelector('#rlStyles [data-style="'+k+'"]');
+      if(card) card.click();
+      else { sel.value=k; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+      mark();
+      var prev=$('rlPrev'); if(prev) prev.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  });
+  sel.addEventListener('change',mark); mark();
+  var jump=$('hmCoverJump');
+  if(jump) jump.addEventListener('click',function(){
+    var c=$('hmCoverBox'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'});
+  });
 })();
 </script>
 </body>

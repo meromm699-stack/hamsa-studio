@@ -5,7 +5,7 @@
      على طول من غير ما يتغيّر اللينك ومن غير ما تحتاج تمسح كاش.
    - لو الشبكة وقعت خالص، بنقولها مفيش اتصال بدل ما نعرض نسخة قديمة.
    - أي كاش قديم بيتمسح عند التنشيط. */
-const BUILD = '2026-12-20-b100';
+const BUILD = '2026-12-29-b145';
 const CACHE = 'atmt-' + BUILD;
 const ROOT = '/hamsa-studio/';
 
@@ -24,7 +24,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     try {
       const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+      await Promise.all(keys.map(k => caches.delete(k)));
     } catch (err) {}
     try { await self.clients.claim(); } catch (err) {}
   })());
