@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b133">
+<meta name="app-version" content="2026-12-29-b134">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -13281,7 +13281,8 @@ details:not([open])>*:not(summary){display:none!important}
   row.innerHTML='<label class="hm-hint" for="rl-gemkey">مفتاح Gemini المجاني لكتابة الوصف (اختياري)</label>'
     +'<input id="rl-gemkey" class="hm-search" type="password" dir="ltr" autocomplete="off" style="margin-top:6px" placeholder="AIza...">'
     +'<p class="hm-hint" id="hmGemNote" style="margin:4px 0 0;opacity:.8">من غيره الوصف بيتكتب بأداة مجانية تانية من غير مفتاح. ومفيش أي حاجة بتتكتب بـ ChatGPT.</p>';
-  var hint=Array.prototype.filter.call(sg.children,function(x){ return x.matches('p.hm-hint'); }).pop(); sg.insertBefore(row,hint||null);
+  /* b134: المفتاح جوه «عاوزة أعدّل حاجة»، مش فوق «اعملي الريل»، عشان مفيش حاجة عن الوصف تبان قبل الريل */
+  var ed=$('hmEdit'); row.style.marginTop='12px'; if(ed) ed.appendChild(row); else { var hint=Array.prototype.filter.call(sg.children,function(x){ return x.matches('p.hm-hint'); }).pop(); sg.insertBefore(row,hint||null); }
   var k=$('rl-gemkey'), n=$('hmGemNote');
   try{ k.value=localStorage.getItem('hmGemKey')||''; }catch(e){}
   function paint(){ n.textContent=k.value.trim()?'الوصف بيتكتب بـ Gemini بمفتاحك المجاني. المفتاح محفوظ على الجهاز ده بس.':'من غيره الوصف بيتكتب بأداة مجانية تانية من غير مفتاح. ومفيش أي حاجة بتتكتب بـ ChatGPT.'; }
