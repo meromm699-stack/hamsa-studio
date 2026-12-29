@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b135">
+<meta name="app-version" content="2026-12-29-b136">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -10604,7 +10604,7 @@ function scMishkat(c,t,total,st){
     box.style.background=ok?'#EAF7EE':'#FFF6E5';
     box.style.borderColor=ok?'#9FD3B0':'#F0C36D';
     box.style.color=ok?'#14532D':'#7A4A00';
-    var h='<b>'+(kind==='last'?'↩ آخر صوت نضيف من «مزيل همسة»':'✅ وصل الصوت النضيف من «مزيل همسة»')+'</b>';
+    var h='<b>'+(rec.lib?'✅ وصل الريل من المكتبة زي ما هو':kind==='last'?'↩ آخر صوت نضيف من «مزيل همسة»':'✅ وصل الصوت النضيف من «مزيل همسة»')+'</b>';
     h+='<br>'+esc(rec.name||'ملف صوت');
     if(v){
       if(v.noMusic) h+='<br>الريل الأصلي مفيهوش موسيقى — الصوت اتسلم زي ما هو.';
@@ -10626,7 +10626,7 @@ function scMishkat(c,t,total,st){
         var al=document.querySelector('#aiReel>label[for="rl-audio"]');
         if(al) al.textContent='الصوت جاهز ✓';
       }catch(e){}
-      setTimeout(function(){ if(window.__hmFlow) window.__hmFlow(f,{clean:kind}); else if(window.__rlWriteFromVoice){ try{ window.__rlWriteFromVoice(); }catch(e){} } },0);
+      setTimeout(function(){ if(window.__hmFlow) window.__hmFlow(f,{clean:rec.lib?'':kind}); else if(window.__rlWriteFromVoice){ try{ window.__rlWriteFromVoice(); }catch(e){} } },0);
     }catch(e){}
     show(rec,kind);
     try{
@@ -10643,7 +10643,7 @@ function scMishkat(c,t,total,st){
   if(!/^[^\/\\?#]+\.mp3$/i.test(reelQ)) reelQ='';
   function fromLib(){ if(!got||!reelQ) return Promise.resolve(false);
     return fetch('https://meromm699-stack.github.io/maktabat-hamsa/assets/audio/'+encodeURIComponent(reelQ)).then(function(r){ if(!r.ok) throw 0; return r.blob(); })
-      .then(function(b){ useFile({blob:b,name:reelQ,t:Date.now()},'new'); return true; }).catch(function(){ return false; }); }
+      .then(function(b){ useFile({blob:b,name:reelQ,t:Date.now(),lib:1},'new'); return true; }).catch(function(){ return false; }); }
   open().then(function(db){
     return get(db,'reel').then(function(rec){
       if(rec&&rec.blob){ del(db,'reel'); useFile(rec,'new'); } else return fromLib();
