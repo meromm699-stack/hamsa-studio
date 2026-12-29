@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b150">
+<meta name="app-version" content="2026-12-29-b151">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261229-b150', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261229-b151', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -1123,15 +1123,18 @@ body{
         try{ sessionStorage.setItem(JUST,t); }catch(e){}
         showBar(msg);
         var go=function(){
-          var u=location.pathname+'?v='+encodeURIComponent(t)+'&r='+Date.now()+(location.hash||'');
-          location.replace(u);
+          /* b151: التحديث التلقائي بيحتفظ بكل اللي في الرابط (from وغيره) وبحالة شغلها */
+          try{ if(window.hmBackupSaved) window.hmBackupSaved('studio'); }catch(e){}
+          var q; try{ q=new URLSearchParams(location.search); q.set('v',t); q.set('r',String(Date.now())); q='?'+q.toString(); }
+          catch(e){ q='?v='+encodeURIComponent(t)+'&r='+Date.now(); }
+          location.replace(location.pathname+q+(location.hash||''));
         };
         if(n>=0){
           /* b145: مع كل تحديث نمسح الكاش القديم كله الأول (الإعدادات المحفوظة ما بتتلمسش)،
              ولو المحاولة الأولى ما جابتش النسخة الجديدة بنشيل الـservice worker القديم كمان */
           var clean=[];
           try{ if(window.caches&&caches.keys) clean.push(caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })); }catch(e){}
-          if(n>=1) try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) clean.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+          try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) clean.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ var u=r.update?r.update().catch(function(){}):Promise.resolve(); return u.then(function(){ return r.unregister(); }); })); })); }catch(e){}
           var done=false, fin=function(){ if(!done){ done=true; go(); } };
           Promise.all(clean).then(fin,fin); setTimeout(fin,2500); return;
         }
