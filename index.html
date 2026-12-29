@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b152">
+<meta name="app-version" content="2026-12-30-b153">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261229-b152', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b153', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -13568,6 +13568,30 @@ details:not([open])>*:not(summary){display:none!important}
   $('hmCoverTitle').addEventListener('input',function(){ hmCoverDeleted=!this.value.trim(); window.__hmCoverDeleted=hmCoverDeleted; });
   var hkSync=$('rl-hook'); if(hkSync) hkSync.addEventListener('input',function(){ if(hkSync.value.trim()){ hmCoverDeleted=false; window.__hmCoverDeleted=false; if(!$('hmCoverTitle').value.trim()) $('hmCoverTitle').value=hkSync.value.trim(); } });
   timeEl.textContent='حرّكي الشريط لاختيار لحظة الغلاف';
+})();
+</script>
+<style id="hmLive153Css">
+/* b153: المعاينة ثابتة قدامها فوق، وشريط الإعدادات كله بيتحرك تحتها — معاينة حية */
+#hmMake>.rl-prev{position:sticky!important;top:0!important;z-index:40!important;display:flex!important;flex-direction:column;align-items:center;gap:4px;background:#FFFDF7!important;margin:0 -18px 6px!important;padding:8px 18px 6px!important;box-shadow:0 10px 18px -12px rgba(32,69,87,.35)!important}
+#hmMake>.rl-prev #rlPrev{width:min(190px,48vw,24vh)!important;height:auto!important;aspect-ratio:9/16}
+#hmMake>.rl-prev>div{font-size:12.5px!important;color:#6b604e!important;margin:0!important;text-align:center}
+#hmMake>.rl-prev.hm-cover-front #rlPrev{box-shadow:0 0 0 4px #E0A33E,0 12px 30px rgba(32,69,87,.28)!important}
+</style>
+<script>
+/* b153: نقل المعاينة برّه قسم الإعدادات عشان تفضل ثابتة قدام الفيديو طول ما بتظبط،
+   بما فيها الغلاف بالهووك الكبير. نفس العنصر الشغال، من غير أي نظام جديد. */
+(function(){
+  var make=document.getElementById('hmMake'), pick=document.getElementById('hmPick');
+  var prev=document.querySelector('#hmMake .rl-prev');
+  if(!make||!pick||!prev) return;
+  make.insertBefore(prev,pick);
+  var range=document.getElementById('hmCoverRange');
+  if(range){
+    var front=function(){ prev.classList.add('hm-cover-front'); };
+    range.addEventListener('input',front);
+    range.addEventListener('focus',front);
+    range.addEventListener('blur',function(){ prev.classList.remove('hm-cover-front'); });
+  }
 })();
 </script>
 </body>
