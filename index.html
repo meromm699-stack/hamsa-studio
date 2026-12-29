@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b134">
+<meta name="app-version" content="2026-12-29-b135">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -10637,14 +10637,22 @@ function scMishkat(c,t,total,st){
   if(inp) inp.addEventListener('change',function(){ window.__handoffFile=null; if(box) box.style.display='none'; });
   var got=false;
   try{ got=new URLSearchParams(location.search).get('got')==='1'; }catch(e){}
+  /* b135: آيفون: الشاشة الرئيسية وسفاري مش بيشاركوا نفس الذاكرة، فالمكتبة بتبعت اسم الريل في الرابط كمان،
+     ولو الذاكرة فاضية بنجيب الريل من المكتبة نفسها بالاسم ده */
+  var reelQ=''; try{ reelQ=new URLSearchParams(location.search).get('reel')||''; }catch(e){}
+  if(!/^[^\/\\?#]+\.mp3$/i.test(reelQ)) reelQ='';
+  function fromLib(){ if(!got||!reelQ) return Promise.resolve(false);
+    return fetch('https://meromm699-stack.github.io/maktabat-hamsa/assets/audio/'+encodeURIComponent(reelQ)).then(function(r){ if(!r.ok) throw 0; return r.blob(); })
+      .then(function(b){ useFile({blob:b,name:reelQ,t:Date.now()},'new'); return true; }).catch(function(){ return false; }); }
   open().then(function(db){
     return get(db,'reel').then(function(rec){
-      if(rec&&rec.blob){ del(db,'reel'); useFile(rec,'new'); }
+      if(rec&&rec.blob){ del(db,'reel'); useFile(rec,'new'); } else return fromLib();
+    }).then(function(){
       return get(db,'last');
     }).then(function(rec){
       if(rec&&rec.blob&&lastBtn){ lastBtn.style.display='inline-flex'; lastBtn.onclick=function(){ useFile(rec,'last'); }; }
     });
-  }).catch(function(){});
+  }).catch(function(){ fromLib(); });
   if(got){ try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
 
   /* لقطة احتياطية للبيانات المحفوظة قبل أي تحديث — بنسيب آخر نسختين بس */
