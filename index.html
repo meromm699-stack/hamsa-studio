@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-28-b129">
+<meta name="app-version" content="2026-12-29-b130">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -8619,7 +8619,7 @@ function scMishkat(c,t,total,st){
     drawStickers(c,st,t);
     var txt=hookText(); if(!txt) return;
     var sh=titleShape(); if(sh) txt=txt.replace(/[\u2190-\u2BFF\uFE0F]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g,'').replace(/\s+/g,' ').trim()||txt;
-    var one=txt.indexOf(' ')<0, f=memoFit(txt,W*(sh?0.54:0.64),2,one?122:84,42,'700',LINE_FONT), lh=f.size*1.42, sr=sh?f.size*(one?0.36:0.42):0, ex=sh?sr*2+f.size*0.30:0, bw=Math.min(W*0.86,f.w+ex*2+(sh?64:104)), n=f.lines.length, k0=inkOf(f.lines[0],f.size,'700',LINE_FONT,'middle'), k1=inkOf(f.lines[n-1],f.size,'700',LINE_FONT,'middle'), dy=(k0.u-k1.d)/2, bh=f.lines.length*lh+(one?34:50);
+    var one=txt.indexOf(' ')<0, f=memoFit(txt,W*(sh?0.54:0.64),2,one?122:84,42,'700',LINE_FONT), lh=f.size*1.42, sr=sh?f.size*(one?0.36:0.42):0, ex=sh?sr*2+f.size*0.30:0, ox=ex/2, bw=Math.min(W*0.86,f.w+ex+(sh?92:104)), n=f.lines.length, k0=inkOf(f.lines[0],f.size,'700',LINE_FONT,'middle'), k1=inkOf(f.lines[n-1],f.size,'700',LINE_FONT,'middle'), dy=(k0.u-k1.d)/2, bh=f.lines.length*lh+(one?34:50);
     var y=H*0.170, s=0.965+0.035*easeOut(cl(t/0.5)), lite=lightInk(st);
     c.save(); c.translate(CX,y); c.scale(s,s); c.globalAlpha=1; noShadow(c);
     /* b128: العنوان بالخلفية والإطار، أو من غير هم خالص عشان القالب يبان */
@@ -8630,14 +8630,15 @@ function scMishkat(c,t,total,st){
       c.lineWidth=3; c.strokeStyle=st.gold; c.globalAlpha=0.85; c.stroke(); c.globalAlpha=1;
     }
     c.fillStyle=lite?'#FFFDF6':st.ink; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; font(c,f.size,'700',LINE_FONT);
-    for(var i=0;i<f.lines.length;i++){ var tx=inkOf(f.lines[i],f.size,'700',LINE_FONT,'middle').x, ty=(i-(n-1)/2)*lh+dy;
+    /* b130: الكلام والشكل اللي جنبه متوسطنين مع بعض في نص الشاشة */
+    for(var i=0;i<f.lines.length;i++){ var tx=ox+inkOf(f.lines[i],f.size,'700',LINE_FONT,'middle').x, ty=(i-(n-1)/2)*lh+dy;
       if(plain){
         /* من غير خلفية: هالة خفيفة بلون القالب ورا الحروف عشان تتقري */
         c.save(); c.lineJoin='round'; c.lineWidth=Math.max(6,f.size*0.12); c.strokeStyle=glow+'.55)'; c.shadowColor=glow+'.9)'; c.shadowBlur=f.size*0.35;
         c.strokeText(f.lines[i],tx,ty); c.restore(); noShadow(c);
       }
       c.fillText(f.lines[i],tx,ty); }
-    if(sh) strokeShape(c,sh,-f.w/2-ex+sr,0,sr*shapePose(sh,t,0).s,Math.max(5,sr*0.17),st.gold,sh==='sun'||sh==='flower'?shapePose(sh,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3));
+    if(sh) strokeShape(c,sh,ox-f.w/2-ex+sr,0,sr*shapePose(sh,t,0).s,Math.max(5,sr*0.17),st.gold,sh==='sun'||sh==='flower'?shapePose(sh,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3));
     c.restore();
   }
   function drawPillText(c,st,text,y,size,a,strong,ltr,fam,plain){
@@ -9724,12 +9725,12 @@ function scMishkat(c,t,total,st){
     var SYSTEM=[
       'أنت كاتب محتوى محترف لصفحة «همسة طمأنينة» على إنستجرام: ريلز قرآن وكلام هادي مفيد. مهمتك: تقرا النص المتفَرّغ من صوت الريل وتطلع: ٣ عناوين، هوكين، وصف، اقتباس من الكلام، هاشتاجات، ونيش. كله عن موضوع الصوت نفسه ومناسب ليه.',
       'العنوان لو الكلام مش قرآن (٣ اقتراحات، بيتكتب كبير على الفيديو): ٣ كلمات بالظبط في كل عنوان، مش ٢ ولا ٤. يوقف الإصبع: سؤال أو مفاجأة أو تناقض حقيقي من الكلام نفسه، بكلمات بسيطة تتقري في ثانية. من غير نقط ولا هاشتاج ولا إيموجي. ممنوع «طمأنينة القلب» و«سكينة» وأي عنوان عام يصلح لأي ريل. التلاتة بزوايا مختلفة فعلًا.',
-      'العنوان لو الكلام قرآن: مختلف تمامًا. كلمة واحدة في كل عنوان، أو كلمتين بالكتير، تعبّر بوقار عن المعنى الظاهر في نص الآيات نفسها (زي: الأمان، التوكل، الرحمة، الصبر، قدرة الله) وتكون مناسبة للآيات دي بالذات. لو الآيات تحذير أو وعيد يبقى العنوان على قد معناها زي «تذكرة» أو «خشية»، مش كلمة تطمين. ممنوع سؤال أو تشويق أو لغز أو «هل لاحظت».',
+      'العنوان لو الكلام قرآن: مختلف تمامًا. كلمتين في كل عنوان (أو تلاتة بالكتير)، بوقار بس يشدّ ويحرّك القلب، زي «رحمةٌ تسعك» أو «بعد العسر» أو «حين تضيق»، ويعبّر عن المعنى الظاهر في نص الآيات نفسها (زي: الأمان، التوكل، الرحمة، الصبر، قدرة الله) وتكون مناسبة للآيات دي بالذات. لو الآيات تحذير أو وعيد يبقى العنوان على قد معناها زي «تذكرة» أو «خشية»، مش كلمة تطمين. ممنوع سؤال أو تشويق أو لغز أو «هل لاحظت».',
       'الهوك (اقتراحين، أول سطر في الوصف): ٦-١٠ كلمات تخلي اللي بيقرا يكمّل: سؤال أو مفاجأة أو وعد محدد موجود في الكلام فعلًا. ممنوع الكليشيهات زي «حين يبحث القلب…»، وممنوع مبالغة أو وعد كاذب. لو الكلام قرآن: الهوك جملة هادية بوقار بتدعو للاستماع أو التدبر، من غير نص الآية ولا اسم القارئ ولا وعد أو فضل مش موجود.',
       'الوصف (description) لكل الأنواع: طوله متوسط، من ٤ لـ٦ سطور قصيرة (حوالي ٢٥٠ لـ٤٠٠ حرف)، وما تبدأش بالهوك لأنه بيتحط لوحده فوقه. استخدم جوه الكلام بشكل طبيعي ٢ أو ٣ من كلمات النيش اللي الناس بتدوّر بيها (زي الطمأنينة، الصبر، الرزق، القلق، حسب الموضوع)، من غير حشو. من غير هاشتاجات جواه.',
-      'الوصف لو الكلام مش قرآن: عن موضوع الريل نفسه، بلغة دافية وبسيطة، وآخره دعوة هادية للحفظ أو الإرسال لحد محتاجه أو للمتابعة.',
-      'الوصف لو الكلام قرآن: ممنوع تكتب نص الآية أو جزء منها، وممنوع الترجمة، وممنوع اسم القارئ أو الشيخ أو السورة. اكتب ٣ أجزاء بالترتيب: ١) فايدة هادية من المعنى الظاهر للآيات (من غير تفسير من عندك ولا فضل أو وعد مش موجود). ٢) دعاء حلو قصير مناسب للمعنى يبدأ بـ«اللهم» أو «يا رب». ٣) دعوة لطيفة للمتابعة، زي: «لو الكلام ده لمس قلبك، تابعنا عشان توصلك همسة طمأنينة كل يوم 🤍».',
-      'وصف يوتيوب (yt_description): جملة واحدة قصيرة، من ٤٠ لـ٦٠ حرف بالمسافات بالكتير، فيها روح الهوك وكلمة من كلمات النيش ودعوة لطيفة للاشتراك. من غير آية ولا ترجمة ولا اسم قارئ ولا هاشتاجات جواه (الهاشتاجات بتتحط بعدها لوحدها).',
+      'الوصف لو الكلام مش قرآن: عن موضوع الريل نفسه، بلغة دافية وبسيطة، وآخره دعوة هادية للحفظ أو الإرسال لحد محتاجه. ممنوع أي دعوة للمتابعة أو الاشتراك.',
+      'الوصف لو الكلام قرآن: ممنوع تكتب نص الآية أو جزء منها، وممنوع الترجمة، وممنوع اسم القارئ أو الشيخ أو السورة. اكتب ٣ أجزاء بالترتيب: ١) فايدة هادية من المعنى الظاهر للآيات (من غير تفسير من عندك ولا فضل أو وعد مش موجود). ٢) دعاء حلو قصير مناسب للمعنى يبدأ بـ«اللهم» أو «يا رب». ٣) دعوة لطيفة للمشاركة، زي: «ابعتها لحد بتحبه محتاج يسمعها 🤍». ممنوع أي دعوة للمتابعة أو الاشتراك.',
+      'وصف يوتيوب (yt_description): جملة واحدة من ٦٠ لـ٧٠ حرف بالمسافات (مش أقصر)، فيها هوك حلو وكلمتين من كلمات النيش. من غير دعوة للمتابعة أو الاشتراك، ومن غير آية ولا ترجمة ولا اسم قارئ ولا هاشتاجات جواه (هاشتاجين بيتحطوا بعدها لوحدهم).',
       'النيش: تصنيف محدد + الجمهور + المشكلة اللي الريل بيحلها، في سطر واحد. ممنوع كلمة واحدة عامة.',
       'الهاشتاجات: ٥ بالظبط، كل واحد يبدأ بـ# وكلماته بينها _، أولهم #همسة_طمأنينة، والباقي عن موضوع الريل نفسه وبيتدوّر عليه فعلًا، مش كلمات عامة.',
       'قواعد عامة: ممنوع تكرار نفس الجملة في العنوان والهوك والوصف. الاقتباس من كلام الفويس نفسه بالحرف، من غير اسم قارئ ولا سورة ولا رقم آية. لو الكلام قرآن: ما تكتبش آية ولا تفسير من عندك، والعنوان والهوك والوصف ميجوزوش يغيروا معنى الآية ولا يضيفوا وعد ديني أو فضل مش موجود. وما تكتبش حديث من عندك أبدًا.',
@@ -9835,7 +9836,7 @@ function scMishkat(c,t,total,st){
           if(window.__hmKind) window.__hmKind(kind); if(HM.kind==='quran') kind='quran';
           var tArr=(Array.isArray(d.titles)?d.titles:(d.title?[d.title]:[])).map(function(x){return String(x||'').replace(/\s+/g,' ').trim()}).filter(Boolean).slice(0,3);
           var hArr=(Array.isArray(d.hooks)?d.hooks:(d.hook?[d.hook]:[])).map(function(x){return String(x||'').replace(/\s+/g,' ').trim()}).filter(Boolean).slice(0,3);
-          tArr=tArr.map(function(x){return x.replace(/^[«"'#\s]+|[»"'#.،\s]+$/g,'')}).filter(Boolean); var wantW=kind==='quran'?1:3, okW=function(x){ return Math.abs(x.split(' ').length-wantW); }; tArr.sort(function(a,b){ return okW(a)-okW(b); }); if(kind==='quran'){ var tq=tArr.filter(function(x){ return x.split(' ').length<=3&&!/[؟?!]/.test(x); }); tArr=tq.length?tq:['تدبّر']; }
+          tArr=tArr.map(function(x){return x.replace(/^[«"'#\s]+|[»"'#.،\s]+$/g,'')}).filter(Boolean); var wantW=kind==='quran'?2:3, okW=function(x){ return Math.abs(x.split(' ').length-wantW); }; tArr.sort(function(a,b){ return okW(a)-okW(b); }); if(kind==='quran'){ var tq=tArr.filter(function(x){ return x.split(' ').length<=3&&!/[؟?!]/.test(x); }); tArr=tq.length?tq:['تدبّر']; }
           var title=tArr[0]?tArr[0].replace(/^[«"'#\s]+|[»"'#\s]+$/g,''):'';
           var quote=String(d.quote||'').replace(/\s+/g,' ').trim().replace(/^[«"']+|[»"']+$/g,'');
           if(!title) throw new Error('title');
@@ -9860,15 +9861,18 @@ function scMishkat(c,t,total,st){
           var noRec=function(x){ x=String(x||''); [recN,recC].forEach(function(n){ if(n.length>2) x=x.replace(new RegExp('(بصوت|بتلاوة|تلاوة|للقارئ|للشيخ|القارئ|الشيخ)?\\s*'+esc(n),'g'),''); }); return x.replace(/[ \t]+/g,' ').replace(/ +([.،,!؟])/g,'$1').replace(/ *\n */g,'\n').trim(); };
           desc=noRec(desc);
           var ytd=noRec(String(d.yt_description||'').replace(/#[^\s#]+/g,'').replace(/\s+/g,' ')).trim();
+          ytd=ytd.split(/(?<=[.!؟🤍])\s+/).filter(function(x){ return !/(تابع|فولو|follow|اشترك|subscribe)/i.test(x); }).join(' ').trim();
           /* b129: الوصف كله في خانة واحدة: الهوك فوق، وبعده وصف متوسط فيه كلمات النيش، وفي الآخر ٥ هاشتاجات */
-          desc=desc.split('\n').filter(Boolean).slice(0,6).join('\n');
+          /* b130: من غير أي دعوة للمتابعة أو الاشتراك */
+          var noFol=/(تابع|تابعو|تابعنا|تابعونا|فولو|follow|اشترك|اشتركوا|اشتراك|subscribe)/i;
+          desc=desc.split('\n').filter(function(l){ return l&&!noFol.test(l); }).slice(0,6).join('\n');
           var capHook=noRec(String(hArr[0]||'').replace(/#[^\s#]+/g,'')).trim();
           if(kind==='quran'&&capHook){ var nz2=function(x){ return String(x).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim(); }, Q2=' '+nz2(quote)+' ', hw=nz2(capHook).split(' ');
             for(var hi=0;hi+2<hw.length;hi++){ if(Q2.indexOf(' '+hw.slice(hi,hi+3).join(' ')+' ')>=0){ capHook=''; break; } } }
           if(capHook&&desc.indexOf(capHook)===0) capHook='';
           var capText=(capHook?capHook+'\n\n':'')+(kind==='quran'?(desc||window.__hmQuranCapBase()) /* وصف القرآن: فايدة + دعاء + دعوة للمتابعة، من غير آية ولا ترجمة ولا اسم قارئ */
             :(desc?desc+'\n\n':'')+'«'+quote+'» 🤍'+(window.__hmTrText?window.__hmTrText(HM):''))+'\n\n'+tags.slice(0,5).join(' ');
-          var yb=$('rl-yt'); if(yb){ yb.value=window.__hmYt(ytd||capHook||(kind==='quran'?'آيات تطمّن القلب 🤍 اشترك عشان توصلك همسة كل يوم':''),tags); yb.dispatchEvent(new Event('input',{bubbles:true})); }
+          var yb=$('rl-yt'); if(yb){ yb.value=window.__hmYt(ytd||capHook||(kind==='quran'?'آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة':''),tags); yb.dispatchEvent(new Event('input',{bubbles:true})); }
           if(window.__hmTitlesSet) window.__hmTitlesSet(tArr,kind);
           var ti=$('rl-title');
           if(ti){ ti.value=title; ti.dispatchEvent(new Event('input',{bubbles:true})); }
@@ -12948,11 +12952,12 @@ details:not([open])>*:not(summary){display:none!important}
     tg=tg.filter(function(g){ return g==='#همسة_طمأنينة'; }).concat(tg.filter(function(g){ return g!=='#همسة_طمأنينة'&&GEN.indexOf(g)<0; }),tg.filter(function(g){ return GEN.indexOf(g)>=0; }));
     tg.slice(0,2).forEach(function(g){ rs+=g.length+1; }); var room=Math.max(30,max-rs);
     if(t.length>room){ t=t.slice(0,room); var sp=t.lastIndexOf(' '); if(sp>room*0.6) t=t.slice(0,sp); t=t.replace(/[\s،,.]+$/,''); }
+    tg=tg.slice(0,2); /* b130: هاشتاجين بس في وصف اليوتيوب */
     tg.forEach(function(g){ if(t.length+1+g.length<=max) t+=(t?' ':'')+g; }); return t.slice(0,max); };
   /* b129: الهاشتاجات دايمًا ٥ بالظبط: لو الكتابة رجّعت أقل بنكمّل من هاشتاجات همسة */
   window.__hmPad5=function(tags,kind){ var base=kind==='quran'?['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية','#تدبر_القرآن','#طمأنينة_القلب','#سكينة']:['#همسة_طمأنينة','#طمأنينة_القلب','#سكينة','#ذكر','#أدعية','#كلام_يريح_القلب'];
     var r=[]; (tags||[]).concat(base).forEach(function(t){ t=String(t||'').trim(); if(/^#[\u0621-\u064A0-9_]+$/.test(t)&&r.indexOf(t)<0&&r.length<5) r.push(t); }); return r; };
-  window.__hmQuranCapBase=function(){ return 'اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا وجلاء أحزاننا 🤍\nلو الكلام ده لمس قلبك، تابعنا عشان توصلك همسة طمأنينة كل يوم.'; };
+  window.__hmQuranCapBase=function(){ return 'القرآن طمأنينة للقلب وسكينة للروح في كل وقت.\nاللهم اجعل القرآن ربيع قلوبنا ونور صدورنا وجلاء أحزاننا 🤍\nابعتها لحد بتحبه محتاج يسمعها.'; };
   window.__hmQuote=function(R){ return short(plain(trusted(R).map(function(q){return q.text}).join(' ')),260); };
   window.__hmTrText=function(R){ var t=trusted(R).map(function(q){return q.tr}).filter(Boolean).join(' '); return t?'\n'+short(t,300)+(R.kind==='quran'?'\n(Saheeh International)':''):''; };
   /* الخدمة ما ردّتش: عنوان ووصف من كلام الريل نفسه، من غير أي معلومة من عندنا */
@@ -12961,7 +12966,7 @@ details:not([open])>*:not(summary){display:none!important}
     var qk=R.kind==='quran'||R.hidden; if(!$('rl-hook').value.trim()) set('rl-hook',qk?'تدبّر':'كلام محتاج تسمعه'); window.__hmTitlesSet([],qk?'quran':'speech');
     tags=window.__hmPad5(tags,R.kind==='quran'?'quran':'speech');
     if(!$('rl-cap').value.trim()) set('rl-cap',(R.hidden?'':R.kind==='quran'?'آيات تطمّن القلب، اسمعها للآخر 🤍\n\n'+window.__hmQuranCapBase()+'\n\n':'«'+q+'» 🤍'+window.__hmTrText(R)+'\n\n')+tags.join(' '));
-    if($('rl-yt')&&!$('rl-yt').value.trim()&&R.kind==='quran') set('rl-yt',window.__hmYt('آيات تطمّن القلب 🤍 اشترك عشان توصلك همسة كل يوم',tags));
+    if($('rl-yt')&&!$('rl-yt').value.trim()&&R.kind==='quran') set('rl-yt',window.__hmYt('آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة',tags));
   };
   /* «اعملي الريل» بيستنى الكلام والعنوان لو لسه بيجهزوا */
   window.__hmReady=async function(){
@@ -13106,6 +13111,34 @@ details:not([open])>*:not(summary){display:none!important}
       im.src=rd.result; };
     rd.readAsDataURL(f);
   };
+})();
+</script>
+
+<script>
+/* b130: على اللاب: شرايط القوالب والإطارات والخطوط والأصوات بتتحرك بعجلة الماوس وبالسحب، وبيبان لها شريط تمرير رفيع */
+(function(){
+  var SEL='#hmStrip,.hm-pickrow,#rlStyles,#aiChat .st-side,#aiChat .st-topics';
+  function scroller(n){ while(n&&n!==document.body){ if(n.matches&&n.matches(SEL)&&n.scrollWidth>n.clientWidth+4) return n; n=n.parentElement; } return null; }
+  function dir(el){ try{ return getComputedStyle(el).direction==='rtl'?-1:1; }catch(e){ return 1; } }
+  document.addEventListener('wheel',function(e){
+    if(e.ctrlKey) return; var el=scroller(e.target); if(!el) return;
+    var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; if(!d) return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; /* تاتش باد بيحرّك لوحده بالعرض */
+    var k=e.deltaMode===1?40:1; el.scrollBy({left:d*k*dir(el),behavior:'auto'}); e.preventDefault();
+  },{passive:false});
+  var drag=null;
+  document.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; var el=scroller(e.target); if(!el) return; drag={el:el,x:e.clientX,l:el.scrollLeft,moved:false}; },true);
+  document.addEventListener('pointermove',function(e){ if(!drag) return; var dx=e.clientX-drag.x; if(Math.abs(dx)>6){ drag.moved=true; drag.el.classList.add('hm-dragging'); } if(drag.moved){ drag.el.scrollLeft=drag.l-dx; e.preventDefault(); } },true);
+  document.addEventListener('pointerup',function(){ if(!drag) return; var d=drag; drag=null; d.el.classList.remove('hm-dragging');
+    if(d.moved){ var stop=function(ev){ ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click',stop,true); }; document.addEventListener('click',stop,true); setTimeout(function(){ document.removeEventListener('click',stop,true); },60); } },true);
+  var css=document.createElement('style');
+  css.textContent='@media (pointer:fine){#hmStrip,.hm-pickrow{scrollbar-width:thin!important;scrollbar-color:#D9C7A5 transparent;cursor:grab}'
+    +'#hmStrip::-webkit-scrollbar,.hm-pickrow::-webkit-scrollbar{display:block!important;height:8px}#hmStrip::-webkit-scrollbar-thumb,.hm-pickrow::-webkit-scrollbar-thumb{background:#D9C7A5;border-radius:8px}'
+    +'.hm-dragging{cursor:grabbing!important;user-select:none}.hm-dragging *{pointer-events:none}}'
+    /* «أدوات تانية» وكل الصناديق بنفس عرض التطبيق على الشاشة الكبيرة */
+    +'@media(min-width:900px){#hmAllTools{max-width:560px;margin-inline:auto!important;box-sizing:border-box}html.rl-wide #hmAllTools{max-width:560px}}'
+    +'#hmStrip,.hm-pickrow{max-width:calc(100% + 36px);box-sizing:border-box}';
+  document.head.appendChild(css);
 })();
 </script>
 
