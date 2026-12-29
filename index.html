@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b137">
+<meta name="app-version" content="2026-12-29-b138">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -9128,10 +9128,13 @@ function scMishkat(c,t,total,st){
     var vurl=window.__rlOldUrl=URL.createObjectURL(blob);
     try{ grabExportedFrame(vurl); }catch(e){}
     /* b131: كل ريل بينزل باسم جديد فيه التاريخ ورقم، عشان ما يتكتبش فوق اللي قبله */
-    var rn=1; try{ rn=(+localStorage.getItem('hmReelN')||0)+1; localStorage.setItem('hmReelN',String(rn)); }catch(e){ rn=Date.now()%100000; }
-    var dd=new Date(), p2=function(x){ return ('0'+x).slice(-2); };
-    window.__hmReelName='hamsa-reel-'+dd.getFullYear()+p2(dd.getMonth()+1)+p2(dd.getDate())+'-'+rn+'.'+(isMp4?'mp4':'webm');
-    vid.src=vurl;dl.href=vurl;dl.download=window.__hmReelName;
+    /* b138: اسم جديد مع كل تحميل أو مشاركة (حتى لو نزّلتي نفس الريل مرتين)، وفيه الساعة كمان عشان ما يتكررش أبدًا */
+    window.__hmNewName=function(){ var rn=1; try{ rn=(+localStorage.getItem('hmReelN')||0)+1; localStorage.setItem('hmReelN',String(rn)); }catch(e){ rn=Date.now()%100000; }
+      var dd=new Date(), p2=function(x){ return ('0'+x).slice(-2); };
+      return window.__hmReelName='hamsa-reel-'+dd.getFullYear()+p2(dd.getMonth()+1)+p2(dd.getDate())+'-'+p2(dd.getHours())+p2(dd.getMinutes())+'-'+rn+'.'+(window.__hmReelExt||'mp4'); };
+    window.__hmReelExt=isMp4?'mp4':'webm';
+    vid.src=vurl;dl.href=vurl;dl.download=window.__hmNewName();
+    if(!dl.__hmNm){ dl.__hmNm=1; dl.addEventListener('click',function(){ dl.download=window.__hmNewName(); },true); }
     var _capBox=$('rl-cap'), _capOwn=_capBox?String(_capBox.value||'').trim():'';
     cap.textContent=_capOwn||('\u00ab'+meta.tl.verse+'\u00bb'+'\n🤍\n'+(meta.tl.lines.join('\n')?meta.tl.lines.join('\n')+'\n':'')+'\n'+meta.tl.tags);
     var warn=$('rlNoAudio');
@@ -13088,7 +13091,7 @@ details:not([open])>*:not(summary){display:none!important}
       var f=new File([blob],window.__hmReelName||'hamsa-reel.mp4',{type:blob.type}), row=$('rlDl').parentNode, b=$('hmShare');
       if(navigator.canShare&&navigator.canShare({files:[f]})){
         if(!b){ b=document.createElement('button'); b.id='hmShare'; b.type='button'; b.className='hm-btn'; b.textContent='احفظيه أو شاركيه'; row.insertBefore(b,row.children[1]); }
-        b.onclick=function(){ navigator.share({files:[f]}).catch(function(){}); };
+        b.onclick=function(){ var g=new File([blob],window.__hmNewName?window.__hmNewName():f.name,{type:blob.type}); navigator.share({files:[g]}).catch(function(){}); };
       } else if(b) b.remove();
     }catch(e){}
   };
