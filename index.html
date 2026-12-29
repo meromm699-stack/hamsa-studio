@@ -11751,7 +11751,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   function render(){
     list.innerHTML='';
     var q=flat(search.value), seen=0, more=0;
-    var rows=(items||[]).filter(function(it){ return mode==='a'?(it.quran||it.aya):!it.quran; }); /* b144: القرآن والقرّاء في تاب «آية» بس، مش في تاب الريل */
+    var rows=(items||[]).filter(function(it){ return mode==='a'?(it.quran||it.aya):(!it.quran&&!it.aya); /* b144: مواضيع الآيات والقرّاء في «آية» بس، والريل لكل الريلات ومواضيعها وصانعيها */ }); /* b144: القرآن والقرّاء في تاب «آية» بس، مش في تاب الريل */
     if(q){ var all=rows; rows=all.map(function(it,i){ return {it:it,i:i,k:rank(it,q)}; }).filter(function(x){ return x.k; }).sort(function(a,b){ return b.k-a.k||a.i-b.i; }).map(function(x){ return x.it; });
       /* b131: لو مفيش نتيجة فيها كل الكلمات، بنجيب اللي فيه أي كلمة منهم */
       if(!rows.length&&q.indexOf(' ')>0){ var ws=q.split(' ').filter(function(x){ return x.length>1; });
