@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b141">
+<meta name="app-version" content="2026-12-29-b142">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -11665,6 +11665,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
       /* b131: لو مفيش نتيجة فيها كل الكلمات، بنجيب اللي فيه أي كلمة منهم */
       if(!rows.length&&q.indexOf(' ')>0){ var ws=q.split(' ').filter(function(x){ return x.length>1; });
         rows=all.map(function(it,i){ var k=0; ws.forEach(function(w){ k+=rank(it,w)||0; }); return {it:it,i:i,k:k}; }).filter(function(x){ return x.k; }).sort(function(a,b){ return b.k-a.k||a.i-b.i; }).map(function(x){ return x.it; }); } }
+    if(q&&!rows.length){ list.appendChild(mk('div','padding:18px 10px;text-align:center;font-size:14.5px;line-height:1.9;color:#7A3B33','مفيش ريل بالكلمة دي هنا. جرّبي جزء من الاسم بس، أو افتحي «المكتبة كاملة» تحت.')); }
     rows.forEach(function(it){
       if(++seen>shownN){ more++; return; }
       var row=mk('div','display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;border:1px solid #E6D9C3;background:#FFFDF7;margin-bottom:6px');
@@ -11708,7 +11709,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
         if(!r||!r.file) return;
         var name=(r.handle?r.handle+' — ':'')+((r.topic||'').replace(/\s+/g,' ').trim()||'ريل');
         if(r.duration) name+=' · '+Math.round(r.duration)+'ث';
-        items.push({file:r.file,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
+        items.push({file:r.file,h:r.handle,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
       });
       /* b131: أحدث الريلز اللي لسه داخلة المكتبة كمان بتظهر في السيرش */
       var had={}; items.forEach(function(x){ had[x.file]=1; });
@@ -11716,8 +11717,18 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
         if(!r||!r.file||had[r.file]) return; had[r.file]=1;
         var name=(r.handle?r.handle+' — ':'')+((r.topic||'').replace(/^>\s*\S+\s*/,'').replace(/\s+/g,' ').trim()||'ريل');
         if(r.duration) name+=' · '+Math.round(r.duration)+'ث';
-        items.push({file:r.file,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
+        items.push({file:r.file,h:r.handle,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
       });
+      /* b142: السيرش يلاقي كل الأسماء والمواضيع: الاسم العربي من هاشتاجات الحساب، ونوع المحتوى والنبذة بتاعته */
+      try{
+        var acc={}; (d.accounts||[]).forEach(function(a){ acc[a.handle]=a; });
+        var tags={}; (d.reels||[]).concat(d.pendingAudio||[]).forEach(function(r){ if(!r||!r.handle) return; var seen={};
+          String(r.topic||'').replace(/#([^\s#]+)/g,function(m,t){ if(/[\u0621-\u064A]/.test(t)&&t.indexOf('_')>0&&!seen[t]){ seen[t]=1; var k=r.handle+'|'+t; tags[k]=(tags[k]||0)+1; } return m; }); });
+        var alias={}; Object.keys(tags).forEach(function(k){ if(tags[k]<2) return; var p=k.split('|'); alias[p[0]]=(alias[p[0]]||'')+' '+p[1].replace(/_/g,' '); });
+        items.forEach(function(it){ if(!it.h) return; var a=acc[it.h]||{};
+          if(alias[it.h]) it.name=(it.name||'')+' '+alias[it.h];
+          it.extra=[a.type,a.bio,a.note,a.kind,a.section,it.h].filter(Boolean).join(' '); });
+      }catch(e){}
       (d.readers||[]).forEach(function(rd){
         var who=rd.name||rd.title||rd.handle||'';
         (rd.audios||[]).forEach(function(a){
@@ -11739,7 +11750,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   function flat(t){ return String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200e\u200f]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase().replace(/[^0-9a-z\u0621-\u064A\u0660-\u0669]+/g,' ').trim(); }
   /* b114: السيرش بالاسم العربي ومن أول حرف: 4 أول الاسم، 3 كلمة في الاسم، 2 أول أي كلمة، 1 جوه الكلام */
   function rank(it,q){
-    if(it.hay===undefined){ it.who=' '+flat(it.name); it.hay=' '+flat((it.name||'')+' '+it.label+' '+(it.qlabel||'')); }
+    if(it.hay===undefined){ it.who=' '+flat(it.name); it.hay=' '+flat((it.name||'')+' '+it.label+' '+(it.qlabel||'')+' '+(it.extra||'')); }
     var w=q.split(' '), best=4;
     for(var i=0;i<w.length;i++){
       var a=w[i], al=a.length>3&&a.indexOf('ال')===0?a.slice(2):a, k=0;
