@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b145">
+<meta name="app-version" content="2026-12-29-b146">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261229-b145', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261229-b146', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -13527,11 +13527,18 @@ details:not([open])>*:not(summary){display:none!important}
   });
   html+='</div>'
     +'<button type="button" id="hmCoverJump" class="hm-btn" style="width:100%;margin-top:10px">🖼️ غلاف الفيديو — اختاري أي لحظة</button>'
-    +'<p class="hm-hint" style="margin:8px 0 0;text-align:center">الإصدار الجديد b145 · القوالب الستة والغلاف هنا</p>';
+    +'<p class="hm-hint" style="margin:8px 0 0;text-align:center">الإصدار الجديد b146 · القوالب الستة والغلاف هنا</p>';
   box.innerHTML=html;
-  var grid=sel.parentNode&&sel.parentNode.parentNode;
-  if(grid&&grid.parentNode) grid.parentNode.insertBefore(box,grid);
-  else sel.parentNode.insertBefore(box,sel);
+  /* مكان باين فعلًا: في أول شاشة «اعملي ريلك» نفسها، مش جوه قسم مقفول */
+  var start=$('hmStart'), note=$('hmNote'), make=$('hmMake'), ed=$('hmEdit'), go=$('rl-go');
+  if(start&&note&&note.parentNode===start) start.insertBefore(box,note);
+  else if(start) start.appendChild(box);
+  else if(make&&ed&&ed.parentNode===make) make.insertBefore(box,ed);
+  else if(make&&go&&go.parentNode===make) make.insertBefore(box,go);
+  else if(make) make.appendChild(box);
+  else { var grid=sel.parentNode&&sel.parentNode.parentNode;
+    if(grid&&grid.parentNode) grid.parentNode.insertBefore(box,grid);
+    else sel.parentNode.insertBefore(box,sel); }
   function mark(){ Array.prototype.forEach.call(box.querySelectorAll('.hmTplCard'),function(b){
     var on=b.getAttribute('data-k')===sel.value;
     b.style.borderColor=on?'#204557':'#E6D9C3'; b.style.boxShadow=on?'0 0 0 2px #D9A441':'none';
@@ -13543,6 +13550,7 @@ details:not([open])>*:not(summary){display:none!important}
       if(card) card.click();
       else { sel.value=k; sel.dispatchEvent(new Event('change',{bubbles:true})); }
       mark();
+      var mk=$('hmMake'); if(mk) mk.classList.add('on');
       var prev=$('rlPrev'); if(prev) prev.scrollIntoView({behavior:'smooth',block:'center'});
     });
   });
