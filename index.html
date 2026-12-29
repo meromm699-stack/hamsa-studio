@@ -11751,7 +11751,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   function render(){
     list.innerHTML='';
     var q=flat(search.value), seen=0, more=0;
-    var rows=(items||[]).filter(function(it){ return mode==='a'?it.quran:!it.quran; }); /* b144: القرآن والقرّاء في تاب «آية» بس، مش في تاب الريل */
+    var rows=(items||[]).filter(function(it){ return mode==='a'?(it.quran||it.aya):!it.quran; }); /* b144: القرآن والقرّاء في تاب «آية» بس، مش في تاب الريل */
     if(q){ var all=rows; rows=all.map(function(it,i){ return {it:it,i:i,k:rank(it,q)}; }).filter(function(x){ return x.k; }).sort(function(a,b){ return b.k-a.k||a.i-b.i; }).map(function(x){ return x.it; });
       /* b131: لو مفيش نتيجة فيها كل الكلمات، بنجيب اللي فيه أي كلمة منهم */
       if(!rows.length&&q.indexOf(' ')>0){ var ws=q.split(' ').filter(function(x){ return x.length>1; });
@@ -11800,7 +11800,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
         if(!r||!r.file) return;
         var name=(r.handle?r.handle+' — ':'')+((r.topic||'').replace(/\s+/g,' ').trim()||'ريل');
         if(r.duration) name+=' · '+Math.round(r.duration)+'ث';
-        items.push({file:r.file,h:r.handle,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
+        items.push({file:r.file,h:r.handle,name:names[r.handle]||'',label:name,qlabel:name,aya:isQuran(r.topic),url:AUD+encodeURIComponent(r.file)}); /* b144: مواضيع الآيات تظهر في تاب «آية» كمان */
       });
       /* b131: أحدث الريلز اللي لسه داخلة المكتبة كمان بتظهر في السيرش */
       var had={}; items.forEach(function(x){ had[x.file]=1; });
@@ -11808,7 +11808,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
         if(!r||!r.file||had[r.file]) return; had[r.file]=1;
         var name=(r.handle?r.handle+' — ':'')+((r.topic||'').replace(/^>\s*\S+\s*/,'').replace(/\s+/g,' ').trim()||'ريل');
         if(r.duration) name+=' · '+Math.round(r.duration)+'ث';
-        items.push({file:r.file,h:r.handle,name:names[r.handle]||'',label:name,url:AUD+encodeURIComponent(r.file)});
+        items.push({file:r.file,h:r.handle,name:names[r.handle]||'',label:name,qlabel:name,aya:isQuran(r.topic),url:AUD+encodeURIComponent(r.file)}); /* b144: مواضيع الآيات تظهر في تاب «آية» كمان */
       });
       /* b142: السيرش يلاقي كل الأسماء والمواضيع: الاسم العربي من هاشتاجات الحساب، ونوع المحتوى والنبذة بتاعته */
       try{
@@ -11824,7 +11824,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
         var who=rd.name||rd.title||rd.handle||'';
         (rd.audios||[]).forEach(function(a){
           if(!a||!a.file) return;
-          var q=isQuran(a.title)||!/مقاصد|تفسير|شرح|درس|خطبة|محاضرة|كلمة|نشيد|دعاء|لقاء|حوار/.test(String(a.title||'')); /* b143: قرّاء المكتبة تبع القرآن حتى لو العنوان «تلاوة ١» */
+          var q=true; /* b144: أي قارئ في المكتبة تبع تاب «آية» بس، مش تاب الريل */
           items.push({file:a.file,label:(who?who+' — ':'')+(a.title||a.file),url:AUD+encodeURIComponent(a.file),name:who,quran:q,qlabel:String(a.title||a.file).replace(/\s+/g,' ').trim()+(who?' — '+who:'')+(a.duration?' · '+Math.round(a.duration)+'ث':'')});
         });
       });
@@ -11841,11 +11841,11 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   function flat(t){ return String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200e\u200f]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase().replace(/[^0-9a-z\u0621-\u064A\u0660-\u0669]+/g,' ').trim(); }
   /* b114: السيرش بالاسم العربي ومن أول حرف: 4 أول الاسم، 3 كلمة في الاسم، 2 أول أي كلمة، 1 جوه الكلام */
   function rank(it,q){
-    if(it.hay===undefined){ it.who=' '+flat(it.name); it.hay=' '+flat((it.name||'')+' '+it.label+' '+(it.qlabel||'')+' '+(it.extra||'')+((it.name||'').indexOf('دبيروف')>=0?' ديبروف dibirov':'')); }
+    if(it.hay===undefined){ it.who=' '+flat(it.name); it.hay=' '+flat((it.name||'')+' '+it.label+' '+(it.qlabel||'')+' '+(it.extra||'')+(/دبيروف|ديبروف/.test(it.name||'')?' دبيروف ديبروف dibirov':'')); }
     var w=q.split(' '), best=4;
     for(var i=0;i<w.length;i++){
       var a=w[i], al=a.length>3&&a.indexOf('ال')===0?a.slice(2):a, k=0;
-      [a,al].forEach(function(x){ [' '+x,' ال'+x].forEach(function(y){ if(it.who.indexOf(y)===0) k=4; else if(it.who.indexOf(y)>=0) k=Math.max(k,3); else if(it.hay.indexOf(y)>=0) k=Math.max(k,2); }); if(x.length>2&&it.hay.indexOf(x)>=0) k=Math.max(k,1); });
+      [a,al].forEach(function(x){ [' '+x,' ال'+x].forEach(function(y){ if(it.who.indexOf(y)===0) k=4; else if(it.who.indexOf(y)>=0) k=Math.max(k,3); else if(it.hay.indexOf(y)>=0) k=Math.max(k,2); }); if(it.hay.indexOf(x)>=0) k=Math.max(k,1); /* b144: سيرش بجزء من الكلمة، حرف حرف */ });
       if(!k) return 0; best=Math.min(best,k);
     }
     return best;
