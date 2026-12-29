@@ -552,6 +552,7 @@ body{
       <div id="rlHandoff" style="display:none;margin-top:10px;padding:11px 12px;border-radius:14px;background:#EAF7EE;border:1px solid #9FD3B0;color:#14532D;font-size:13px;line-height:1.85"></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <a id="rlLibBtn" class="hm-btn" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 200px">🎧 المكتبة — اختاري ريل ونضّفيه</a>
+        <a id="rlLibQuranBtn" class="hm-btn" href="https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/quran" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 200px">📖 المكتبة — اختاري قرآن</a>
         <button id="rlLastBtn" class="hm-btn" type="button" style="display:none;flex:1 1 150px">↩ آخر صوت نضيف</button>
       </div>
       <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
@@ -10749,14 +10750,25 @@ function scMishkat(c,t,total,st){
   try{ got=new URLSearchParams(location.search).get('got')==='1'; }catch(e){}
   /* b135: آيفون: الشاشة الرئيسية وسفاري مش بيشاركوا نفس الذاكرة، فالمكتبة بتبعت اسم الريل في الرابط كمان،
      ولو الذاكرة فاضية بنجيب الريل من المكتبة نفسها بالاسم ده */
-  var reelQ=''; try{ reelQ=new URLSearchParams(location.search).get('reel')||''; }catch(e){}
+  var reelQ='', qReciter='', qTitle='', qCutA='', qCutB='';
+  try{ var qp=new URLSearchParams(location.search); reelQ=qp.get('reel')||qp.get('quran')||qp.get('file')||'';
+    qReciter=(qp.get('reciter')||'').slice(0,80); qTitle=(qp.get('title')||'').slice(0,120);
+    qCutA=qp.get('cutA')||qp.get('start')||''; qCutB=qp.get('cutB')||qp.get('end')||'';
+    if(reelQ&&qp.get('got')!=='1') got=true; /* b144: رجوع من قرآن المكتبة بالتلاوة والقارئ والقص */
+  }catch(e){}
   if(!/^[^\/\\?#]+\.mp3$/i.test(reelQ)) reelQ='';
+  function applyQuranMeta(){
+    if(qReciter){ window.__RECITER=qReciter;
+      var tries=0, iv=setInterval(function(){ var r=document.getElementById('rl-reciter'); if(r){ r.value=qReciter; r.dispatchEvent(new Event('input',{bubbles:true})); clearInterval(iv); } else if(++tries>25) clearInterval(iv); },200); }
+    [['rl-cut-a',qCutA],['rl-cut-b',qCutB]].forEach(function(pair){ var v=parseFloat(pair[1]); if(!isFinite(v)||v<0) return;
+      var el=document.getElementById(pair[0]); if(el){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); } });
+  }
   function fromLib(){ if(!got||!reelQ) return Promise.resolve(false);
     return fetch('https://meromm699-stack.github.io/maktabat-hamsa/assets/audio/'+encodeURIComponent(reelQ)).then(function(r){ if(!r.ok) throw 0; return r.blob(); })
-      .then(function(b){ useFile({blob:b,name:reelQ,t:Date.now(),lib:1},'new'); return true; }).catch(function(){ return false; }); }
+      .then(function(b){ applyQuranMeta(); useFile({blob:b,name:(qReciter?qReciter+' — ':'')+(qTitle||reelQ),t:Date.now(),lib:1},'new'); return true; }).catch(function(){ return false; }); }
   open().then(function(db){
     return get(db,'reel').then(function(rec){
-      if(rec&&rec.blob){ del(db,'reel'); useFile(rec,'new'); } else return fromLib();
+      if(rec&&rec.blob){ del(db,'reel'); qReciter=qReciter||rec.reciter||''; qTitle=qTitle||rec.title||''; qCutA=qCutA||rec.cutA||rec.start||''; qCutB=qCutB||rec.cutB||rec.end||''; applyQuranMeta(); useFile(rec,'new'); } else return fromLib();
     }).then(function(){
       return get(db,'last');
     }).then(function(rec){
