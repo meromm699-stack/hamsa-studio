@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b140">
+<meta name="app-version" content="2026-12-29-b141">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -318,6 +318,15 @@ body{
   #aiChat .st-msg{max-width:92%}
   #aiChat .kb-hint{display:none}
 }
+</style>
+<style id="hmFrame141">
+/* b141: كل صفوف الاختيارات بتتحرك جوه إطار التطبيق بس، من غير ما تطلع برّه */
+#hmTogs.hm-s-opt{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;padding-bottom:4px}
+#hmTogs.hm-s-opt::-webkit-scrollbar{display:none}
+#hmTogs.hm-s-opt button{flex:0 0 auto;white-space:nowrap;padding:8px 14px!important;min-height:46px}
+#hmStrip{margin:0!important;padding:4px 0 12px!important;max-width:100%}
+#hmMake,#hmPick,#hmSimple106{max-width:100%;overflow-x:clip}
+.hm-pickrow,#rlStyles{max-width:100%}
 </style>
 </head>
 <body>
