@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b130">
+<meta name="app-version" content="2026-12-29-b131">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -13139,6 +13139,21 @@ details:not([open])>*:not(summary){display:none!important}
     +'@media(min-width:900px){#hmAllTools{max-width:560px;margin-inline:auto!important;box-sizing:border-box}html.rl-wide #hmAllTools{max-width:560px}}'
     +'#hmStrip,.hm-pickrow{max-width:calc(100% + 36px);box-sizing:border-box}';
   document.head.appendChild(css);
+})();
+</script>
+
+<script>
+/* b131: «اختاري ريل من المكتبة» بيفتح المكتبة نفسها في نفس الصفحة. هناك تختاري الريل، وتشيلي الموسيقى أو لأ، وترجعي هنا تكملي */
+(function(){
+  var LIB='https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels';
+  var quick=window.__hmOpenLib;
+  window.__hmOpenLib=function(){ try{ if(window.__hmLeave) window.__hmLeave(); }catch(e){} location.href=LIB; };
+  var b=document.getElementById('hmLib');
+  if(b&&quick&&!document.getElementById('hmLibQuick')){
+    var q=document.createElement('button'); q.type='button'; q.id='hmLibQuick'; q.textContent='أو اختاري من قايمة سريعة هنا';
+    q.style.cssText='display:block;margin:6px auto 0;padding:4px 10px;border:0;background:none;color:#7b6a52;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer';
+    q.onclick=function(){ quick(); }; b.parentNode.insertBefore(q,b.nextSibling);
+  }
 })();
 </script>
 
