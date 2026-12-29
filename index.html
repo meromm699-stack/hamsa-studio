@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b132">
+<meta name="app-version" content="2026-12-29-b133">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -385,7 +385,7 @@ body{
         <label class="hm-hint" for="rl-cap" style="margin-top:8px;display:block">كابشن الريل (جاهز للنشر — تقدري تعدّليه)</label>
         <textarea id="rl-cap" class="hm-search" rows="3" placeholder="بيتكتب لوحده من الفويس: «الآية أو الجملة» 🤍 ثم الهاشتاجات" style="margin-top:6px;min-height:80px;resize:vertical"></textarea>
         <label class="hm-hint" for="rl-yt" style="margin-top:8px;display:block">وصف قصير لليوتيوب</label>
-        <textarea id="rl-yt" class="hm-search" rows="2" maxlength="100" placeholder="بيتكتب لوحده من الفويس: سطرين قصيرين + هاشتاجات" style="margin-top:6px;min-height:60px;resize:vertical"></textarea>
+        <textarea id="rl-yt" class="hm-search" rows="2" maxlength="150" placeholder="بيتكتب لوحده من الفويس: ١٠٠ حرف على الأقل + هاشتاجين" style="margin-top:6px;min-height:60px;resize:vertical"></textarea>
         <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center">
           <button id="rlCapCopy" class="hm-btn" type="button" style="font-size:12.5px;padding:7px 11px">📋 انسخي الكابشن</button>
           <span id="rlCapState" style="font-size:12px;line-height:1.6;opacity:.72"></span>
@@ -9756,7 +9756,7 @@ function scMishkat(c,t,total,st){
       'الوصف (description) لكل الأنواع: طوله متوسط، من ٤ لـ٦ سطور قصيرة (حوالي ٢٥٠ لـ٤٠٠ حرف)، وما تبدأش بالهوك لأنه بيتحط لوحده فوقه. استخدم جوه الكلام بشكل طبيعي ٢ أو ٣ من كلمات النيش اللي الناس بتدوّر بيها (زي الطمأنينة، الصبر، الرزق، القلق، حسب الموضوع)، من غير حشو. من غير هاشتاجات جواه.',
       'الوصف لو الكلام مش قرآن: عن موضوع الريل نفسه، بلغة دافية وبسيطة، وآخره دعوة هادية للحفظ أو الإرسال لحد محتاجه. ممنوع أي دعوة للمتابعة أو الاشتراك.',
       'الوصف لو الكلام قرآن: ممنوع تكتب نص الآية أو جزء منها، وممنوع الترجمة، وممنوع اسم القارئ أو الشيخ أو السورة. اكتب ٣ أجزاء بالترتيب: ١) فايدة هادية من المعنى الظاهر للآيات (من غير تفسير من عندك ولا فضل أو وعد مش موجود). ٢) دعاء حلو قصير مناسب للمعنى يبدأ بـ«اللهم» أو «يا رب». ٣) دعوة لطيفة للمشاركة، زي: «ابعتها لحد بتحبه محتاج يسمعها 🤍». ممنوع أي دعوة للمتابعة أو الاشتراك.',
-      'وصف يوتيوب (yt_description): جملة واحدة من ٦٠ لـ٧٠ حرف بالمسافات (مش أقصر)، فيها هوك حلو وكلمتين من كلمات النيش. من غير دعوة للمتابعة أو الاشتراك، ومن غير آية ولا ترجمة ولا اسم قارئ ولا هاشتاجات جواه (هاشتاجين بيتحطوا بعدها لوحدهم).',
+      'وصف يوتيوب (yt_description): جملة أو جملتين من ٩٥ لـ١١٥ حرف بالمسافات (ممنوع أقل من ٩٥)، تشد من أول كلمة: سؤال أو وعد أو إحساس قوي، وفيها كلمتين من كلمات النيش. من غير دعوة للمتابعة أو الاشتراك، ومن غير آية ولا ترجمة ولا اسم قارئ ولا هاشتاجات جواه (هاشتاجين بيتحطوا بعدها لوحدهم).',
       'النيش: تصنيف محدد + الجمهور + المشكلة اللي الريل بيحلها، في سطر واحد. ممنوع كلمة واحدة عامة.',
       'الهاشتاجات: ٥ بالظبط، كل واحد يبدأ بـ# وكلماته بينها _، أولهم #همسة_طمأنينة، والباقي عن موضوع الريل نفسه وبيتدوّر عليه فعلًا، مش كلمات عامة.',
       'قواعد عامة: ممنوع تكرار نفس الجملة في العنوان والهوك والوصف. الاقتباس من كلام الفويس نفسه بالحرف، من غير اسم قارئ ولا سورة ولا رقم آية. لو الكلام قرآن: ما تكتبش آية ولا تفسير من عندك، والعنوان والهوك والوصف ميجوزوش يغيروا معنى الآية ولا يضيفوا وعد ديني أو فضل مش موجود. وما تكتبش حديث من عندك أبدًا.',
@@ -9798,7 +9798,44 @@ function scMishkat(c,t,total,st){
       if(a<0||b<=a) return null;
       try{ return JSON.parse(v.slice(a,b+1)); }catch(e){ return null; }
     }
+    /* b133: كتابة العنوان والوصف بأدوات مجانية بس، من غير ChatGPT:
+       ١) Gemini بالمفتاح المجاني بتاعك لو حطّيتيه (حد كبير)  ٢) Pollinations مجاني من غير مفتاح.
+       لو الاتنين ما ردّوش، الاستديو بيكتب وصف جاهز من غير الآية. */
+    function withTimeout(ms){ var c=window.AbortController?new AbortController():null; var t=c?setTimeout(function(){ try{c.abort()}catch(e){} },ms):null; return {signal:c?c.signal:undefined,done:function(){ if(t) clearTimeout(t); }}; }
+    async function gemModels(k){
+      try{ var c=JSON.parse(localStorage.getItem('hmGemModels')||'null'); if(c&&c.k===k.slice(-6)&&Date.now()-c.t<864e5&&c.m.length) return c.m; }catch(e){}
+      var w=withTimeout(15000), r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(k),{signal:w.signal}); w.done();
+      if(!r.ok) throw new Error('gem-models '+r.status);
+      var j=await r.json(), m=(j.models||[]).filter(function(x){ var n=String(x.name||''); return (x.supportedGenerationMethods||[]).indexOf('generateContent')>=0&&/flash/.test(n)&&!/image|tts|live|audio|embed|vision|thinking|exp/.test(n); }).map(function(x){ return x.name; });
+      var ver=function(n){ var v=(n.match(/(\d+(?:\.\d+)?)/)||[0,0])[1]; return parseFloat(v)||0; };
+      m.sort(function(a,b){ var la=/lite/.test(a)?1:0, lb=/lite/.test(b)?1:0; return (ver(b)-ver(a))||(la-lb); });
+      m=m.slice(0,4); try{ localStorage.setItem('hmGemModels',JSON.stringify({k:k.slice(-6),t:Date.now(),m:m})); }catch(e){} return m;
+    }
+    async function viaGemini(payload){
+      var k=''; try{ k=String(localStorage.getItem('hmGemKey')||'').trim(); }catch(e){} if(!k) throw new Error('nokey');
+      var ms=await gemModels(k), er=null;
+      for(var i=0;i<ms.length;i++){
+        try{ var w=withTimeout(60000), r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+ms[i]+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
+            body:JSON.stringify({systemInstruction:{parts:[{text:payload.system||''}]},contents:[{role:'user',parts:[{text:payload.message||''}]}],generationConfig:{temperature:0.8,responseMimeType:'application/json'}})}); w.done();
+          if(!r.ok){ er=new Error('gem '+r.status); continue; }
+          var j=await r.json(), out=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){ return p.text||''; }).join('');
+          if(out.trim()) return out; er=new Error('gem empty');
+        }catch(e){ er=e; }
+      }
+      throw er||new Error('gem');
+    }
+    async function viaPollinations(payload){
+      var w=withTimeout(70000), r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
+        body:JSON.stringify({model:'openai',messages:[{role:'system',content:payload.system||''},{role:'user',content:payload.message||''}],temperature:0.8,private:true})}); w.done();
+      if(!r.ok) throw new Error('poll '+r.status);
+      var t=await r.text(), d=null; try{ d=JSON.parse(t); }catch(e){}
+      var out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content; if(typeof out!=='string') out=t;
+      if(!String(out||'').trim()) throw new Error('poll empty'); return out;
+    }
     function post(payload){
+      return viaGemini(payload).catch(function(){ return viaPollinations(payload); }).catch(function(){ return viaPollinations(payload); });
+    }
+    function postOld(payload){
       var ctl=window.AbortController?new AbortController():null;
       var opts={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
       if(ctl) opts.signal=ctl.signal;
@@ -9824,6 +9861,12 @@ function scMishkat(c,t,total,st){
         for(var i=0;i<(max||2)&&!ok;i++){
           try{ var g=await reelTranscribe(); ok=!!(g&&String(g).trim()); }
           catch(e){ window.__TR_ERR=String((e&&e.message)||''); if(window.__TR_ERR==='stale'||(e&&(e.status===413||e.status===429||e.status===400))||/وقت طويل/.test(window.__TR_ERR)) break; if(i===0) await new Promise(function(r){setTimeout(r,1500)}); }
+        }
+        /* b133: لو المصدر الأساسي ما ردّش أو رصيده خلص، بنجرب المصادر المجانية التانية لوحدنا */
+        if(!ok&&window.__TR_ERR!=='stale'&&!window.__hmEng){
+          var alts=['google','gemini'];
+          for(var ai=0;ai<alts.length&&!ok;ai++){ window.__hmEng=alts[ai]; try{ var g2=await reelTranscribe(); ok=!!(g2&&String(g2).trim()); }catch(e){ if(String((e&&e.message)||'')==='stale'){ window.__hmEng=''; break; } } }
+          window.__hmEng='';
         }
         return ok;
       })();
@@ -9932,8 +9975,6 @@ function scMishkat(c,t,total,st){
             var tc=document.getElementById('rlTitleChips'); if(tc) tc.style.display=(tArr.length>1?'block':'none');
             var hc=document.getElementById('rlHookChips'); if(hc) hc.style.display=(tArr.length>1?'block':'none');
           }catch(e){}
-          if(!hook) miss.push('الهوك');
-          if(!niche) miss.push('النيش');
           note('',false);
           setState((fixed?'ظبّطت الاقتباس من كلامك نفسه — ':'')+'العنوان والكابشن والهاشتاجات جاهزين فوق، عدّلي أي حاجة وبعدين اعملي الريل.',false);
           if(miss.length) setState('اتكتب اللي فوق، بس ' + miss.join(' و') + ' مرجعوش من السرفر — سايبينهم فاضيين، اكتبيهم بنفسك لو محتاجاهم.', true);
@@ -11796,7 +11837,7 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   +'<button type="button" id="stClean">٣ · الصوت النضيف بيوصل لوحده</button>'
   +'<button type="button" id="stTrans">٤ · فرّغي الكلام</button>'
   +'<button type="button" id="stTpl">٥ · اختاري قالب</button>'
-  +'<button type="button" id="stCap">٦ · جهزي الوصف والهوك</button>'
+  +'<button type="button" id="stCap">٦ · جهزي الوصف</button>'
   +'<button type="button" id="stMake">٧ · اعملي الريل</button></div>'
   +'<div class="rl-note" id="stNote"></div>'
   +'<div class="rl-chat"><b>💬 كلمي ChatGPT</b><div class="in"><input id="stChatIn" type="text" placeholder="اسأليه عن أي حاجة…"><button type="button" id="stChatGo">اسألي</button></div>'
@@ -11809,14 +11850,14 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   $('stUp').onclick=function(){mark('stTrans');var a=$('rl-audio'); if(a)a.click();};
   $('stLib').onclick=function(){mark('stRem');note('اختاري الريل، والمزيل هيشيل الموسيقى بالوضع الخفيف ويرجع بيه لوحده ويفرّغ ويجهز الريل.');location.href='https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels';};
   $('stRem').onclick=function(){mark('stClean');note('المزيل هيشيل الموسيقى بالوضع الخفيف، وبعد التنضيف هيرجع بيكي للاستوديو لوحده.');location.href='https://meromm699-stack.github.io/hamsat-vocal/?back=studio';};
-  $('stClean').onclick=function(){if(window.__handoffFile){mark('stTpl');note('الصوت النضيف وصل لوحده، والتفريغ والهوك والوصف بيجهزوا. اختاري قالب.');scrollToEl($('rlStyles')||$('rl-style'));}else{mark('stRem');note('الصوت النضيف بيوصل لوحده بعد ما المزيل يخلص، من غير تنزيل ولا رفع.');}};
+  $('stClean').onclick=function(){if(window.__handoffFile){mark('stTpl');note('الصوت النضيف وصل لوحده، والتفريغ والوصف بيجهزوا. اختاري قالب.');scrollToEl($('rlStyles')||$('rl-style'));}else{mark('stRem');note('الصوت النضيف بيوصل لوحده بعد ما المزيل يخلص، من غير تنزيل ولا رفع.');}};
   $('stTrans').onclick=function(){mark('stTpl');var b=$('rl-subs-auto'); if(b){scrollToEl(b);b.click();} };
   $('stTpl').onclick=function(){mark('stCap');scrollToEl($('rlStyles')||$('rl-style'));note('المعاينة الحية باينة وبتتحرك، وأي قالب تدوسيه بيبان عليها فورًا.');};
   $('stCap').onclick=function(){mark('stMake');var a=$('rl-audio');var has=(a&&a.files&&a.files[0])||window.__handoffFile;
-    if(!has){note('ارفعي الصوت الأول، وبعدها الهوك والنيش والوصف والهاشتاجات بيتكتبوا لوحدهم من الفويس.');scrollToEl($('rlAiBox'));return;}
+    if(!has){note('ارفعي الصوت الأول، وبعدها الوصف كله (بالهوك والنيش والهاشتاجات) بيتكتب لوحده من الفويس.');scrollToEl($('rlAiBox'));return;}
     var g=$('rlAiGo'); if(g){scrollToEl($('rlAiBox'));g.click();}};
   $('stMake').onclick=function(){scrollToEl($('rl-go'));};
-  var gotWait=setInterval(function(){if(window.__handoffFile){clearInterval(gotWait);mark('stTpl');note('الصوت النضيف وصل لوحده، والتفريغ والهوك والوصف بيجهزوا. اختاري قالب وبعدها اعملي الريل.');}},700);
+  var gotWait=setInterval(function(){if(window.__handoffFile){clearInterval(gotWait);mark('stTpl');note('الصوت النضيف وصل لوحده، والتفريغ والوصف بيجهزوا. اختاري قالب وبعدها اعملي الريل.');}},700);
   setTimeout(function(){clearInterval(gotWait)},120000);
   function askChat(text){
     if(!text){note('اكتبي سؤالك الأول 🤍');return;}
@@ -12798,7 +12839,7 @@ details:not([open])>*:not(summary){display:none!important}
   var sg=document.querySelector('.rl-sign'); if(sg) ed.appendChild(sg);
   function moveIn(n){ if(n) ed.appendChild(n); }
   var trL=Array.prototype.filter.call(document.querySelectorAll('#aiReel label'),function(l){ return /Saheeh/.test(l.textContent); })[0]; if(trL&&$('rl-tr')){ trL.insertBefore($('rl-tr'),trL.firstChild); trL.id='hmTr'; trL.querySelector('span').textContent='الترجمة تحت الآية'; moveIn(trL); }
-  field('rl-cap','الوصف (فيه الهوك والنيش والهاشتاجات)'); field('rl-yt','وصف اليوتيوب (١٠٠ حرف بالمسافات)'); if($('rl-niche')){ var nk=$('rl-niche'), nl=document.querySelector('label[for="rl-niche"]'); nk.style.display='none'; if(nl) nl.style.display='none'; } if($('rlCapCopy')) ed.appendChild($('rlCapCopy'));
+  field('rl-cap','الوصف (فيه الهوك والنيش والهاشتاجات)'); field('rl-yt','وصف اليوتيوب (١٠٠ حرف على الأقل)'); if($('rl-niche')){ var nk=$('rl-niche'), nl=document.querySelector('label[for="rl-niche"]'); nk.style.display='none'; if(nl) nl.style.display='none'; } if($('rlCapCopy')) ed.appendChild($('rlCapCopy'));
   var cutG=$('rl-cut-a')&&$('rl-cut-a').parentElement.parentElement; if(cutG){ cutG.id='hmCut'; moveIn(cutG); }
   var qg=$('rlQlight')&&$('rlQlight').parentElement; if(qg){ qg.id='hmQual'; moveIn(qg); $('rlQlight').textContent='خفيف وسريع'; $('rlQhigh').textContent='عالي (حجم أكبر)'; }
 
@@ -12984,13 +13025,18 @@ details:not([open])>*:not(summary){display:none!important}
   /* b127: لو خدمة الكتابة ما ردّتش، وصف القرآن بيفضل من غير الآية: دعاء ودعوة للمشاركة */
   /* b127: وصف يوتيوب ما يزيدش عن ١٠٠ حرف بالمسافات، والهاشتاجات بتدخل لو فيه مكان بس */
   /* b129: بنحجز مكان لأول هاشتاجين على الأقل، والباقي يدخل لو فيه مكان */
-  window.__hmYt=function(txt,tags){ var max=100, t=String(txt||'').replace(/\s+/g,' ').trim(), tg=(tags||[]).slice(0,5), rs=0;
+  /* b133: وصف اليوتيوب ما يقلّش أبدًا عن ١٠٠ حرف بالمسافات (والهاشتاجين جواهم)، ويشد */
+  window.__hmYt=function(txt,tags){ var max=150, min=100, t=String(txt||'').replace(/\s+/g,' ').trim(), tg=(tags||[]).slice(0,5), rs=0;
     /* هاشتاج الصفحة الأول، وبعده هاشتاجات موضوع الريل (النيش)، والعامة في الآخر */
     var GEN=['#القرآن_الكريم','#آيات_قرآنية','#تدبر_القرآن','#طمأنينة_القلب','#سكينة','#ذكر','#أدعية','#كلام_يريح_القلب'];
     tg=tg.filter(function(g){ return g==='#همسة_طمأنينة'; }).concat(tg.filter(function(g){ return g!=='#همسة_طمأنينة'&&GEN.indexOf(g)<0; }),tg.filter(function(g){ return GEN.indexOf(g)>=0; }));
     tg.slice(0,2).forEach(function(g){ rs+=g.length+1; }); var room=Math.max(30,max-rs);
     if(t.length>room){ t=t.slice(0,room); var sp=t.lastIndexOf(' '); if(sp>room*0.6) t=t.slice(0,sp); t=t.replace(/[\s،,.]+$/,''); }
     tg=tg.slice(0,2); /* b130: هاشتاجين بس في وصف اليوتيوب */
+    var qn=tg.join(' ').indexOf('قرآن')>=0||/آي|سورة|قرآن|تلاوة/.test(t);
+    var ADD=qn?['اسمعها للآخر وخلي قلبك يرتاح 🤍','آية ممكن تغيّر يومك كله','سكينة تنزل على قلبك من أول آية']:['كلام محتاج تسمعه النهارده 🤍','اسمعه للآخر وخلي قلبك يرتاح','ممكن يكون الرسالة اللي مستنيها'];
+    var need=function(){ var n=t.length; tg.forEach(function(g){ n+=g.length+1; }); return n<min; };
+    for(var ai=0;ai<ADD.length&&need();ai++){ if(t.indexOf(ADD[ai])<0) t=(t.replace(/[\s،,.]+$/,'')+(t?(/[.!؟🤍]$/.test(t)?' ':'، '):'')+ADD[ai]).trim(); }
     tg.forEach(function(g){ if(t.length+1+g.length<=max) t+=(t?' ':'')+g; }); return t.slice(0,max); };
   /* b129: الهاشتاجات دايمًا ٥ بالظبط: لو الكتابة رجّعت أقل بنكمّل من هاشتاجات همسة */
   window.__hmPad5=function(tags,kind){ var base=kind==='quran'?['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية','#تدبر_القرآن','#طمأنينة_القلب','#سكينة']:['#همسة_طمأنينة','#طمأنينة_القلب','#سكينة','#ذكر','#أدعية','#كلام_يريح_القلب'];
@@ -13022,7 +13068,7 @@ details:not([open])>*:not(summary){display:none!important}
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok,old); else old(); }
     function btn(l,v,cls){ var b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=l; b.setAttribute('data-l',l); b.onclick=function(){ copy(b,v); }; return b; }
     /* b131: خانتين بس: الوصف كله (هوك + وصف + هاشتاجات) ووصف اليوتيوب */
-    [['الوصف (فيه الهوك والهاشتاجات)',full],['وصف اليوتيوب (١٠٠ حرف)',($('rl-yt')||{value:''}).value.trim()]].forEach(function(q){
+    [['الوصف (فيه الهوك والهاشتاجات)',full],['وصف اليوتيوب (١٠٠ حرف على الأقل)',($('rl-yt')||{value:''}).value.trim()]].forEach(function(q){
       if(!q[1]) return; var d=document.createElement('div'); d.className='hm-pk'; var t=document.createElement('div'); t.className='hm-pk-h'; var n=document.createElement('b'); n.textContent=q[0]; t.appendChild(n); t.appendChild(btn('انسخي',q[1],'hm-pk-c')); var p=document.createElement('p'); p.textContent=q[1]; d.appendChild(t); d.appendChild(p); h.appendChild(d); });
     if(!full){ var w=document.createElement('button'); w.type='button'; w.className='hm-pk-all lite'; w.textContent='اكتبي الوصف'; w.onclick=function(){ var keep=$('rl-hook').value; w.disabled=true; w.textContent='بيكتب…'; window.__rlWriteFromVoice().catch(function(){}).then(function(r){ set('rl-hook',keep); pack(); if(!r||!r.ok) say('خدمة الكتابة ما ردّتش. جرّبي تاني بعد شوية.',true); }); }; h.appendChild(w); }
   }
@@ -13098,7 +13144,7 @@ details:not([open])>*:not(summary){display:none!important}
   var yt=$('rl-yt'); if(yt){ var cnt=document.createElement('div'); cnt.id='hmYtCount'; cnt.style.cssText='font-size:12px;margin-top:4px;opacity:.75;text-align:left';
     yt.parentNode.insertBefore(cnt,yt.nextSibling);
     var ar=function(n){ return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
-    var upd=function(){ if(yt.value.length>100) yt.value=yt.value.slice(0,100); cnt.textContent=ar(yt.value.length)+' / ١٠٠ حرف'; cnt.style.color=yt.value.length>=100?'#7A3B33':''; };
+    var upd=function(){ var n=yt.value.length; cnt.textContent=ar(n)+' حرف'+(n&&n<100?' (أقل من ١٠٠، زوّدي شوية)':''); cnt.style.color=(n&&n<100)?'#7A3B33':''; };
     yt.addEventListener('input',upd); setInterval(upd,1500); upd(); }
   var css=document.createElement('style');
   css.textContent='#hmSignBox{margin:12px 0 4px;padding:12px;border:1px solid #E6D9C3;border-radius:16px;background:#FFFDF7}#hmSignBox label{display:block}#hmSignMore{margin-top:10px}#hmSignMore>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#204557;list-style:none}#hmSignMore>summary::before{content:"✍️ "}#hmSignMore .rl-sign{display:block;margin-top:6px}#hmSignMore .rl-sign>div{margin-top:8px}';
@@ -13223,6 +13269,23 @@ details:not([open])>*:not(summary){display:none!important}
   };
   var flow=window.__hmFlow; if(flow) window.__hmFlow=function(){ demoOff(); return flow.apply(this,arguments); };
   var ch=$('hmChange'); if(ch) ch.addEventListener('click',demoOff);
+})();
+</script>
+
+<script>
+/* b133: مفتاح Gemini المجاني (اختياري). بيتحفظ على الجهاز ده بس، والوصف بيتكتب بيه */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var sg=document.querySelector('.rl-sign'); if(!sg||$('rl-gemkey')) return;
+  var row=document.createElement('div');
+  row.innerHTML='<label class="hm-hint" for="rl-gemkey">مفتاح Gemini المجاني لكتابة الوصف (اختياري)</label>'
+    +'<input id="rl-gemkey" class="hm-search" type="password" dir="ltr" autocomplete="off" style="margin-top:6px" placeholder="AIza...">'
+    +'<p class="hm-hint" id="hmGemNote" style="margin:4px 0 0;opacity:.8">من غيره الوصف بيتكتب بأداة مجانية تانية من غير مفتاح. ومفيش أي حاجة بتتكتب بـ ChatGPT.</p>';
+  var hint=Array.prototype.filter.call(sg.children,function(x){ return x.matches('p.hm-hint'); }).pop(); sg.insertBefore(row,hint||null);
+  var k=$('rl-gemkey'), n=$('hmGemNote');
+  try{ k.value=localStorage.getItem('hmGemKey')||''; }catch(e){}
+  function paint(){ n.textContent=k.value.trim()?'الوصف بيتكتب بـ Gemini بمفتاحك المجاني. المفتاح محفوظ على الجهاز ده بس.':'من غيره الوصف بيتكتب بأداة مجانية تانية من غير مفتاح. ومفيش أي حاجة بتتكتب بـ ChatGPT.'; }
+  k.addEventListener('input',function(){ try{ localStorage.setItem('hmGemKey',k.value.trim()); localStorage.removeItem('hmGemModels'); }catch(e){} paint(); }); paint();
 })();
 </script>
 
