@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-29-b138">
+<meta name="app-version" content="2026-12-29-b139">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -13244,7 +13244,7 @@ details:not([open])>*:not(summary){display:none!important}
 (function(){
   var LIB='https://meromm699-stack.github.io/maktabat-hamsa/?from=studio#/reels';
   var quick=window.__hmOpenLib;
-  window.__hmOpenLib=function(){ try{ if(window.__hmLeave) window.__hmLeave(); }catch(e){} location.href=LIB; };
+  window.__hmOpenLib=function(){ try{ if(window.__hmLeave) window.__hmLeave(); }catch(e){} try{ sessionStorage.setItem('hmFromStudio',String(Date.now())); }catch(e){} location.href=LIB; };
   var b=document.getElementById('hmLib');
   if(b&&quick&&!document.getElementById('hmLibQuick')){
     var q=document.createElement('button'); q.type='button'; q.id='hmLibQuick'; q.textContent='أو اختاري من قايمة سريعة هنا';
