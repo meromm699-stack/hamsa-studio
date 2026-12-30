@@ -231,7 +231,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b167">
+<meta name="app-version" content="2026-12-30-b168">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -8813,7 +8813,7 @@ function scMishkat(c,t,total,st){
   window.__hmHookText=function(){ return String(($('rl-hook')||{}).value||window.__HOOK||'').trim()||String(window.__TITLE||'').trim(); };
   function hookText(){ if(window.__hmNoTitle) return ''; return String(($('rl-hook')||{}).value||window.__HOOK||'').trim()||String(window.__TITLE||'').trim(); }
   /* b155: الغلاف تلقائي لوحده في أول الفيديو، وبعده تبتدي الآية بحجمها الطبيعي */
-  function hmCoverK(t){ if(!hookText()) return 0; var k=cl(1-Math.max(0,t-1.45)/0.75); return k*k*(3-2*k); }
+  function hmCoverK(t){ if(!hookText()) return 0; var k=cl(1-Math.max(0,t-0.9)/0.6); return k*k*(3-2*k); } /* b168: الغلاف يبدأ يصغر ٠٫٩ ويخلص ١٫٥ عشان الكتابة تمشي مع الصوت */
   function noShadow(c){ c.shadowColor='transparent'; c.shadowBlur=0; c.shadowOffsetY=0; }
   /* أشكال مفرغة جنب العنوان: مرسومة هنا بالكود، مقاسها من -1 لـ 1 */
   function openHeart(c){ c.moveTo(-0.10,-0.30); c.bezierCurveTo(-0.16,-0.66,-0.44,-0.92,-0.72,-0.72); c.bezierCurveTo(-1.10,-0.44,-0.94,0.16,-0.06,0.90); c.bezierCurveTo(0.66,0.36,1.10,-0.12,0.98,-0.56); c.bezierCurveTo(0.86,-0.98,0.42,-0.98,0.16,-0.62); }
@@ -8859,7 +8859,7 @@ function scMishkat(c,t,total,st){
     var coverK=hmCoverK(t), introK=coverK;
     var sh0=titleShape(), sh=coverK>0.01?'two':sh0; if(sh) txt=txt.replace(/[\u2190-\u2BFF\uFE0F]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g,'').replace(/\s+/g,' ').trim()||txt;
     var one=txt.indexOf(' ')<0, f=memoFit(txt,coverK>0.01?W*0.50:W*(sh0?0.54:0.64),3,coverK>0.01?88:(one?122:84),42,'700',LINE_FONT), lh=f.size*1.42, srC=f.size*(one?0.44:0.52), sr0=sh0?f.size*(one?0.36:0.42):0, sr=sr0+(srC-sr0)*coverK, exC=srC*2+f.size*0.34, ex0=sh0?exC:0, ex=ex0+(exC-ex0)*coverK, ox=ex/2, bw=Math.min(W*0.86,f.w+ex+(sh?92:104)), n=f.lines.length, k0=inkOf(f.lines[0],f.size,'700',LINE_FONT,'middle'), k1=inkOf(f.lines[n-1],f.size,'700',LINE_FONT,'middle'), dy=(k0.u-k1.d)/2, bh=f.lines.length*lh+(one?34:50);
-    var y=H*(0.170+0.29*coverK), s=(1+0.42*coverK)*(0.965+0.035*easeOut(cl(t/0.5))), lite=lightInk(st);
+    var y=H*(0.170+0.18*coverK) /* b168: الهووك الكبير مرفوع حبة عشان ما يغطيش الآية */, s=(1+0.42*coverK)*(0.965+0.035*easeOut(cl(t/0.5))), lite=lightInk(st);
     c.save(); c.translate(CX,y); c.scale(s,s); c.globalAlpha=1; noShadow(c);
     /* b128: العنوان بالخلفية والإطار، أو من غير هم خالص عشان القالب يبان */
     var plain=!!window.__hmTitlePlain, glow=lite?'rgba('+tone(st).d+',':'rgba('+tone(st).l+','; /* b160: خلفية العنوان الأصلية الحلوة */
@@ -9017,8 +9017,8 @@ function scMishkat(c,t,total,st){
   }
   function drawCue(c,st,q,t,total,kf){
     var u=t-q.t0, a=Math.min(easeOut(cl(u/0.32)),cl((q.t1-t)/0.16))*(kf===undefined?1:kf); if(a<=0.01) return;
-    var lite=lightInk(st), rise=(1-easeOut(cl(u/0.5)))*24, f=q.f, i, y;
-    var rx=Math.min(W*0.66,q.w/2+210), ry=q.ih/2+165, cy=q.cy, rgb=lite?tone(st).d:tone(st).l, bare=t>=0&&st===STYLES.story;
+    var lite=lightInk(st), rise=(1-easeOut(cl(u/0.5)))*24+H*0.18*hmCoverK(t), f=q.f, i, y; /* b168: الآية تنزل حبة وقت الغلاف وترجع مكانها بهدوء */
+    var rx=Math.min(W*0.66,q.w/2+210), ry=q.ih/2+165, cy=q.cy+H*0.18*hmCoverK(t), rgb=lite?tone(st).d:tone(st).l, bare=t>=0&&st===STYLES.story;
     c.save(); noShadow(c); c.translate(CX,cy); c.scale(rx,ry); c.globalAlpha=a;
     var g=c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,'rgba('+rgb+','+textBgA(lite?.46:bare?.97:.80)+')'); g.addColorStop(0.55,'rgba('+rgb+','+textBgA(lite?.34:bare?.93:.62)+')'); g.addColorStop(1,'rgba('+rgb+',0)'); /* b158: درجة الشفافية */
     c.fillStyle=g; c.fillRect(-1,-1,2,2); c.restore();
@@ -9039,7 +9039,7 @@ function scMishkat(c,t,total,st){
     c.globalAlpha=1;
   }
   function drawAuto(c,t,tl){
-    var st=tl.style, ca=endCardA(t,tl); for(var i=0;i<tl.cues.length;i++){ var q=tl.cues[i]; if(t>=q.t0&&t<q.t1){ drawCue(c,st,q,t,tl.total,cl(1-ca*3)*(1-hmCoverK(t))); break; } }
+    var st=tl.style, ca=endCardA(t,tl); for(var i=0;i<tl.cues.length;i++){ var q=tl.cues[i]; if(t>=q.t0&&t<q.t1){ drawCue(c,st,q,t,tl.total,cl(1-ca*3)) /* b168: الكتابة ما تتخفيش تحت الغلاف، المزامنة مع الصوت من أول لحظة */; break; } }
     drawHook(c,st,t); drawSign(c,st,t,tl.total,H*0.852,H*0.797,tl);
   }
   /* الوضع الخفيف: خلفية القالب بترسم بدقة أقل وتتكبر، والكتابة بتفضل بأعلى دقة */
@@ -9070,7 +9070,7 @@ function scMishkat(c,t,total,st){
       var isIntro=(s.k==='intro');
       var outK=isLastScene?1:(isIntro?cl((s.end-ov*0.90-t)/(ov*0.10)):cl((s.end-ov*0.65-t)/(ov*0.35)));
       var inK=(s.start<=0)?1:cl((t-s.start-ov*0.40)/(ov*0.25));
-      var alpha=Math.min(inK,outK)*(1-hmCoverK(t));
+      var alpha=Math.min(inK,outK); /* b168: كلام المشهد ما يتخفيش تحت الغلاف */
       if(alpha<=0.002)continue;
       s.t=t;
       var dy=0,sc=1;
@@ -9078,6 +9078,7 @@ function scMishkat(c,t,total,st){
       if(kind==='push'){dy=(1-easeOut(inK))*150-(1-outK)*150}
       else if(kind==='zoom'){sc=(0.94+0.06*easeOut(inK))*(1+0.07*(1-outK))}
       else{dy=(1-easeOut(inK))*46-(1-outK)*26}
+      if(s.k==='verse') dy+=H*0.18*hmCoverK(t); /* b168: الآية تنزل حبة وقت الغلاف عشان الهووك ما يغطيهاش */
       c.save();
       c.globalAlpha=alpha;
       c.translate(CX,H/2+dy);c.scale(sc,sc);c.translate(-CX,-H/2);
@@ -9093,7 +9094,7 @@ function scMishkat(c,t,total,st){
         if(t<cue.t0-0.001||t>cue.t1+0.001) continue;
         var fade=0.22;
         var ka=Math.min(cl((t-cue.t0)/fade), cl((cue.t1-t)/fade), 1);
-        ka*=(1-cl((t-(tl.total-2.3))/0.35))*(1-hmCoverK(t)); /* نهاية الريل ليها مكانها، والغلاف لوحده في الأول */
+        ka*=(1-cl((t-(tl.total-2.3))/0.35)); /* b168: الكابشن ما يتخفيش تحت الغلاف */
         if(ka>0.01) drawCaption(c,cue.text,ka,tl.style,tl.total);
       }
     }
@@ -10024,10 +10025,11 @@ function scMishkat(c,t,total,st){
       'إزاي الهوك يشد (b157): فكّر في ٦ واختار أقوى ٣ بس، كل واحد كلمتين أو ٣ بالكتير. الهوك القوي معنى كامل في كلمات قليلة، بيفتح فضول أو يلمس إحساس حقيقي، وبكلمة من معنى الكلام الحالي نفسه مش معنى عام. أمثلة على الشكل بس (ممنوع تنسخها لو مش عن الكلام الحالي): «الهداية من الله» «بصيرة القلب أولًا» «صبرك له جزاء». قبل ما ترد عدّ كلمات كل هووك واسأل نفسك: ده عن الآيات دي بالذات؟ لو لأ، غيّره.',
       'العنوان/الهوك لو الكلام قرآن (b157): كلمتين أو ٣ كلمات بالكتير، معنى كامل ويشد ويحرّك القلب بوقار، يعبّر عن المعنى الظاهر في الآيات دي بالذات من غير ما يغيّره أو يضيف وعد مش موجود. ممنوع تمامًا حتة مقصوصة من الآية بلا معنى كامل، وممنوع أي هووك يخص آية تانية أو قصة تانية غير اللي في النص الحالي. لو الآيات تحذير أو وعيد يبقى الهوك على قد معناها، مش تطمين. ممنوع «هل لاحظت» والتشويق الرخيص.',
       'الهوك (اقتراحين، أول سطر في الوصف): ٦-١٠ كلمات تخلي اللي بيقرا يكمّل: سؤال أو مفاجأة أو وعد محدد موجود في الكلام فعلًا. ممنوع الكليشيهات زي «حين يبحث القلب…»، وممنوع مبالغة أو وعد كاذب. لو الكلام قرآن: الهوك جملة هادية بوقار بتدعو للاستماع أو التدبر، من غير نص الآية ولا اسم القارئ ولا وعد أو فضل مش موجود.',
-      'الوصف (description) لكل الأنواع: طوله متوسط، من ٤ لـ٦ سطور قصيرة (حوالي ٢٥٠ لـ٤٠٠ حرف)، وما تبدأش بالهوك لأنه بيتحط لوحده فوقه. استخدم جوه الكلام بشكل طبيعي ٢ أو ٣ من كلمات النيش اللي الناس بتدوّر بيها (زي الطمأنينة، الصبر، الرزق، القلق، حسب الموضوع)، من غير حشو. من غير هاشتاجات جواه.',
-      'الوصف لو الكلام مش قرآن (b154): فايدة مميزة من الكلام نفسه + دعاء حلو قصير + دعوة لطيفة غير مباشرة للمشاركة والمتابعة، بصياغة جديدة كل مرة حسب الموضوع (مش جملة ثابتة ولا «تابعونا» مباشرة).',
-      'إزاي الوصف يشد (b137): أول سطر فيه لازم يلمس إحساس حقيقي عند اللي بيقرا، زي «لو حاسس إن الدنيا ضاقت عليك…» أو «في ناس بتصبر وما حدش شايف تعبها»، مش جملة عامة زي «في هذا الريل نتحدث عن…». سطور قصيرة، كل سطر فكرة واحدة، بكلام ملموس من الريل نفسه، وإيموجي واحد بالكتير في الوصف كله. خلّي اللي بيقرا يحس إن الكلام ده مكتوب له هو.',
-      'الوصف لو الكلام قرآن: ممنوع تكتب نص الآية أو جزء منها، وممنوع الترجمة، وممنوع اسم القارئ أو الشيخ أو السورة. اكتب ٣ أجزاء بالترتيب: ١) فايدة هادية من المعنى الظاهر للآيات (من غير تفسير من عندك ولا فضل أو وعد مش موجود). ٢) دعاء حلو قصير مناسب للمعنى يبدأ بـ«اللهم» أو «يا رب». ٣) دعوة لطيفة غير مباشرة للمشاركة والمتابعة بصياغة جميلة جديدة كل مرة حسب معنى الآيات (ممنوع تكرار جملة ثابتة زي «ابعتها لحد بتحبه» وممنوع «تابعونا» المباشرة). الفايدة تكون مميزة للآيات دي بالذات مش كلامًا عامًا.',
+      'الوصف (description) لكل الأنواع (b168): طوله متوسط (حوالي ٢٥٠ لـ٤٠٠ حرف)، واكتبه قطعة واحدة متناسقة ماشية مع بعضها: كل جملة تكمّل اللي قبلها برابط طبيعي (و، ف، عشان كده، ومن هنا) من غير جمل متقطعة ولا قفزات ولا سطور منفصلة، وبترتيب واحد: فايدة من المعنى، ثم دعاء يكمّلها، ثم دعوة لطيفة تطلع منها طبيعي. ما تبدأش بالهوك لأنه بيتحط لوحده فوقه. استخدم جوه الكلام بشكل طبيعي ٢ أو ٣ من كلمات النيش اللي الناس بتدوّر بيها (زي الطمأنينة، الصبر، الرزق، القلق، حسب الموضوع)، من غير حشو. من غير هاشتاجات جواه.',
+      'الوصف الاحترافي (b168): اكتب بصياغة كاتب محتوى محترف لصفحة قرآنية هادية: هووك قوي له معنى يوقف الإصبع من أول كلمات، ثم فائدة واضحة من المعنى، وكلمات النيش مزروعة طبيعي جوه الكلام من غير حشو، ثم دعوة حلوة، وخاتمة بدعوة متابعة لطيفة متغيرة كل مرة. لغة عربية سليمة راقية وبسيطة في نفس الوقت، جمل قصيرة متناسقة كل واحدة تكمّل اللي قبلها، من غير مبالغة ولا وعود كاذبة ولا كليشيهات ولا تكرار. وصف يوتيوب بنفس الاحترافية: جملة واحدة قوية ومختصرة تشد من أول كلمة وفيها كلمة النيش.',
+      'الوصف لو الكلام مش قرآن (b154/b168): فايدة مميزة من الكلام نفسه تودّي طبيعي لدعاء حلو قصير، والدعاء يودّي لدعوة لطيفة غير مباشرة للمشاركة والمتابعة، كله في قطعة واحدة متناسقة بصياغة جديدة كل مرة حسب الموضوع (مش جملة ثابتة ولا «تابعونا» مباشرة).',
+      'إزاي الوصف يشد (b137): أول سطر فيه لازم يلمس إحساس حقيقي عند اللي بيقرا، زي «لو حاسس إن الدنيا ضاقت عليك…» أو «في ناس بتصبر وما حدش شايف تعبها»، مش جملة عامة زي «في هذا الريل نتحدث عن…». جمل قصيرة مترابطة كل واحدة تكمّل اللي قبلها، بكلام ملموس من الريل نفسه، وإيموجي واحد بالكتير في الوصف كله. خلّي اللي بيقرا يحس إن الكلام ده مكتوب له هو.',
+      'الوصف لو الكلام قرآن: ممنوع تكتب نص الآية أو جزء منها، وممنوع الترجمة، وممنوع اسم القارئ أو الشيخ أو السورة. اكتب قطعة واحدة متناسقة بالترتيب ده من غير ما تفصلها سطور: فايدة هادية من المعنى الظاهر للآيات (من غير تفسير من عندك ولا فضل أو وعد مش موجود)، تودّي طبيعي لدعاء حلو قصير مناسب للمعنى يبدأ بـ«اللهم» أو «يا رب»، ويختم بدعوة لطيفة غير مباشرة للمشاركة والمتابعة بصياغة جميلة جديدة كل مرة حسب معنى الآيات (ممنوع تكرار جملة ثابتة زي «ابعتها لحد بتحبه» وممنوع «تابعونا» المباشرة). الفايدة تكون مميزة للآيات دي بالذات مش كلامًا عامًا.',
       'وصف يوتيوب (yt_description) b154: جملة قصيرة تشد من أول كلمة، بحد أقصى ٦٥ حرفًا بالمسافات (عشان الإجمالي مع هاشتاجين قويين يخصوا الموضوع ما يعدّيش ١٠٠ حرف بالمسافات)، وفيها كلمة أو كلمتين من النيش. من غير آية ولا ترجمة ولا اسم قارئ ولا هاشتاجات جواه.',
       'النيش (b154): تصنيف محدد + الجمهور + المشكلة أو الإحساس اللي الريل بيعالجه، في سطر واحد يخص الريل ده بالذات ويتغير بتغير موضوعه. ممنوع كلمة واحدة عامة أو تصنيف ثابت لكل الريلز.',
       'الهاشتاجات: ٥ بالظبط، كل واحد يبدأ بـ# وكلماته بينها _، أولهم #همسة_طمأنينة، والباقي عن موضوع الريل نفسه وبيتدوّر عليه فعلًا، مش كلمات عامة.',
@@ -10270,18 +10272,18 @@ function scMishkat(c,t,total,st){
           /* b129: الوصف كله في خانة واحدة: الهوك فوق، وبعده وصف متوسط فيه كلمات النيش، وفي الآخر ٥ هاشتاجات */
           /* b154: دعوة لطيفة غير مباشرة بس */
           var noFol=/(تابعونا|تابعنا الآن|اشتركوا|اشترك الآن|فولو|follow us|subscribe)/i; /* b154: الدعوة اللطيفة غير المباشرة مسموحة، المباشرة بس بتتشال */
-          desc=desc.split('\n').filter(function(l){ return l&&!noFol.test(l); }).slice(0,6).join('\n');
+          desc=desc.split('\n').filter(function(l){ return l&&!noFol.test(l); }).slice(0,6).join(' ').replace(/\s+/g,' ').trim(); /* b168: الوصف قطعة واحدة متناسقة مش سطور متقطعة */
           var capHook=noRec(String(hArr[0]||'').replace(/#[^\s#]+/g,'')).trim();
           if(kind==='quran'&&capHook){ var nz2=function(x){ return String(x).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim(); }, Q2=' '+nz2(quote)+' ', hw=nz2(capHook).split(' ');
             for(var hi=0;hi+2<hw.length;hi++){ if(Q2.indexOf(' '+hw.slice(hi,hi+3).join(' ')+' ')>=0){ capHook=''; break; } } }
           if(capHook&&desc.indexOf(capHook)===0) capHook='';
           if(!capHook) capHook=title;
           var niche0=noRec(String(d.niche||'').replace(/#[^\s#]+/g,'').replace(/\s+/g,' ')).trim();
-          if(!desc&&kind!=='quran'){ var fb=window.__hmQuranCapBase(quote).split('\n'); desc=fb[1]+'\n'+fb[2]; }
-          var capText=(capHook?capHook+'\n\n':'')+(kind==='quran'?(desc||window.__hmQuranCapBase(quote)) /* وصف القرآن: فايدة + دعاء + دعوة للمتابعة، من غير آية ولا ترجمة ولا اسم قارئ */
+          if(!desc&&kind!=='quran'){ var fb=window.__hmQuranCapBase(quote).split('\n'); desc=fb[1]+' '+fb[2]; }
+          var capText=(capHook?capHook+'\n\n':'')+(kind==='quran'?((desc||window.__hmQuranCapBase(quote)).replace(/\n+/g,' ')) /* وصف القرآن: فايدة + دعاء + دعوة للمتابعة، من غير آية ولا ترجمة ولا اسم قارئ */
             :(desc?desc+'\n\n':'')+'«'+quote+'» 🤍'+(window.__hmTrText?window.__hmTrText(HM):''))
             +'\n\n'+tags.slice(0,5).join(' ');
-          if(niche0&&capText.indexOf(niche0)<0) capText=capText.replace(/\n\n(#[^\n]+)$/,'\n'+niche0+'\n\n$1');
+          if(niche0&&capText.indexOf(niche0)<0) capText=capText.replace(/\n\n(#[^\n]+)$/,' '+niche0+'\n\n$1'); /* b168: النيش جوه نفس القطعة مش سطر لوحده */
           var yb=$('rl-yt'); if(yb){ yb.value=window.__hmYt(ytd||capHook||(kind==='quran'?'آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة':''),tags); yb.dispatchEvent(new Event('input',{bubbles:true})); }
           if(window.__hmTitlesSet) window.__hmTitlesSet(tArr,kind);
           var ti=$('rl-title');
@@ -10347,8 +10349,8 @@ function scMishkat(c,t,total,st){
       if(cp) cp.addEventListener('click',function(){
         var cb=$('rl-cap'); if(!cb||!cb.value.trim()){ setState('مفيش كابشن يتنسخ لسه.',true); return; }
         var v=cb.value;
-        function done(ok){ setState(ok?'اتنسخ الكابشن ✓':'مش عارف أنسخ — حددي الكلام وانسخيه بإيدك.',!ok); }
-        if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(false)}); }
+        function done(ok){ if(ok){ cp.textContent='اتنسخ ✓'; setTimeout(function(){ cp.textContent='📋 انسخي'; },1600); } setState(ok?'اتنسخ الوصف ✓':'مش عارف أنسخ — حددي الكلام وانسخيه بإيدك.',!ok); } /* b168 */
+        if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(function(){done(true)},function(){ try{ cb.select(); document.execCommand('copy'); done(true); }catch(e){ done(false); } }); } /* b168: بديل نسخ لو المتصفح رفض الأول */
         else { try{ cb.select(); document.execCommand('copy'); done(true); }catch(e){ done(false); } }
       });
       var inp=$('rl-audio');
@@ -12996,7 +12998,7 @@ details:not([open])>*:not(summary){display:none!important}
 #hmPack{margin-top:14px;text-align:right}#hmPack[hidden]{display:none}.hm-pk{background:#FFFDF7;border:1.5px solid #EADFCB;border-radius:16px;padding:10px 14px;margin-top:10px}.hm-pk-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.hm-pk-h b{font-size:15px;color:#8A5A12}.hm-pk p{margin:6px 0 0;font-size:15px;line-height:1.9;color:#204557;white-space:pre-line;overflow-wrap:anywhere;unicode-bidi:plaintext}.hm-pk-c{font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:6px 16px;border-radius:12px;border:1.5px solid #E2D3B8;background:#fff;color:#204557;cursor:pointer}.hm-pk-all{font:inherit;font-size:16px;font-weight:800;width:100%;min-height:54px;border:0;border-radius:15px;background:#204557;color:#FFFDF7;cursor:pointer}.hm-pk-all.lite{background:#F6EBD6;color:#204557;margin-top:10px}#hmMake #rlCap,#hmMake [data-copy="rlCap"]{display:none!important}
 #hmEdit .rl-sign{margin:0;display:block}
 #hmEdit #rlCapCopy{margin:10px 0 14px}
-#hmDesc{margin:14px 0 0;border:1.5px solid #EADFCB;border-radius:16px;padding:4px 14px 14px;text-align:right;background:#FFFDF7}#hmDesc label{display:block;font-size:14px;font-weight:700;color:#204557;margin:12px 0 5px}#hmDesc textarea{width:100%;box-sizing:border-box;font-size:16px;line-height:1.9;margin:0!important;font-family:Cairo,Amiri,sans-serif}#hmDesc .hm-desc-copy{margin:8px 0 2px}
+#hmDesc{margin:14px 0 0;border:1.5px solid #EADFCB;border-radius:16px;padding:4px 14px 14px;text-align:right;background:#FFFDF7}#hmDesc label{display:block;font-size:14px;font-weight:700;color:#204557;margin:12px 0 5px}#hmDesc textarea{width:100%;box-sizing:border-box;font-size:16px;line-height:1.9;margin:0!important;font-family:Cairo,Amiri,sans-serif}#hmDesc .hm-desc-copy{margin:8px 0 2px}#hmDesc .hm-desc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 5px}#hmDesc .hm-desc-head label{margin:0;font-size:15px}#hmDesc .hm-desc-head .hm-desc-copy{margin:0!important;font-size:15px!important;font-weight:700;min-height:44px;padding:9px 18px!important;border-radius:12px;cursor:pointer;width:auto!important;flex:0 0 auto} /* b168: علامة نسخ سهلة جنب عنوان كل خانة */
 #hmAllTools{margin:16px 0;border:1px solid #EADFCB;border-radius:18px;padding:4px 14px;background:#FFFDF7}
 @media(min-width:900px){#hmSimple106{max-width:560px;margin-inline:auto}#rlBigChat{max-width:560px;margin-inline:auto}}
 </style>
@@ -13417,14 +13419,16 @@ details:not([open])>*:not(summary){display:none!important}
   var trL=Array.prototype.filter.call(document.querySelectorAll('#aiReel label'),function(l){ return /Saheeh/.test(l.textContent); })[0]; if(trL&&$('rl-tr')){ trL.insertBefore($('rl-tr'),trL.firstChild); trL.id='hmTr'; trL.querySelector('span').textContent='الترجمة تحت الآية'; moveIn(trL); }
   /* b167: خانتين بس للوصف، باينين برا القسم المقفول وجاهزين للنسخ */
   var descBox=document.createElement('div'); descBox.id='hmDesc'; make.insertBefore(descBox,ed);
-  function descField(id,label){ var e=$(id); if(!e) return null; var l=document.querySelector('label[for="'+id+'"]'); if(l) l.remove(); l=document.createElement('label'); l.htmlFor=id; l.textContent=label; descBox.appendChild(l); descBox.appendChild(e); return e; }
-  descField('rl-cap','الوصف'); if($('rlCapCopy')){ $('rlCapCopy').textContent='📋 انسخي الوصف'; $('rlCapCopy').classList.add('hm-desc-copy'); descBox.appendChild($('rlCapCopy')); }
-  descField('rl-yt','وصف اليوتيوب');
-  var ytCopy=document.createElement('button'); ytCopy.type='button'; ytCopy.id='hmYtCopy'; ytCopy.className='hm-btn hm-desc-copy'; ytCopy.style.cssText='font-size:12.5px;padding:7px 11px'; ytCopy.textContent='📋 انسخي وصف اليوتيوب';
-  ytCopy.onclick=function(){ var e=$('rl-yt'); if(!e||!e.value.trim()) return; var done=function(){ ytCopy.textContent='اتنسخ ✓'; setTimeout(function(){ ytCopy.textContent='📋 انسخي وصف اليوتيوب'; },1600); };
+  /* b168: علامة نسخ سهلة واضحة 📋 انسخي جنب عنوان كل خانة من فوق، لمس مريح */
+  function descField(id,label,copyBtn){ var e=$(id); if(!e) return null; var l=document.querySelector('label[for="'+id+'"]'); if(l) l.remove(); l=document.createElement('label'); l.htmlFor=id; l.textContent=label;
+    var head=document.createElement('div'); head.className='hm-desc-head'; head.appendChild(l); if(copyBtn) head.appendChild(copyBtn); descBox.appendChild(head); descBox.appendChild(e); return e; }
+  var capCopy=$('rlCapCopy'); if(capCopy){ capCopy.textContent='📋 انسخي'; capCopy.classList.add('hm-desc-copy'); }
+  descField('rl-cap','الوصف',capCopy);
+  var ytCopy=document.createElement('button'); ytCopy.type='button'; ytCopy.id='hmYtCopy'; ytCopy.className='hm-btn hm-desc-copy'; ytCopy.textContent='📋 انسخي';
+  ytCopy.onclick=function(){ var e=$('rl-yt'); if(!e||!e.value.trim()) return; var done=function(){ ytCopy.textContent='اتنسخ ✓'; setTimeout(function(){ ytCopy.textContent='📋 انسخي'; },1600); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(e.value).then(done,function(){ e.select(); try{document.execCommand('copy');done();}catch(err){} });
     else { e.select(); try{document.execCommand('copy');done();}catch(err){} } };
-  descBox.appendChild(ytCopy);
+  descField('rl-yt','وصف اليوتيوب',ytCopy);
   if($('rl-niche')){ var nk=$('rl-niche'), nl=document.querySelector('label[for="rl-niche"]'); nk.style.display='none'; if(nl) nl.style.display='none'; }
   var cutG=$('rl-cut-a')&&$('rl-cut-a').parentElement.parentElement; if(cutG){ cutG.id='hmCut'; moveIn(cutG); }
   var qg=$('rlQlight')&&$('rlQlight').parentElement; if(qg){ qg.id='hmQual'; moveIn(qg); $('rlQlight').textContent='خفيف وسريع'; $('rlQhigh').textContent='عالي (حجم أكبر)'; }
@@ -13622,11 +13626,11 @@ details:not([open])>*:not(summary){display:none!important}
   /* b129: الهاشتاجات دايمًا ٥ بالظبط: لو الكتابة رجّعت أقل بنكمّل من هاشتاجات همسة */
   window.__hmPad5=function(tags,kind){ var base=kind==='quran'?['#همسة_طمأنينة','#القرآن_الكريم','#آيات_قرآنية','#تدبر_القرآن','#طمأنينة_القلب','#سكينة']:['#همسة_طمأنينة','#طمأنينة_القلب','#سكينة','#ذكر','#أدعية','#كلام_يريح_القلب'];
     var r=[]; (tags||[]).concat(base).forEach(function(t){ t=String(t||'').trim(); if(/^#[\u0621-\u064A0-9_]+$/.test(t)&&r.indexOf(t)<0&&r.length<5) r.push(t); }); return r; };
-  window.__hmQuranCapBase=function(seed){ var V=[
-    'في الآيات دي سكينة لقلب تعب من التفكير، وتذكرة إن رحمة ربنا أقرب مما نظن.\nاللهم طمّن قلوبنا بذكرك واجعل لنا من كل هم فرجًا 🤍\nلو لمست قلبك، خلّيها توصل لقلب تاني يمكن يكون مستنيها.',
-    'أحيانًا آية واحدة بتفتح باب أمل كنا فاكرينه اتقفل، وبتفكرنا إن ربنا لا ينسى عباده.\nيا رب اجعل القرآن نورًا لصدورنا وشفاءً لما في قلوبنا 🤍\nشارك الهمسة دي بهدوء، يمكن تكون سبب طمأنينة لحد قريب منك.',
-    'تدبّر المعنى ده بيعلّم القلب يسلّم أمره لربنا ويثق إن الخير جاي في وقته.\nاللهم ارزقنا يقينًا يهدّي قلوبنا ورضًا يملأ أيامنا 🤍\nوخليك قريب من همسات تطمّن قلبك كل يوم، وابعته للي تحب يطمن معاك.',
-    'من رحمة ربنا بينا إنه يبعت لقلوبنا كلام يهدّيها في عز الزحمة والتعب.\nيا رب اجعلنا من أهل القرآن وارزقنا سكينة لا تزول 🤍\nلو حسّيت بالراحة، مرّرها لغيرك بنفس الهدوء اللي وصلت لك بيه.'];
+  window.__hmQuranCapBase=function(seed){ var V=[ /* b168: وصف احترافي متناسق: فايدة ثم دعاء ثم دعوة لطيفة */
+    'في هذه الآيات سكينةٌ لقلبٍ أتعبه التفكير، وتذكرةٌ بأن رحمة الله أقرب إلينا مما نظن، فمن ذاق هذا المعنى هدأ قلبه واطمأن.\nاللهم طمّن قلوبنا بذكرك، واجعل لنا من كل همٍّ فرجًا ومن كل ضيقٍ مخرجًا 🤍\nوإن لمست هذه الهمسة قلبك، فاجعلها تصل إلى قلبٍ آخر ربما كان ينتظرها.',
+    'أحيانًا تفتح آيةٌ واحدة بابَ أملٍ ظننّاه قد أُغلق، وتذكّرنا بأن الله لا ينسى عباده ولا يترك قلبًا لجأ إليه.\nيا رب اجعل القرآن نورًا لصدورنا وشفاءً لما في قلوبنا وطمأنينةً لأيامنا 🤍\nوشارك هذه الهمسة بهدوء، فلعلّها تكون سبب سكينةٍ لشخصٍ قريبٍ منك.',
+    'تدبّر هذا المعنى يعلّم القلب أن يسلّم أمره لله، وأن يثق بأن الخير يأتي في وقته الذي قدّره الله بحكمته.\nاللهم ارزقنا يقينًا يهدّي قلوبنا ورضًا يملأ أيامنا ونورًا يرافق خطانا 🤍\nوابقَ قريبًا من همساتٍ تطمئن قلبك كل يوم، وأرسلها لمن تحب أن يطمئن معك.',
+    'من رحمة الله بنا أن يرسل إلى قلوبنا كلامًا يهدّيها في زحمة الحياة وتعبها، فيعيد إليها سكينتها ويقينها.\nيا رب اجعلنا من أهل القرآن، وارزقنا سكينةً لا تزول وقلبًا لا يضلّ 🤍\nوإن شعرت بالراحة وأنت تسمعها، فمرّرها لغيرك بنفس الهدوء الذي وصلت به إليك.'];
     var h=0, q=String(seed||''); for(var i=0;i<q.length;i++) h=(h*31+q.charCodeAt(i))>>>0;
     return V[h%V.length]; };
   window.__hmQuote=function(R){ return short(plain(trusted(R).map(function(q){return q.text}).join(' ')),260); };
@@ -13639,9 +13643,9 @@ details:not([open])>*:not(summary){display:none!important}
     var hookTag='#'+hook.replace(/[^\u0621-\u064A0-9\s]/g,'').trim().replace(/\s+/g,'_');
     tags=window.__hmPad5([tags[0],hookTag].concat(tags.slice(1)),qk?'quran':'speech');
     var base=window.__hmQuranCapBase(q).split('\n');
-    var niche='همسة هادية لقلب بيدوّر على '+hook+' وطمأنينة قريبة منه.';
-    if(!$('rl-cap').value.trim()) set('rl-cap',hook+'\n\n'+(qk?base[0]+'\n'+niche+'\n'+base[1]+'\n'+base[2]
-      :'«'+q+'» 🤍'+window.__hmTrText(R)+'\n'+base[0]+'\n'+niche+'\n'+base[1]+'\n'+base[2])+'\n\n'+tags.join(' '));
+    var niche='محتوى قرآني هادئ يخاطب قلبًا يبحث عن '+hook+' وطمأنينةٍ قريبةٍ منه.'; /* b168: نيش بصياغة احترافية */
+    if(!$('rl-cap').value.trim()) set('rl-cap',hook+'\n\n'+(qk?base[0]+' '+niche+' '+base[1]+' '+base[2] /* b168: الاحتياطي قطعة واحدة متناسقة */
+      :'«'+q+'» 🤍'+window.__hmTrText(R)+'\n'+base[0]+' '+niche+' '+base[1]+' '+base[2])+'\n\n'+tags.join(' '));
     if($('rl-yt')&&!$('rl-yt').value.trim()) set('rl-yt',window.__hmYt(R.kind==='quran'?'آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة':short(q,80)+' 🤍 كلام يطمّن القلب ويريح الروح',tags));
   };
   /* «اعملي الريل» بيستنى الكلام والعنوان لو لسه بيجهزوا */
