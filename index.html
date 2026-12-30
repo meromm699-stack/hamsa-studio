@@ -231,7 +231,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b168">
+<meta name="app-version" content="2026-12-30-b169">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -363,6 +363,7 @@ body{
       <button class="hm-tab" type="button" data-ai="analyze" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/><path d="M8.5 11.5l2 2 3.5-3.5"/></svg></span><span class="hm-lb">تحليل ريل</span><span class="hm-ds">البداية والترتيب</span></button>
       <button class="hm-tab" type="button" data-ai="ad" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 12 6-3.5v11L15.5 12z"/></svg></span><span class="hm-lb">كلام إعلان</span><span class="hm-ds">إعلان تجاري ٣٠ ثانية</span></button>
       <button class="hm-tab" type="button" data-ai="admedia" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="m3.5 17 5-4.5 4 3.2 3.5-2.7 4.5 4"/></svg></span><span class="hm-lb">إعلان بصورة/فيديو</span><span class="hm-ds">تجميع تلقائي</span></button>
+      <button class="hm-tab" type="button" data-ai="vway" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 9.5v5l4-2.5-4-2.5z"/></svg></span><span class="hm-lb">فيديو واي</span><span class="hm-ds">كلام ← ريل بقوالب</span></button>
       <button class="hm-tab" type="button" data-ai="chat" role="tab" aria-selected="false"><span class="hm-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.6A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg></span><span class="hm-lb">دردشة</span><span class="hm-ds">ChatGPT</span></button>
     </div>
 
@@ -782,6 +783,61 @@ body{
       </div>
     </div>
 
+    <!-- 13 فيديو واي (b169) -->
+    <div id="aiVway" class="ai-panel" role="tabpanel">
+      <div class="hm-tool-head"><span class="hm-ic">🎬</span><div><b>فيديو واي</b><small>كلامك ← ريل متحرك ١٠٨٠×١٩٢٠ بقوالب جاهزة. بيتعمل مجانًا على جيت هب وبياخد من ٥ لـ١٥ دقيقة.</small></div></div>
+      <label class="hm-hint" for="vwTpl">شكل الريل</label>
+      <select id="vwTpl" class="hm-search" style="margin-top:6px">
+        <option value="sentence-mark">جملة بكلمة مميزة (الأشهر)</option>
+        <option value="classic">كلاسيك هادي</option>
+        <option value="kinetic">كلام بيكبر في النص</option>
+        <option value="editorial">صورة وكلام تحت</option>
+        <option value="split">صورة فوق وعنوان</option>
+        <option value="showcase">عرض منتج</option>
+        <option value="flat-center">لون واحد وكلمة في النص</option>
+        <option value="photo-pill">صورة كاملة وكبسولة</option>
+        <option value="split-text-photo">نص فوق وصورة تحت</option>
+        <option value="stat-number">رقم ضخم (أسعار وإحصائيات)</option>
+        <option value="before-after">قبل وبعد (محتاج صورتين)</option>
+      </select>
+      <label class="hm-hint" for="vwHooks">الهوك — أول جملة في الريل. كل سطر هوك = نسخة ريل لوحدها (لحد ٣)</label>
+      <textarea id="vwHooks" class="hm-search" rows="3" style="margin-top:6px;resize:vertical" placeholder="مثال: لو قلبك تعبان، اسمعي دي&#10;الطمأنينة *قريبة* منك"></textarea>
+      <label class="hm-hint" for="vwLines">الكلام اللي بعده — كل سطر بيظهر لوحده بالترتيب</label>
+      <textarea id="vwLines" class="hm-search" rows="4" style="margin-top:6px;resize:vertical" placeholder="ألا بذكر الله تطمئن القلوب&#10;خدي نفس هادي وردّدي&#10;ربنا أقرب مما تتخيلي"></textarea>
+      <p class="hm-note">الكلمة اللي بين *نجمتين* بتطلع بلون البراند.</p>
+      <label class="hm-hint" for="vwCta">الجملة الأخيرة (اختياري)</label>
+      <input id="vwCta" class="hm-search" type="text" style="margin-top:6px" placeholder="مثال: تابعي همسة طمأنينة">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+        <div><label class="hm-hint" for="vwDur">المدة</label>
+          <select id="vwDur" class="hm-search" style="margin-top:6px"><option value="10">١٠ ثواني</option><option value="15" selected>١٥ ثانية</option><option value="20">٢٠ ثانية</option><option value="30">٣٠ ثانية</option><option value="45">٤٥ ثانية</option></select></div>
+        <div><label class="hm-hint" for="vwKicker">كلمة صغيرة فوق (اختياري)</label>
+          <input id="vwKicker" class="hm-search" type="text" style="margin-top:6px" placeholder="همسة"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px">
+        <div><label class="hm-hint" for="vwAccent">لون البراند</label><input id="vwAccent" type="color" value="#C9A24B" style="width:100%;height:42px;margin-top:6px;border:1px solid #EADFCB;border-radius:12px;background:#fff"></div>
+        <div><label class="hm-hint" for="vwGround">لون الخلفية</label><input id="vwGround" type="color" value="#1F1E1D" style="width:100%;height:42px;margin-top:6px;border:1px solid #EADFCB;border-radius:12px;background:#fff"></div>
+        <div><label class="hm-hint" for="vwInk">لون الكلام</label><input id="vwInk" type="color" value="#FAF7EF" style="width:100%;height:42px;margin-top:6px;border:1px solid #EADFCB;border-radius:12px;background:#fff"></div>
+      </div>
+      <details style="margin-top:10px"><summary class="hm-hint" style="cursor:pointer;font-weight:700">إضافات: صورة وصوت وموسيقى (روابط)</summary>
+        <label class="hm-hint" for="vwImage">رابط صورة الخلفية (https)</label>
+        <input id="vwImage" class="hm-search" type="url" dir="ltr" style="margin-top:6px" placeholder="https://...jpg">
+        <label class="hm-hint" for="vwCard1">صورة «قبل» وصورة «بعد» (لقالب قبل وبعد)</label>
+        <input id="vwCard1" class="hm-search" type="url" dir="ltr" style="margin-top:6px" placeholder="https://... قبل">
+        <input id="vwCard2" class="hm-search" type="url" dir="ltr" style="margin-top:6px" placeholder="https://... بعد">
+        <label class="hm-hint" for="vwGhost">كلمة كبيرة باهتة ورا الكلام (اختياري)</label>
+        <input id="vwGhost" class="hm-search" type="text" style="margin-top:6px" placeholder="سكينة">
+        <label class="hm-hint" for="vwVo">رابط تسجيل صوتك (mp3 أو m4a)</label>
+        <input id="vwVo" class="hm-search" type="url" dir="ltr" style="margin-top:6px" placeholder="https://...mp3">
+        <label class="hm-hint" for="vwBeat">رابط موسيقى أو مؤثر خفيف (اختياري)</label>
+        <input id="vwBeat" class="hm-search" type="url" dir="ltr" style="margin-top:6px" placeholder="https://...mp3">
+      </details>
+      <button id="vwGo" class="hm-btn hm-btn-primary hm-btn-wide" type="button" style="margin-top:12px">اعملي الريل بفيديو واي</button>
+      <button id="vwLast" class="hm-btn hm-btn-wide" type="button" style="margin-top:8px;display:none">شوفي آخر ريل اتعمل</button>
+      <div class="hm-load" id="vwLoad"><span class="hm-spin"></span> <span id="vwLoadTxt">بنبعت الريل…</span></div>
+      <div class="hm-err" id="vwErr"></div>
+      <div class="hm-result" id="vwRes" style="padding-top:4px"><div id="vwOut"></div></div>
+    </div>
+
     <!-- 12 دردشة ChatGPT -->
     <div id="aiChat" class="ai-panel" role="tabpanel">
       <div class="hm-tool-head"><span class="hm-ic">💬</span><div><b>ChatGPT</b><small>دردشة عن الريلز والآيات والكابشن وأسلوب همسة — كل موضوع بسجله لوحده، وتقدري ترفعي صورة وتاخدي رأيها.</small></div></div>
@@ -859,7 +915,7 @@ body{
   };
 
   var tabs = [].slice.call(document.querySelectorAll('[data-ai]'));
-  var panels = {reel:'aiReel',cap:'aiCap',inq:'aiInq',voice:'aiVoice',asst:'aiAsst',head:'aiHead',week:'aiWeek',reply:'aiReply',analyze:'aiAnalyze',ad:'aiAd',admedia:'aiAdMedia',chat:'aiChat'};
+  var panels = {reel:'aiReel',cap:'aiCap',inq:'aiInq',voice:'aiVoice',asst:'aiAsst',head:'aiHead',week:'aiWeek',reply:'aiReply',analyze:'aiAnalyze',ad:'aiAd',admedia:'aiAdMedia',vway:'aiVway',chat:'aiChat'};
   function show(k){
     tabs.forEach(function(b){
       var on = b.getAttribute('data-ai') === k;
@@ -13937,6 +13993,93 @@ details:not([open])>*:not(summary){display:none!important}
   var prev=document.querySelector('#hmMake .rl-prev');
   if(!make||!pick||!prev) return;
   make.insertBefore(prev,pick);
+})();
+</script>
+<script>
+/* b169: فيديو واي — الاستديو بيبعت المهمة لـ n8n، وn8n بيشغّل الرندر على جيت هب، والاستديو بيستنى النتيجة */
+(function(){
+  var HOOK='https://server10.ahmedelserafy.com/webhook/hamsa-videoway';
+  var REPO='meromm699-stack/hamsa-studio';
+  var LS='hmVwLastJob';
+  function $(id){return document.getElementById(id);}
+  function v(id){var e=$(id);return e?String(e.value||'').trim():'';}
+  function lines(id){return v(id).split(/\n+/).map(function(s){return s.trim();}).filter(Boolean);}
+  function url(id){var s=v(id);return /^https:\/\//i.test(s)?s:'';}
+  function load(on,txt){var l=$('vwLoad');if(!l)return;l.classList.toggle('on',!!on);if(txt)$('vwLoadTxt').textContent=txt;}
+  function err(t){var e=$('vwErr');if(!e)return;e.textContent=t||'';e.classList.toggle('on',!!t);}
+  function b64utf8(s){var bin=atob(String(s).replace(/\s/g,''));var b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder('utf-8').decode(b);}
+  var timer=null, started=0;
+  function showLast(){var j=null;try{j=localStorage.getItem(LS);}catch(e){} var b=$('vwLast'); if(b) b.style.display=j?'block':'none'; return j;}
+  function render(st){
+    var out=$('vwOut'), res=$('vwRes'); if(!out||!res) return;
+    out.innerHTML='';
+    (st.files||[]).forEach(function(f){
+      var raw='https://raw.githubusercontent.com/'+REPO+'/renders/'+f.split('/').map(encodeURIComponent).join('/');
+      var src=st.sha?('https://cdn.jsdelivr.net/gh/'+REPO+'@'+st.sha+'/'+f):raw;
+      var box=document.createElement('div'); box.style.marginTop='12px';
+      var vid=document.createElement('video'); vid.controls=true; vid.playsInline=true; vid.preload='metadata'; vid.src=src;
+      vid.onerror=function(){ if(vid.src!==raw) vid.src=raw; };
+      var a=document.createElement('a'); a.href=src; a.download=f.split('/').pop(); a.target='_blank'; a.rel='noopener';
+      a.className='hm-btn hm-btn-wide'; a.style.marginTop='8px'; a.style.display='flex'; a.style.justifyContent='center'; a.textContent='تنزيل '+(f.split('/').pop());
+      box.appendChild(vid); box.appendChild(a); out.appendChild(box);
+    });
+    var n=document.createElement('p'); n.className='hm-note'; n.textContent='اتعمل في '+Math.round((st.seconds||0)/60)+' دقيقة على جيت هب.'; out.appendChild(n);
+    res.classList.add('on');
+  }
+  function poll(job){
+    clearTimeout(timer);
+    var api='https://api.github.com/repos/'+REPO+'/contents/videoway/'+encodeURIComponent(job)+'.json?ref=renders&t='+Date.now();
+    fetch(api,{headers:{'Accept':'application/vnd.github+json'},cache:'no-store'}).then(function(r){
+      if(r.status===404) return null;
+      if(!r.ok) throw new Error('gh '+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d){
+        var mins=Math.round((Date.now()-started)/60000);
+        if(Date.now()-started>40*60000){ load(false); err('الريل اتأخر أكتر من ٤٠ دقيقة. جربي «شوفي آخر ريل اتعمل» بعد شوية.'); $('vwGo').disabled=false; return; }
+        load(true,'جيت هب شغال على الريل… ('+mins+' دقيقة لحد دلوقتي). ممكن تقفلي الصفحة وترجعي تدوسي «شوفي آخر ريل اتعمل».');
+        timer=setTimeout(function(){poll(job);},25000); return;
+      }
+      var st=JSON.parse(b64utf8(d.content));
+      return fetch('https://api.github.com/repos/'+REPO+'/commits?sha=renders&per_page=1&path=videoway/'+encodeURIComponent(job)+'.json',{cache:'no-store'})
+        .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+        .then(function(c){ if(c&&c[0]&&c[0].sha) st.sha=c[0].sha;
+          load(false); $('vwGo').disabled=false;
+          if(st.status==='done'&&(st.files||[]).length){ err(''); render(st); }
+          else { err('الريل ما طلعش. '+(st.log?('آخر سطر: '+String(st.log).trim().split('\n').slice(-2).join(' ')):'')); }
+        });
+    }).catch(function(e){
+      if(Date.now()-started>40*60000){ load(false); $('vwGo').disabled=false; err('مش قادرين نوصل لنتيجة الريل دلوقتي.'); return; }
+      timer=setTimeout(function(){poll(job);},30000);
+    });
+  }
+  function go(){
+    err(''); var res=$('vwRes'); if(res) res.classList.remove('on');
+    var hooks=lines('vwHooks').slice(0,3), ls=lines('vwLines').slice(0,12);
+    if(!hooks.length){ err('اكتبي الهوك الأول.'); return; }
+    var tpl=v('vwTpl')||'sentence-mark';
+    var c1=url('vwCard1'), c2=url('vwCard2');
+    if(tpl==='before-after'&&!(c1&&c2)){ err('قالب «قبل وبعد» محتاج رابطين صور.'); return; }
+    var reel={id:'hamsa',template:tpl,hooks:hooks,lines:ls,cta:v('vwCta'),duration:Number(v('vwDur')||15),
+      accent:v('vwAccent'),ground:v('vwGround'),ink:v('vwInk'),kicker:v('vwKicker'),ghost:v('vwGhost')};
+    var img=url('vwImage'); if(img) reel.image=img;
+    if(c1||c2) reel.images=[c1,c2].filter(Boolean);
+    var vo=url('vwVo'); if(vo) reel.vo=vo;
+    var beat=url('vwBeat'); if(beat){ reel.beat=beat; reel.beat_gain=vo?0.25:0.8; }
+    var job='vw-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    $('vwGo').disabled=true; load(true,'بنبعت الريل…');
+    fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job:{job:job,reels:[reel]}})})
+      .then(function(r){ return r.json().catch(function(){return {ok:r.ok};}).then(function(d){ if(!r.ok||!d||d.ok===false) throw new Error((d&&d.error)||('السيرفر رد '+r.status)); return d; }); })
+      .then(function(){ try{localStorage.setItem(LS,job);}catch(e){} showLast(); started=Date.now(); load(true,'الريل اتبعت لجيت هب… بيبدأ خلال دقايق.'); timer=setTimeout(function(){poll(job);},45000); })
+      .catch(function(e){ load(false); $('vwGo').disabled=false; err('ما قدرناش نبعت الريل: '+(e&&e.message||e)); });
+  }
+  function init(){
+    var g=$('vwGo'); if(!g||g.__vw) return; g.__vw=1;
+    g.addEventListener('click',go);
+    var l=$('vwLast'); if(l) l.addEventListener('click',function(){ var j=showLast(); if(!j) return; err(''); started=Date.now(); $('vwGo').disabled=true; load(true,'بنشوف آخر ريل…'); poll(j); });
+    showLast();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body>
