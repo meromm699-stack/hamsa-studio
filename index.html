@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b160">
+<meta name="app-version" content="2026-12-30-b161">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b160', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b161', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -13001,6 +13001,12 @@ details:not([open])>*:not(summary){display:none!important}
   /* b160: إطار الكلام جنب اختيار إطار/خلفية القارئ اللي فوق، بنفس الشكل */
   /* b160: كل إطار بزرار لوحده، مع اختيار القارئ اللي فوق وبنفس الشكل */
   var frameBtns={};
+  /* b161: زرار واحد يشيل خطوط كل الإطارات ويرجعها، والخلفية البسيطة للكلام والعنوان تفضل زي ما هي */
+  var bAllFrames=document.createElement('button'); bAllFrames.type='button'; bAllFrames.id='hmFrame-all'; tog.appendChild(bAllFrames);
+  bAllFrames.onclick=function(){ if(window.__RL_EXPORTING) return;
+    var anyOn=false; for(var ak in window.__hmFrames) if(window.__hmFrames[ak]!==false) anyOn=true;
+    for(var bk in window.__hmFrames) window.__hmFrames[bk]=!anyOn;
+    try{ localStorage.setItem('hmFrames',JSON.stringify(window.__hmFrames)); }catch(e){} paintTogs(); redraw(true); };
   [['hook','إطار العنوان'],['verse','إطار الكلام'],['rec','إطار القارئ'],['sign','إطار التوقيع'],['end','إطار بطاقة النهاية']].forEach(function(pr){
     var b=document.createElement('button'); b.type='button'; b.id='hmFrame-'+pr[0]; b.setAttribute('data-label',pr[1]); tog.appendChild(b); frameBtns[pr[0]]=b;
     b.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmFrames[pr[0]]=window.__hmFrames[pr[0]]===false;
@@ -13149,6 +13155,9 @@ details:not([open])>*:not(summary){display:none!important}
     var rpl=!!window.__hmRecPlain; bR.textContent=rpl?'رجّعي خلفية اسم القارئ':'اسم القارئ من غير خلفية'; bR.setAttribute('aria-pressed',rpl?'true':'false'); bR.classList.toggle('on',rpl);
     for(var fk in frameBtns){ var fb=frameBtns[fk], fon=window.__hmFrames[fk]!==false;
       fb.textContent=(fon?'شيلي ':'رجّعي ')+fb.getAttribute('data-label'); fb.setAttribute('aria-pressed',fon?'true':'false'); fb.classList.toggle('on',fon); }
+    var anyFrameOn=false; for(var ak2 in window.__hmFrames) if(window.__hmFrames[ak2]!==false) anyFrameOn=true;
+    bAllFrames.textContent=anyFrameOn?'شيلي كل الإطارات':'رجّعي كل الإطارات';
+    bAllFrames.setAttribute('aria-pressed',anyFrameOn?'true':'false'); bAllFrames.classList.toggle('on',anyFrameOn);
     var spl=!!window.__hmSignPlain; bS.textContent=spl?'رجّعي خلفية التوقيع':'التوقيع من غير خلفية'; bS.setAttribute('aria-pressed',spl?'true':'false'); bS.classList.toggle('on',spl);
     shp.hidden=!tt; if(shp.previousSibling) shp.previousSibling.hidden=!tt; var sk=window.__hmShape===undefined?'open':window.__hmShape; Array.prototype.forEach.call(shp.children,function(b){ var y=b.getAttribute('data-k')===sk; b.classList.toggle('on',y); b.setAttribute('aria-pressed',y?'true':'false'); });
     bTr.textContent=!on?'شغّلي الترجمة':trBusy?'بيترجم…':trBad?'الترجمة ما وصلتش، جرّبي تاني':'الترجمة شغالة ✓'; bTr.setAttribute('aria-pressed',on?'true':'false'); bTr.classList.toggle('on',on&&!trBad); paintCut();
