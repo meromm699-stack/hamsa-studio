@@ -10415,6 +10415,11 @@ function scMishkat(c,t,total,st){
   }
 
   window.__rlInvalidate=function(restart){ window.__hmVer=(window.__hmVer||0)+1; invalidate(); if(restart) previewStart=performance.now(); };
+  /* b162: رسم نفس لحظة المعاينة فورًا من غير إعادة تشغيل أو تغيير حالة الصوت/الإيقاف */
+  window.__rlPaintNow=function(){ try{ if(!pctx||window.__RL_EXPORTING) return; var tl=currentTL(), cm=cutMarks(), off=cm.b>cm.a?cm.a:0, t;
+    if(pvAudio){ var aEnd=tl.audioEnd||tl.total; t=pvAudio.__tail?aEnd+(performance.now()-pvAudio.__tail)/1000:pvAudio.currentTime-off; }
+    else t=window.__hmFreeze!=null?Math.min(window.__hmFreeze,tl.total-0.05):((performance.now()-previewStart)/1000)%tl.total;
+    t=Math.max(0,Math.min(t,tl.total-0.05)); window.__hmPvT=t; previewPaint(t,tl); pvLast=performance.now(); }catch(e){} };
   window.__rlBgFile=function(){ return CUSTOM_BG&&CUSTOM_BG.file?{file:CUSTOM_BG.file,own:CUSTOM_BG.own}:null; };
   window.__rlClearBg=function(){ clearCustomBg(true); };
   window.__reelDraw=function(t){var tl=currentTL();return drawFrame(ctx,t,tl)};
@@ -12981,7 +12986,7 @@ details:not([open])>*:not(summary){display:none!important}
   function say(t,bad){ status.hidden=!t; status.textContent=t||''; status.classList.toggle('bad',!!bad); }
   function step(k,s){ var li=box.querySelector('#hmSteps [data-s="'+k+'"]'); if(li) li.className=s||''; $('hmSteps').classList.toggle('done',box.querySelectorAll('#hmSteps li.ok').length===3); }
   function set(id,v,quiet){ var e=$(id); if(!e) return; e.value=v; if(!quiet) e.dispatchEvent(new Event('input',{bubbles:true})); }
-  function redraw(re){ if(window.__rlInvalidate) window.__rlInvalidate(re); }
+  function redraw(re){ if(re===false){ if(window.__rlInvalidate) window.__rlInvalidate(false); if(window.__rlPaintNow) window.__rlPaintNow(); return; } if(window.__rlInvalidate) window.__rlInvalidate(re); }
   function openMake(){ make.classList.add('on'); }
 
   /* منطقة المعاينة: نفس العناصر الشغالة بتتنقل هنا */
@@ -13020,7 +13025,7 @@ details:not([open])>*:not(summary){display:none!important}
   var sbV=document.createElement('b'); sbV.id='hmSignBgVal'; sbV.textContent=sbR.value+'٪';
   sbRow.appendChild(sbR); sbRow.appendChild(sbV); pick.appendChild(sbRow);
   sbR.oninput=function(){ window.__hmSignBg=+sbR.value; sbV.textContent=sbR.value+'٪';
-    try{ localStorage.setItem('hmSignBg',sbR.value); }catch(e){} redraw(true); };
+    try{ localStorage.setItem('hmSignBg',sbR.value); }catch(e){} redraw(false); }; /* b162: معاينة حية على نفس اللحظة */
   var bS=document.createElement('button'); bS.type='button'; bS.id='hmSignBoxTog'; tog.appendChild(bS);
   try{ window.__hmSignPlain=localStorage.getItem('hmSignPlain')==='1'; }catch(e){}
   bS.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmSignPlain=!window.__hmSignPlain; try{ localStorage.setItem('hmSignPlain',window.__hmSignPlain?'1':'0'); }catch(e){} paintTogs(); redraw(true); };
@@ -13339,7 +13344,7 @@ details:not([open])>*:not(summary){display:none!important}
     var bl=document.createElement('label'); bl.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;color:#204557;font-weight:700';
     bl.innerHTML='<span>شفافة</span><input type="range" min="0" max="100" step="5" aria-label="درجة خلفية الكلام" style="flex:1"><span>واضحة</span>';
     var bi=bl.querySelector('input'); bi.value=window.__hmTextBg;
-    bi.addEventListener('input',function(){ if(window.__RL_EXPORTING){ bi.value=window.__hmTextBg; return; } window.__hmTextBg=+bi.value; try{localStorage.setItem('hmTextBg',bi.value)}catch(e){} redraw(true); });
+    bi.addEventListener('input',function(){ if(window.__RL_EXPORTING){ bi.value=window.__hmTextBg; return; } window.__hmTextBg=+bi.value; try{localStorage.setItem('hmTextBg',bi.value)}catch(e){} redraw(false); }); /* b162: معاينة حية على نفس اللحظة */
     d.appendChild(bl);
   })();
   var lev=document.createElement('label'); lev.id='hmAmbLev'; lev.setAttribute('data-tab','amb'); lev.innerHTML='<span>أوطى</span><input type="range" min="10" max="100" step="5" aria-label="علو صوت الطبيعة"><span>أعلى</span>'; pick.appendChild(lev);
