@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b158">
+<meta name="app-version" content="2026-12-30-b159">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b158', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b159', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -9103,6 +9103,17 @@ function scMishkat(c,t,total,st){
   })();
 
   /* ===== ترجمة الآية من Quran.com (نفس مصدر أداة الصوت) ===== */
+  /* b159: حفظ خاص بالترجمة على الجهاز، ما يضيعش مع باقي النتايج.
+     نفس الآية أو نفس سطر الكلام ما يسحبوش رصيد تاني في المعاينة. */
+  window.__hmTrCache=window.__hmTrCache||(function(){ var K='hmTrCache159', MAX=3000;
+    function all(){ try{ var a=JSON.parse(localStorage.getItem(K)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+    function save(a){ a=a.slice(-MAX); while(a.length){ try{ localStorage.setItem(K,JSON.stringify(a)); return; }catch(e){ a=a.slice(Math.ceil(a.length/4)); } } }
+    return {
+      get:function(k){ var a=all(); for(var i=a.length-1;i>=0;i--) if(a[i][0]===k) return a[i][1]; return null; },
+      getMany:function(keys){ var a=all(), m={}, want={}; keys.forEach(function(k){want[k]=1}); a.forEach(function(x){ if(want[x[0]]) m[x[0]]=x[1]; }); return m; },
+      set:function(k,v){ if(!k||!v) return; var a=all().filter(function(x){return x[0]!==k}); a.push([k,v]); save(a); },
+      setMany:function(m){ var ks=Object.keys(m||{}).filter(function(k){return m[k]}); if(!ks.length) return; var drop={}; ks.forEach(function(k){drop[k]=1}); var a=all().filter(function(x){return !drop[x[0]]}); ks.forEach(function(k){a.push([k,m[k]])}); save(a); }
+    }; })();
   var TR_CACHE={}, TR_PENDING={};
   function trEntry(){ var sel=$('rl-lib'); if(!sel||sel.value==='') return null; return AYAT[+sel.value]||null; }
   function trKeyOf(surahName,num){
@@ -9120,16 +9131,21 @@ function scMishkat(c,t,total,st){
       }).catch(function(){ window.__SURAH_P=null; return null; });
     return window.__SURAH_P;
   }
+  function cleanTr(t){ return String(t||'').replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(); }
   function fetchTranslation(key){
     if(!key) return Promise.resolve('');
-    if(TR_CACHE[key]!==undefined) return Promise.resolve(TR_CACHE[key]);
+    if(TR_CACHE[key]) return Promise.resolve(TR_CACHE[key]);
+    var saved=window.__hmTrCache.get('q:'+key); if(saved){ TR_CACHE[key]=saved; return Promise.resolve(saved); }
     if(TR_PENDING[key]) return TR_PENDING[key];
+    /* الآيات ترجمة قرآنية جاهزة بس: Quran.com أساسي، وAlQuran Cloud بنفس
+       ترجمة Saheeh International احتياطي مجاني من غير مفتاح. */
     TR_PENDING[key]=fetch('https://api.quran.com/api/v4/verses/by_key/'+encodeURIComponent(key)+'?translations=20',{cache:'force-cache'})
-      .then(function(r){return r.json()}).then(function(j){
-        var t=(j&&j.verse&&j.verse.translations&&j.verse.translations[0]&&j.verse.translations[0].text)||'';
-        t=String(t).replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-        TR_CACHE[key]=t; return t;
-      }).catch(function(){ return ''; });
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){ return cleanTr(j&&j.verse&&j.verse.translations&&j.verse.translations[0]&&j.verse.translations[0].text); })
+      .catch(function(){ return fetch('https://api.alquran.cloud/v1/ayah/'+encodeURIComponent(key)+'/en.sahih',{cache:'force-cache'})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(j){ return cleanTr(j&&j.data&&j.data.text); }).catch(function(){ return ''; }); })
+      .then(function(t){ if(t){ TR_CACHE[key]=t; window.__hmTrCache.set('q:'+key,t); } delete TR_PENDING[key]; return t; });
     return TR_PENDING[key];
   }
   function prefetchTranslation(){
@@ -12572,11 +12588,13 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
   var trC={};
   async function translation(s,n){
     var k=s+':'+n; if(trC[k]) return trC[k];
+    var saved=window.__hmTrCache&&window.__hmTrCache.get('q:'+k); if(saved){ trC[k]=saved; return saved; }
     var t='';
     try{ var j=await getJSON('https://api.quran.com/api/v4/verses/by_key/'+k+'?translations=20',9000); t=(((j.verse||{}).translations||[])[0]||{}).text||''; }catch(e){}
+    if(!t){ try{ var ja=await getJSON('https://api.alquran.cloud/v1/ayah/'+k+'/en.sahih',9000); t=(ja.data||{}).text||''; }catch(e){} }
     if(!t){ try{ var j2=await firstOf(QAPI.map(function(b){return b+'eng-ummmuhammad/'+s+'/'+n+'.min.json'}),9000); t=j2.text||''; }catch(e){} }
     t=String(t).replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-    if(t) trC[k]=t; return t;
+    if(t){ trC[k]=t; if(window.__hmTrCache) window.__hmTrCache.set('q:'+k,t); } return t;
   }
   /* جزء الترجمة المقابل لجزء من النص، والقطع عند علامة ترقيم لو قريبة */
   function trCut(ws,f){
@@ -13108,26 +13126,72 @@ details:not([open])>*:not(summary){display:none!important}
   bT.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmNoTitle=!window.__hmNoTitle; paintTogs(); redraw(true); };
   bTr.onclick=function(){ var e=$('rl-tr'); if(!e||window.__RL_EXPORTING) return; if(e.checked&&trBad&&!trBusy){ window.__hmTranslate(); return; } e.checked=!e.checked; try{localStorage.setItem('hmTr115',e.checked?'1':'0')}catch(x){} e.dispatchEvent(new Event('change',{bubbles:true})); };
   /* ترجمة الكلام العادي بس. القرآن والحديث ترجمتهم بتيجي من المصدر، وما بيدخلوش هنا أبدًا */
+  /* b159: كل سطر بيتحفظ لوحده على الجهاز، فالمعاينة ونفس الريل ما يسحبوش
+     رصيد تاني. والريل الطويل بيترجم حتت ورا بعض لحد آخره من غير حد ١٢٠ سطر.
+     الأساسي زي ما هو، ولو وقف: Pollinations المجاني من غير مفتاح، وبعده
+     MyMemory المجاني سطر سطر. مفيش أي مفتاح سري في الكود. */
   window.__hmTranslate=function(){
     var R=window.__HMR, tok=window.__hmTok; trBad=false;
     if(!R||R.hidden||!$('rl-tr').checked){ paintTogs(); return Promise.resolve(); }
     var L=$('rl-subs').value.split('\n').map(function(x){return x.trim()}).filter(Boolean), same=L.length===R.cues.length;
-    if(same) R.cues.forEach(function(q,i){ if(!q.q&&!q.h&&q.trOf&&q.trOf!==L[i]){ q.tr=''; q.trOf=''; } });
+    if(same) R.cues.forEach(function(q,i){ if(!q.q&&!q.h&&q.trOf&&q.trOf!==L[i]){ q.tr=''; q.trOf=''; q.noTr=0; } });
     trBad=R.notes.indexOf('tr-missing')>=0;
-    var C=(R.kind==='quran'||!same)?[]:R.cues.map(function(q,i){return {q:q,t:L[i]}}).filter(function(x){return !x.q.q&&!x.q.h&&!x.q.tr&&!x.q.noTr&&x.t}).slice(0,120);
+    var C=(R.kind==='quran'||!same)?[]:R.cues.map(function(q,i){return {q:q,t:L[i]}}).filter(function(x){return !x.q.q&&!x.q.h&&!x.q.tr&&x.t});
     if(!C.length){ paintTogs(); return Promise.resolve(); }
+    /* المحفوظ على الجهاز يرجع فورًا من غير أي طلب */
+    var saved=window.__hmTrCache.getMany(C.map(function(x){return 's:'+x.t}));
+    C=C.filter(function(x){ var v=saved['s:'+x.t]; if(v){ x.q.tr=v; x.q.trOf=x.t; x.q.noTr=0; return false; } return true; });
+    if(!C.length){ paintTogs(); redraw(true); return Promise.resolve(); }
     var id=++trBusy; paintTogs();
-    trJob=(async function(){
-      var bad=false;
-      for(var k=0;k<C.length&&!stale(tok);k+=40){
-        var P=C.slice(k,k+40), ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},45000);
+    var SYS='You translate Arabic reel subtitles into natural, simple English. You get numbered consecutive lines of one talk. Return the same number of lines in the same order, each a short faithful translation of that line only. Do not add, explain or summarise.\nIf a line is, or is part of, a Quran verse or a hadith, do NOT translate it: return an empty string for it.\nReply with JSON only: {"lines":["...","..."]}';
+    function parseLines(x,n){ x=String(x||''); var o=JSON.parse(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1)).lines;
+      if(!Array.isArray(o)||o.length!==n) throw 0; return o; }
+    async function viaMain(P){
+      var ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},45000);
+      try{
+        var r=await fetch('https://server10.ahmedelserafy.com/webhook/nader-chat',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({message:P.map(function(x,i){return (i+1)+') '+x.t}).join('\n'),history:[],model:'gpt-6.1-terra',system:SYS})});
+        if(!r.ok) throw 0; return parseLines((await r.json()).text,P.length);
+      }finally{ clearTimeout(t); }
+    }
+    async function viaPoll(P){
+      var ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},70000);
+      try{
+        var r=await fetch('https://text.pollinations.ai/openai',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:SYS},{role:'user',content:P.map(function(x,i){return (i+1)+') '+x.t}).join('\n')}],temperature:0.2,private:true})});
+        if(!r.ok) throw 0; var tx=await r.text(), d=null; try{ d=JSON.parse(tx); }catch(e){}
+        var out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+        return parseLines(typeof out==='string'?out:tx,P.length);
+      }finally{ clearTimeout(t); }
+    }
+    async function viaMyMemory(P){
+      var out=[];
+      for(var i=0;i<P.length;i++){
+        var ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},20000);
         try{
-          var mk3=await window.__hmMem.id('e',P.map(function(x){return x.t}).join('\n')), out=window.__hmMem.get(mk3);
-          if(!out){ var r=await fetch('https://server10.ahmedelserafy.com/webhook/nader-chat',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({message:P.map(function(x,i){return (i+1)+') '+x.t}).join('\n'),history:[],model:'gpt-6.1-terra',system:'You translate Arabic reel subtitles into natural, simple English. You get numbered consecutive lines of one talk. Return the same number of lines in the same order, each a short faithful translation of that line only. Do not add, explain or summarise.\nIf a line is, or is part of, a Quran verse or a hadith, do NOT translate it: return an empty string for it.\nReply with JSON only: {"lines":["...","..."]}'})});
-          if(!r.ok) throw 0; var x=String((await r.json()).text||''); out=JSON.parse(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1)).lines;
-          if(!Array.isArray(out)||out.length!==P.length) throw 0; window.__hmMem.set(mk3,out); }
-          if(!stale(tok)&&window.__HMR===R) P.forEach(function(x,i){ var v=String(out[i]||'').replace(/^\s*\d+\)\s*/,'').replace(/\s+/g,' ').trim(); if(v&&!/[\u0600-\u06FF]/.test(v)){ x.q.tr=v; x.q.trOf=x.t; } else x.q.noTr=1; });
-        }catch(e){ bad=true; } clearTimeout(t);
+          var r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(P[i].t.slice(0,180))+'&langpair=ar%7Cen',{signal:ctl.signal});
+          if(!r.ok) throw 0; var j=await r.json();
+          if(j.quotaFinished||String(j.responseStatus)!=='200') throw 0;
+          out.push(String((j.responseData||{}).translatedText||''));
+        }finally{ clearTimeout(t); }
+      }
+      return out;
+    }
+    trJob=(async function(){
+      var bad=false, chunks=[], cur=[], chars=0;
+      C.forEach(function(x){ if(cur.length&&(cur.length>=24||chars+x.t.length>3500)){ chunks.push(cur); cur=[]; chars=0; } cur.push(x); chars+=x.t.length+8; });
+      if(cur.length) chunks.push(cur);
+      for(var ci=0;ci<chunks.length&&!stale(tok);ci++){
+        var P=chunks[ci], out=null;
+        try{ out=await viaMain(P); }catch(e){}
+        if(!out&&!stale(tok)){ try{ out=await viaPoll(P); }catch(e){} }
+        if(!out&&!stale(tok)){ try{ out=await viaMyMemory(P); }catch(e){} }
+        if(!out){ bad=true; continue; }
+        var keep={};
+        P.forEach(function(x,i){ var v=String(out[i]||'').replace(/^\s*\d+\)\s*/,'').replace(/\s+/g,' ').trim();
+          if(v&&!/[\u0600-\u06FF]/.test(v)){ keep['s:'+x.t]=v;
+            if(!stale(tok)&&window.__HMR===R){ x.q.tr=v; x.q.trOf=x.t; x.q.noTr=0; } }
+          else if(!stale(tok)&&window.__HMR===R) x.q.noTr=1; });
+        window.__hmTrCache.setMany(keep);
+        if(!stale(tok)&&window.__HMR===R) redraw(true);
       }
       if(stale(tok)) return; if(id===trBusy) trBusy=0; trBad=bad; paintTogs(); redraw(true);
     })();
