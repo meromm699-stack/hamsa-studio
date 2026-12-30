@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b162">
+<meta name="app-version" content="2026-12-30-b163">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b162', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b163', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -13025,7 +13025,10 @@ details:not([open])>*:not(summary){display:none!important}
   var sbV=document.createElement('b'); sbV.id='hmSignBgVal'; sbV.textContent=sbR.value+'٪';
   sbRow.appendChild(sbR); sbRow.appendChild(sbV); pick.appendChild(sbRow);
   sbR.oninput=function(){ window.__hmSignBg=+sbR.value; sbV.textContent=sbR.value+'٪';
-    try{ localStorage.setItem('hmSignBg',sbR.value); }catch(e){} redraw(false); }; /* b162: معاينة حية على نفس اللحظة */
+    /* b163: أول ما الشريط يتحرك ترجع خلفيات العنوان والتوقيع واسم القارئ لو كانت مقفولة، وتتغير درجتهم معًا */
+    window.__hmTitlePlain=false; window.__hmRecPlain=false; window.__hmSignPlain=false;
+    try{ localStorage.setItem('hmSignBg',sbR.value); localStorage.setItem('hmTitlePlain','0'); localStorage.setItem('hmRecPlain','0'); localStorage.setItem('hmSignPlain','0'); }catch(e){}
+    paintTogs(); redraw(false); }; /* b163: معاينة حية على نفس اللحظة، والكلام مالوش علاقة */
   var bS=document.createElement('button'); bS.type='button'; bS.id='hmSignBoxTog'; tog.appendChild(bS);
   try{ window.__hmSignPlain=localStorage.getItem('hmSignPlain')==='1'; }catch(e){}
   bS.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmSignPlain=!window.__hmSignPlain; try{ localStorage.setItem('hmSignPlain',window.__hmSignPlain?'1':'0'); }catch(e){} paintTogs(); redraw(true); };
@@ -13318,9 +13321,11 @@ details:not([open])>*:not(summary){display:none!important}
     [['c','هدوء الألوان',0,100,'الأصل','هادية'],['l','النور',-50,50,'أغمق','أفتح'],['w','الدفا',-50,50,'باردة','دافية']].forEach(function(q){ var l=document.createElement('label'); l.className='hm-tone-r'; l.innerHTML='<b>'+q[1]+'</b><span>'+q[4]+'</span><input type="range" min="'+q[2]+'" max="'+q[3]+'" step="1"><span>'+q[5]+'</span>'; var i=l.querySelector('input'); i.setAttribute('aria-label',q[1]); ins[q[0]]=i; i.oninput=function(){ if(window.__RL_EXPORTING){ i.value=T[q[0]]; return; } T[q[0]]=+i.value; save(); }; d.appendChild(l); });
     var p=document.createElement('p'); p.textContent='بيغيّر ألوان الخلفية بس، والكلام بيفضل زي ما هو.'; d.appendChild(p); mark();
   })();
-  /* b156: لون الإطار والأشكال — ألوان جاهزة متناسقة أو لون حر، والنتيجة باينة حية */
+  /* b163: نفس الاختيارات والحفظ، أماكنها بس اترتبت: لون الإطار تحت «الإطار»،
+     لون الأشكال تحت «أشكال»، وخلفية الكلام ودرجتها تحت «الخط» */
   (function(){
-    var d=document.createElement('div'); d.id='hmFrameShapeCol'; d.setAttribute('data-tab','col'); d.style.cssText='padding:2px 2px 10px'; pick.appendChild(d);
+    function box(id,tab){ var d=document.createElement('div'); d.id=id; d.setAttribute('data-tab',tab); d.style.cssText='padding:2px 2px 10px'; pick.appendChild(d); return d; }
+    var dFrame=box('hmFrameCol','fr'), dShape=box('hmShapeCol','sh'), dFont=box('hmSpeechBg','fo'), d=dFrame;
     var cols=[['زي القالب',''],['دهبي','#D9A441'],['وردي','#E77C99'],['أخضر هادي','#5E8C61'],['سماوي','#5B8DB8'],['موف','#8E6BA8'],['أبيض','#FFFFFF']];
     function row(label,key,store){
       var h=document.createElement('p'); h.textContent=label; h.style.cssText='margin:10px 2px 6px;font-size:14.5px;font-weight:700;color:#204557'; d.appendChild(h);
@@ -13337,8 +13342,9 @@ details:not([open])>*:not(summary){display:none!important}
       inp.addEventListener('input',function(){ if(window.__RL_EXPORTING) return; window[key]=inp.value; try{localStorage.setItem(store,inp.value)}catch(e){} paint(); redraw(true); });
       g.appendChild(lab); paint();
     }
-    row('لون الإطار','__hmFrameColor','hmFrameColor');
-    row('لون الأشكال','__hmShapeColor','hmShapeColor');
+    d=dFrame; row('لون الإطار','__hmFrameColor','hmFrameColor');
+    d=dShape; row('لون الأشكال','__hmShapeColor','hmShapeColor');
+    d=dFont;
     /* b158: درجة خلفية الكلام لكل الإطارات */
     var bh=document.createElement('p'); bh.textContent='درجة خلفية الكلام'; bh.style.cssText='margin:14px 2px 6px;font-size:14.5px;font-weight:700;color:#204557'; d.appendChild(bh);
     var bl=document.createElement('label'); bl.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;color:#204557;font-weight:700';
