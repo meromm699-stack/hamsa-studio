@@ -1,0 +1,116 @@
+name: VideoWay reel render (استديو همسة)
+
+on:
+  repository_dispatch:
+    types: [videoway_render]
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'VideoWay job JSON'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videoway-publish
+  cancel-in-progress: false
+
+env:
+  VW_REPO: https://github.com/aladawymuhammed5-ui/video-way.git
+  VW_COMMIT: 23d96d24cf2cec4b8e33b5fe3cebd95dccdf9999
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read job
+        env:
+          IN_JOB: ${{ inputs.job }}
+          EVENT_JOB: ${{ toJson(github.event.client_payload.job) }}
+        run: |
+          set -euo pipefail
+          if [ -n "${IN_JOB:-}" ]; then printf '%s' "$IN_JOB" > job.json; else printf '%s' "$EVENT_JOB" > job.json; fi
+          JOB=$(python3 -c "import json,re;d=json.load(open('job.json'));print(re.sub(r'[^A-Za-z0-9-]','-',str(d.get('job') or 'vw'))[:60])")
+          if [ "$JOB" = "vw" ]; then JOB="vw-$(date -u +%Y%m%d-%H%M%S)"; fi
+          echo "JOB=$JOB" >> "$GITHUB_ENV"
+          echo "START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: Get VideoWay (fixed version)
+        run: |
+          set -euo pipefail
+          git clone --quiet "$VW_REPO" vw
+          git -C vw checkout --quiet "$VW_COMMIT"
+          # Linux: the render command must not go through a shell
+          sed -i 's/cwd=WORK, capture_output=True, text=True, shell=True)/cwd=WORK, capture_output=True, text=True, shell=False)/' vw/make_reels.py
+          grep -q 'shell=False)' vw/make_reels.py
+
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
+          python -m pip install -q -r vw/requirements.txt
+          python -m playwright install --with-deps chromium >/dev/null
+
+      - name: Build reels.json
+        run: python3 -I videoway/build_job.py job.json vw
+
+      - name: Render
+        id: render
+        continue-on-error: true
+        working-directory: vw
+        run: |
+          set -o pipefail
+          python -X utf8 make_reels.py 2>&1 | tee ../render.log
+
+      - name: Publish result
+        if: always()
+        run: |
+          set -euo pipefail
+          END=$(date +%s)
+          mkdir -p "/tmp/pub/renders/$JOB"
+          shopt -s nullglob
+          FILES=()
+          for f in vw/_out/*.mp4; do cp "$f" "/tmp/pub/renders/$JOB/"; FILES+=("$(basename "$f")"); done
+          python3 - "$JOB" "$((END-START))" "${FILES[@]}" <<'PY'
+          import json, sys, pathlib
+          job, secs, files = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
+          log = pathlib.Path('render.log').read_text(encoding='utf-8', errors='replace')[-1500:] if pathlib.Path('render.log').exists() else ''
+          st = {"job": job, "status": "done" if files else "failed", "seconds": secs,
+                "files": [f"videoway/{job}/{f}" for f in files], "log": "" if files else log}
+          pathlib.Path(f"/tmp/pub/renders/{job}.json").write_text(json.dumps(st, ensure_ascii=False), encoding='utf-8')
+          print(json.dumps(st, ensure_ascii=False))
+          PY
+          git config user.name "hamsa-videoway-bot"
+          git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            if git ls-remote --exit-code --heads origin renders >/dev/null 2>&1; then
+              git fetch -q origin renders && git checkout -q -B renders origin/renders
+            else
+              git checkout -q --orphan renders && git rm -rq --cached . && git clean -fdq -e /tmp
+            fi
+            mkdir -p videoway && cp -r /tmp/pub/renders/. videoway/
+            git add videoway
+            git commit -q -m "videoway render: $JOB" || exit 0
+            if git push -q origin HEAD:renders; then exit 0; fi
+            sleep $((i*3))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: videoway-${{ env.JOB }}
+          path: |
+            vw/_out/*.mp4
+            render.log
+          retention-days: 14
