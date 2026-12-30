@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b159">
+<meta name="app-version" content="2026-12-30-b160">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b159', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b160', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -6305,7 +6305,14 @@ function scMishkat(c,t,total,st){
   /* b158: درجة خلفية الكلام من شفافة خالص لواضحة، لكل الإطارات */
   try{ var _tb=parseInt(localStorage.getItem('hmTextBg'),10); window.__hmTextBg=(_tb>=0&&_tb<=100)?_tb:50; }catch(e){ window.__hmTextBg=50; }
   function textBgA(base){ return Math.min(0.95,base*(window.__hmTextBg/50)); }
-  function textFrame(c,x,y,w,h,r,st,a){ c.save(); noShadow(c); c.globalAlpha=(a===undefined?1:a)*0.95; c.lineWidth=6; c.strokeStyle=frameCol()||(st&&st.gold)||GOLD; pillPath(c,x,y,w,h,r); c.stroke(); c.restore(); }
+  /* b160: اختيار إطار الكلام تشغيل/إيقاف لكل الإطارات، وبيتحفظ */
+  /* b160: كل إطار له اختيار لوحده، ودرجة خلفية التوقيع لوحدها (الأصلية كاملة وتتقلل بس) */
+  window.__hmFrames={hook:true,verse:true,rec:true,sign:true,end:true};
+  try{ var _fr=JSON.parse(localStorage.getItem('hmFrames')||'null'); if(_fr) for(var _k in window.__hmFrames) if(_fr[_k]===false) window.__hmFrames[_k]=false;
+    else if(localStorage.getItem('hmTextFrame')==='0') for(var _k2 in window.__hmFrames) window.__hmFrames[_k2]=false; }catch(e){}
+  try{ window.__hmSignBg=Math.max(0,Math.min(100,+localStorage.getItem('hmSignBg')||100)); if(localStorage.getItem('hmSignBg')===null) window.__hmSignBg=100; }catch(e){ window.__hmSignBg=100; }
+  function frameOn(k){ return !window.__hmFrames||window.__hmFrames[k]!==false; }
+  function textFrame(c,x,y,w,h,r,st,a){ if(!frameOn('verse')) return; c.save(); noShadow(c); c.globalAlpha=(a===undefined?1:a)*0.95; c.lineWidth=6; c.strokeStyle=frameCol()||(st&&st.gold)||GOLD; pillPath(c,x,y,w,h,r); c.stroke(); c.restore(); }
   function lineBox(x,m,r,w,col){ x.lineWidth=w; x.strokeStyle=col; pillPath(x,m,m,W-m*2,H-m*2,r); x.stroke(); }
   function goldBox(x,m,r,w){ x.save(); x.shadowColor='rgba(40,25,5,.35)'; x.shadowBlur=8; lineBox(x,m,r,w,frameCol()||GOLD); x.restore(); lineBox(x,m-w*0.12,r,Math.max(1.5,w*0.22),'#FBE7B2'); }
   function corners(x,fn){ [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(function(q,i){ x.save(); x.translate(q[0],q[1]); x.scale(q[2],q[3]); fn(i); x.restore(); }); }
@@ -8702,7 +8709,7 @@ function scMishkat(c,t,total,st){
       c.lineTo(bx+br,by+bhh); c.quadraticCurveTo(bx,by+bhh,bx,by+bhh-br);
       c.lineTo(bx,by+br); c.quadraticCurveTo(bx,by,bx+br,by);
       c.closePath(); c.fill();
-      c.lineWidth=6; c.strokeStyle=frameCol()||st.gold; c.stroke(); /* b158: إطار الكلام */
+      if(frameOn('verse')){ c.lineWidth=6; c.strokeStyle=frameCol()||st.gold; c.stroke(); } /* b160 */
       c.fillStyle='#FFFFFF';
       font(c,f3.size,'600',LINE_FONT);
       for(var q3=0;q3<f3.lines.length;q3++){ c.fillText(f3.lines[q3],CX,cy3-bh3/2+lh3/2+lh3*q3); }
@@ -8735,7 +8742,7 @@ function scMishkat(c,t,total,st){
     c.lineTo(rx+rr,boxBottom); c.quadraticCurveTo(rx,boxBottom,rx,boxBottom-rr);
     c.lineTo(rx,boxTop+rr); c.quadraticCurveTo(rx,boxTop,rx+rr,boxTop);
     c.closePath(); c.fill();
-    c.lineWidth=6; c.strokeStyle=frameCol()||st.gold; c.stroke(); /* b158: إطار الكلام */
+    if(frameOn('verse')){ c.lineWidth=6; c.strokeStyle=frameCol()||st.gold; c.stroke(); } /* b160 */
     c.fillStyle='#FFFCF4';
     if(!window.__lowfx){ c.shadowColor='rgba(0,0,0,.40)'; c.shadowBlur=W*0.006; c.shadowOffsetY=W*0.0015; }
     font(c,size,'700',LINE_FONT);
@@ -8833,11 +8840,10 @@ function scMishkat(c,t,total,st){
     var y=H*(0.170+0.29*coverK), s=(1+0.42*coverK)*(0.965+0.035*easeOut(cl(t/0.5))), lite=lightInk(st);
     c.save(); c.translate(CX,y); c.scale(s,s); c.globalAlpha=1; noShadow(c);
     /* b128: العنوان بالخلفية والإطار، أو من غير هم خالص عشان القالب يبان */
-    var plain=!!window.__hmTitlePlain, glow=lite?'rgba('+tone(st).dm+',':'rgba('+tone(st).m+','; /* b156: خلفية شفافة ملوّنة */
-    /* b158: إطار العنوان دايمًا، وخلفية بدرجة الشفافية المختارة */
+    var plain=!!window.__hmTitlePlain, glow=lite?'rgba('+tone(st).d+',':'rgba('+tone(st).l+','; /* b160: خلفية العنوان الأصلية الحلوة */
     pillPath(c,-bw/2,-bh/2,bw,bh,40);
-    c.fillStyle=glow+textBgA(lite?0.60:0.54)+')'; c.fill();
-    c.lineWidth=3.5; c.strokeStyle=window.__hmFrameColor||st.gold; c.globalAlpha=0.92; c.stroke(); c.globalAlpha=1;
+    if(!plain){ c.fillStyle=glow+(lite?'.76)':'.92)'); c.fill(); }
+    if(frameOn('hook')){ c.lineWidth=3.5; c.strokeStyle=window.__hmFrameColor||st.gold; c.globalAlpha=0.92; c.stroke(); c.globalAlpha=1; } /* b160 */
     c.fillStyle=lite?'#FFFDF6':st.ink; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; font(c,f.size,'700',LINE_FONT);
     /* b130: الكلام والشكل اللي جنبه متوسطنين مع بعض في نص الشاشة */
     for(var i=0;i<f.lines.length;i++){ var tx=ox+inkOf(f.lines[i],f.size,'700',LINE_FONT,'middle').x, ty=(i-(n-1)/2)*lh+dy;
@@ -8850,13 +8856,14 @@ function scMishkat(c,t,total,st){
     if(sh0==='two'&&coverK<=0.01) strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.gold,0,cl(((Math.max(0,t)%7)-0.15)/1.3));
     c.restore();
   }
-  function drawPillText(c,st,text,y,size,a,strong,ltr,fam,plain){
+  function drawPillText(c,st,text,y,size,a,strong,ltr,fam,plain,kind){
     fam=fam||LINE_FONT; c.save(); noShadow(c); c.globalAlpha=a; font(c,size,'700',fam); c.textAlign='center'; c.textBaseline='middle'; c.direction=ltr?'ltr':'rtl';
     var w=c.measureText(text).width; while(w>W*0.78&&size>24){ size-=2; font(c,size,'700',fam); w=c.measureText(text).width; }
-    var lite=lightInk(st), glow=lite?'rgba('+tone(st).dm+',':'rgba('+tone(st).m+','; /* b156 */
+    var lite=lightInk(st), glow=lite?'rgba('+tone(st).d+',':'rgba('+tone(st).l+','; /* b160: الخلفية الأصلية من ألوان القالب الحالي */
     pillPath(c,CX-w/2-36,y-size*0.98,w+72,size*1.96,size);
-    c.fillStyle=strong?st.gold:glow+textBgA(lite?0.54:0.52)+')'; c.fill();
-    c.lineWidth=5; c.strokeStyle=frameCol()||st.gold; c.globalAlpha=a*0.92; c.stroke(); c.globalAlpha=a; /* b158 */
+    if(strong||!plain){ var _ba=(lite?0.58:0.80)*(kind==='sign'?(window.__hmSignBg===undefined?100:window.__hmSignBg)/100:1);
+      c.fillStyle=strong?st.gold:glow+_ba+')'; c.fill(); }
+    if(frameOn(kind||'sign')){ c.lineWidth=5; c.strokeStyle=frameCol()||st.gold; c.globalAlpha=a*0.92; c.stroke(); c.globalAlpha=a; } /* b160 */
     var gd=hex2rgb(st.gold), dk=(0.299*gd[0]+0.587*gd[1]+0.114*gd[2])/255<0.6;
     var k=inkOf(text,size,'700',fam,'middle'), tx=CX+k.x, ty=y+(k.u-k.d)/2;
     if(plain&&!strong){
@@ -8891,13 +8898,12 @@ function scMishkat(c,t,total,st){
     var name=String(window.__SIGNNAME===undefined?'همسة طمأنينة':window.__SIGNNAME).trim(), hand=String(window.__SIGN===undefined?'@hamsat.tamanina.ai':window.__SIGN).trim();
     var btn=mode==='both', cw=720, ch=(btn?600:470)-(name?0:110)-(hand?0:70), cy=H*0.5, sc=0.94+0.06*easeOut(cl(u/0.55));
     /* b143: خلفية التوقيع والمتابعة من ألوان القالب نفسه */
-    c.save(); noShadow(c); var wg=c.createLinearGradient(0,0,0,H); wg.addColorStop(0,rgbS(mixRgb(lite?dk:lt,gold,0.22),a*0.42)); wg.addColorStop(1,rgbS(mixRgb(lite?dk:lt,ink,0.18),a*0.55)); c.fillStyle=wg; c.fillRect(0,0,W,H); c.restore();
+    c.save(); noShadow(c); var wg=c.createLinearGradient(0,0,0,H); var _sk=(window.__hmSignBg===undefined?100:window.__hmSignBg)/100; wg.addColorStop(0,rgbS(mixRgb(lite?dk:lt,gold,0.22),a*0.42*_sk)); wg.addColorStop(1,rgbS(mixRgb(lite?dk:lt,ink,0.18),a*0.55*_sk)); c.fillStyle=wg; c.fillRect(0,0,W,H); c.restore();
     c.save(); noShadow(c); c.globalAlpha=a; c.translate(CX,cy+(1-a)*30); c.scale(sc,sc);
     var x0=-cw/2, y0=-ch/2;
     c.globalAlpha=a*0.10; c.fillStyle='#000'; pillPath(c,x0+6,y0+14,cw,ch,46); c.fill(); c.globalAlpha=a;
-    c.fillStyle=rgbS(fill,lite?0.93:0.97); pillPath(c,x0,y0,cw,ch,46); c.fill();
-    c.strokeStyle=rgbS(ink,lite?0.55:0.78); c.lineWidth=5; pillPath(c,x0+22,y0+22,cw-44,ch-44,30); c.stroke();
-    c.strokeStyle=rgbS(ink,lite?0.32:0.45); c.lineWidth=2; pillPath(c,x0+36,y0+36,cw-72,ch-72,22); c.stroke();
+    c.fillStyle=rgbS(fill,Math.max(0.25,(lite?0.93:0.97)*_sk)); pillPath(c,x0,y0,cw,ch,46); c.fill(); /* b160 */
+    if(frameOn('end')){ c.strokeStyle=rgbS(ink,lite?0.55:0.78); c.lineWidth=5; pillPath(c,x0+22,y0+22,cw-44,ch-44,30); c.stroke(); c.strokeStyle=rgbS(ink,lite?0.32:0.45); c.lineWidth=2; pillPath(c,x0+36,y0+36,cw-72,ch-72,22); c.stroke(); } /* b160 */
     /* النجمة بتلف على مهلها */
     var y=y0+122, pr=1+0.035*Math.sin(u*2.4), lg=window.__LOGO_IMG, lw=lg&&(lg.naturalWidth||lg.width), lh=lg&&(lg.naturalHeight||lg.height);
     if(lw&&lh){
@@ -8945,8 +8951,8 @@ function scMishkat(c,t,total,st){
     var sign=String(window.__SIGN===undefined?'@hamsat.tamanina.ai':window.__SIGN).trim(), rec=String(window.__RECITER||'').trim(), ca=tl?endCardA(t,tl):0, b=cl(1-ca*3)*(1-hmCoverK(t));
     if(b>0.01){
       var sp=!!window.__hmSignPlain;
-      if(rec) drawPillText(c,st,rec,sign?yS-86:yS,42,b,false,!/[\u0600-\u06FF]/.test(rec),/Ruqaa|Kufi/.test(LINE_FONT)?'Cairo, sans-serif':LINE_FONT,!!window.__hmRecPlain);
-      if(sign) drawPillText(c,st,sign,yS,38,b,false,!/[\u0600-\u06FF]/.test(sign),null,sp);
+      if(rec) drawPillText(c,st,rec,sign?yS-86:yS,42,b,false,!/[\u0600-\u06FF]/.test(rec),/Ruqaa|Kufi/.test(LINE_FONT)?'Cairo, sans-serif':LINE_FONT,!!window.__hmRecPlain,'rec');
+      if(sign) drawPillText(c,st,sign,yS,38,b,false,!/[\u0600-\u06FF]/.test(sign),null,sp,'sign');
     }
     if(tl) drawEndCard(c,st,t,tl);
   }
@@ -12738,43 +12744,48 @@ body.hm-simple #rlAiBox div[style*="grid-template-columns:1fr 1fr"]{grid-templat
     });
     cues=cues.filter(function(q){return q.text}); cues.sort(function(a,b){return a.t0-b.t0});
     /* الترجمة من المصدر، ولو الآية متقالة كاملة بس */
-    var want={}; cues.forEach(function(q){ if(q.q&&q.full&&!q.twin) want[q.s+':'+q.n]=[q.s,q.n]; });
-    var keys=Object.keys(want).slice(0,40), got={};
-    if(opt.tr!==false) await Promise.all(keys.map(function(k){ return translation(want[k][0],want[k][1]).then(function(t){got[k]=t}); }));
-    cues.forEach(function(q){ if(q.q){ var t=got[q.s+':'+q.n]; if(q.full&&t) q.tr=trPart(t,q.f0,q.f1); } });
+    /* b160: كل الآيات لآخر الريل، دفعات صغيرة، والآية الجزئية تاخد جزء ترجمتها المقابل */
+    var want={}; cues.forEach(function(q){ if(q.q&&!q.twin) want[q.s+':'+q.n]=[q.s,q.n]; });
+    var keys=Object.keys(want), got={};
+    if(opt.tr!==false) for(var ki=0;ki<keys.length;ki+=8) await Promise.all(keys.slice(ki,ki+8).map(function(k){ return translation(want[k][0],want[k][1]).then(function(t){got[k]=t}); }));
+    cues.forEach(function(q){ if(q.q){ var t=got[q.s+':'+q.n]; if(t) q.tr=trPart(t,q.f0,q.f1); } });
     if(had){
       var raw=had.B.words, all=had.raw, qm=all.indexOf('"'), mS=qm>=0?all.slice(0,qm).split(/\s+/).map(skel).filter(Boolean).length:0, mN=raw.length-mS, used={};
       cues.forEach(function(q){ if(q.h) for(var w=q.w0;w<q.w1;w++) if(w>=mS) used[w]=1; });
-      res.hadith={book:had.slug,n:had.n};
-      if(opt.tr!==false&&mN>0&&Object.keys(used).length/mN>=0.6){
+      res.hadith={book:had.slug,n:had.n,mS:mS,mN:mN}; /* b160 */
+      if(opt.tr!==false&&mN>0){ /* b160: حتى الجزء القصير ياخد ترجمته المقابلة */
         try{ var ej=await firstOf(HAPI.map(function(b){return b+'eng-'+had.slug+'/'+had.n+'.min.json'}),12000), et=String(ej.hadiths[0].text||'').replace(/\s+/g,' ').trim();
           var mt=et.match(/"\s*([\s\S]{12,})$/); if(mt) et=mt[1]; et=et.replace(/["“”]/g,'').trim();
           cues.forEach(function(q){ if(q.h&&q.w1>mS) q.tr=trPart(et,Math.max(0,(q.w0-mS)/mN),(q.w1-mS)/mN); });
         }catch(e){ res.notes.push('tr-missing'); }
-      } else res.notes.push('hadith-part');
+      }
     }
     if(cues.some(function(q){return q.q&&!q.basmala})) res.kind=mostly?'quran':'mixed'; else if(had) res.kind='hadith';
     if(cues.some(function(q){return q.twin&&!q.basmala})) res.notes.push('twin');
-    if(cues.some(function(q){return q.q&&q.full&&!q.tr&&!q.twin})) res.notes.push('tr-missing');
+    if(cues.some(function(q){return q.q&&!q.tr&&!q.twin})) res.notes.push('tr-missing');
     /* اسم السورة العام للوصف */
     var by={}, ord=[]; cues.forEach(function(q){ if(q.q&&q.label){ if(!by[q.s]){by[q.s]=[q.n,q.n];ord.push(q.s)} by[q.s][0]=Math.min(by[q.s][0],q.n); by[q.s][1]=Math.max(by[q.s][1],q.n); } });
     res.label=ord.map(function(s){var r=by[s];return 'سورة '+SURAH[s-1]+' — '+(r[0]===r[1]?'الآية '+ar(r[0]):'الآيات '+ar(r[0])+'–'+ar(r[1]))}).join(' ، ')||(had?had.label:'');
     res.filled=fills.length; res.holes=mostly?holes:[];
-    res.cues=cues.map(function(q){ return {t0:q.t0,t1:q.t1,text:q.text,label:q.label||'',tr:q.tr||'',q:q.q?1:0,h:q.h?1:0}; });
+    res.cues=cues.map(function(q){ return {t0:q.t0,t1:q.t1,text:q.text,label:q.label||'',tr:q.tr||'',q:q.q?1:0,h:q.h?1:0,s:q.s||0,n:q.n||0,full:q.full?1:0,f0:q.f0,f1:q.f1,twin:q.twin?1:0,basmala:q.basmala?1:0,w0:q.w0,w1:q.w1}; }); /* b160 */
     return res;
   }
   function segsHasFatiha(hits,B){ return hits.some(function(h){ if(!h) return false; for(var w=h.w[0];w<h.w[1];w++){ var v=B.items[B.words[w].a]; if(v.s===1&&v.n>1) return true; } return false; }); }
   /* b118: آيات معروفة من الأول (سورة ورقم وتوقيت): النص والترجمة من المصدر على طول، من غير تفريغ */
   async function exact(list){
     var B=await quran(), at={}, cues=[], got={}, notes=[]; B.items.forEach(function(v,i){ at[v.s+':'+v.n]=i; });
-    await Promise.all(list.map(function(q){ return translation(q.s,q.n).then(function(t){ got[q.s+':'+q.n]=t; }); }));
+    for(var ei=0;ei<list.length;ei+=8) await Promise.all(list.slice(ei,ei+8).map(function(q){ return translation(q.s,q.n).then(function(t){ got[q.s+':'+q.n]=t; }); })); /* b160 */
     list.forEach(function(q){ var i=at[q.s+':'+q.n]; if(i===undefined) throw new Error('no verse'); var n0=B.first[i], n1=B.last[i], t=got[q.s+':'+q.n];
-      cuesFrom(B,q,n0,n1,8).forEach(function(c){ cues.push({t0:c.t0,t1:c.t1,text:c.text,label:'سورة '+SURAH[q.s-1]+' — الآية '+ar(q.n),tr:t?trPart(t,(c.w0-n0)/(n1-n0),(c.w1-n0)/(n1-n0)):'',q:1,h:0}); }); if(!t&&notes.indexOf('tr-missing')<0) notes.push('tr-missing'); });
+      cuesFrom(B,q,n0,n1,8).forEach(function(c){ cues.push({t0:c.t0,t1:c.t1,text:c.text,label:'سورة '+SURAH[q.s-1]+' — الآية '+ar(q.n),tr:t?trPart(t,(c.w0-n0)/(n1-n0),(c.w1-n0)/(n1-n0)):'',q:1,h:0,s:q.s,n:q.n,full:1,f0:(c.w0-n0)/(n1-n0),f1:(c.w1-n0)/(n1-n0)}); /* b160 */ }); if(!t&&notes.indexOf('tr-missing')<0) notes.push('tr-missing'); });
     var a=list[0], z=list[list.length-1];
     return {kind:'quran',label:'سورة '+SURAH[a.s-1]+' — '+(a.n===z.n?'الآية '+ar(a.n):'الآيات '+ar(a.n)+'–'+ar(z.n)),cues:cues,notes:notes,source:true};
   }
   async function verseText(s,a,b){ var B=await quran(); return B.items.filter(function(v){return v.s===s&&v.n>=a&&v.n<=b}).map(function(v){ return B.words.slice(B.first[B.items.indexOf(v)],B.last[B.items.indexOf(v)]).map(function(w){return w.t}).join(' ')+' ﴿'+ar(v.n)+'﴾'; }).join(' '); }
-  window.HamsaSource={exact:exact,verseText:verseText,match:match,quran:quran,SURAH:SURAH,getJSON:getJSON,firstOf:firstOf,QAPI:QAPI,splitPlain:splitPlain};
+  async function hadithTranslation(book,n){
+    var ej=await firstOf(HAPI.map(function(b){return b+'eng-'+book+'/'+n+'.min.json'}),12000), et=String(ej.hadiths[0].text||'').replace(/\s+/g,' ').trim();
+    var mt=et.match(/"\s*([\s\S]{12,})$/); if(mt) et=mt[1]; return et.replace(/["“”]/g,'').trim();
+  }
+  window.HamsaSource={exact:exact,verseText:verseText,match:match,quran:quran,SURAH:SURAH,getJSON:getJSON,firstOf:firstOf,QAPI:QAPI,splitPlain:splitPlain,translation:translation,trPart:trPart,hadithTranslation:hadithTranslation}; /* b160 */
 })();
 </script>
 
@@ -12987,6 +12998,23 @@ details:not([open])>*:not(summary){display:none!important}
   var bR=document.createElement('button'); bR.type='button'; bR.id='hmRecBoxTog'; tog.appendChild(bR);
   try{ window.__hmRecPlain=localStorage.getItem('hmRecPlain')==='1'; }catch(e){}
   bR.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmRecPlain=!window.__hmRecPlain; try{ localStorage.setItem('hmRecPlain',window.__hmRecPlain?'1':'0'); }catch(e){} paintTogs(); redraw(true); };
+  /* b160: إطار الكلام جنب اختيار إطار/خلفية القارئ اللي فوق، بنفس الشكل */
+  /* b160: كل إطار بزرار لوحده، مع اختيار القارئ اللي فوق وبنفس الشكل */
+  var frameBtns={};
+  [['hook','إطار العنوان'],['verse','إطار الكلام'],['rec','إطار القارئ'],['sign','إطار التوقيع'],['end','إطار بطاقة النهاية']].forEach(function(pr){
+    var b=document.createElement('button'); b.type='button'; b.id='hmFrame-'+pr[0]; b.setAttribute('data-label',pr[1]); tog.appendChild(b); frameBtns[pr[0]]=b;
+    b.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmFrames[pr[0]]=window.__hmFrames[pr[0]]===false;
+      try{ localStorage.setItem('hmFrames',JSON.stringify(window.__hmFrames)); }catch(e){} paintTogs(); redraw(true); };
+  });
+  /* b160: درجة خلفية التوقيع: الأصلية كاملة، والشريط يقللها بس */
+  var sbRow=document.createElement('div'); sbRow.className='hm-s-opt'; sbRow.id='hmSignBgRow';
+  sbRow.innerHTML='<label for="hmSignBgRange">درجة خلفية التوقيع</label>';
+  var sbR=document.createElement('input'); sbR.type='range'; sbR.id='hmSignBgRange'; sbR.min='0'; sbR.max='100'; sbR.step='5';
+  sbR.value=String(window.__hmSignBg===undefined?100:window.__hmSignBg); sbR.style.flex='1'; sbR.setAttribute('aria-label','درجة خلفية التوقيع');
+  var sbV=document.createElement('b'); sbV.id='hmSignBgVal'; sbV.textContent=sbR.value+'٪';
+  sbRow.appendChild(sbR); sbRow.appendChild(sbV); pick.appendChild(sbRow);
+  sbR.oninput=function(){ window.__hmSignBg=+sbR.value; sbV.textContent=sbR.value+'٪';
+    try{ localStorage.setItem('hmSignBg',sbR.value); }catch(e){} redraw(true); };
   var bS=document.createElement('button'); bS.type='button'; bS.id='hmSignBoxTog'; tog.appendChild(bS);
   try{ window.__hmSignPlain=localStorage.getItem('hmSignPlain')==='1'; }catch(e){}
   bS.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmSignPlain=!window.__hmSignPlain; try{ localStorage.setItem('hmSignPlain',window.__hmSignPlain?'1':'0'); }catch(e){} paintTogs(); redraw(true); };
@@ -13119,29 +13147,62 @@ details:not([open])>*:not(summary){display:none!important}
     bT.textContent=tt?'شيلي العنوان':'رجّعي العنوان'; bT.setAttribute('aria-pressed',tt?'true':'false'); bT.classList.toggle('on',tt);
     var pl=!!window.__hmTitlePlain; bB.hidden=!tt; bB.textContent=pl?'رجّعي خلفية العنوان':'العنوان من غير خلفية'; bB.setAttribute('aria-pressed',pl?'true':'false'); bB.classList.toggle('on',pl);
     var rpl=!!window.__hmRecPlain; bR.textContent=rpl?'رجّعي خلفية اسم القارئ':'اسم القارئ من غير خلفية'; bR.setAttribute('aria-pressed',rpl?'true':'false'); bR.classList.toggle('on',rpl);
+    for(var fk in frameBtns){ var fb=frameBtns[fk], fon=window.__hmFrames[fk]!==false;
+      fb.textContent=(fon?'شيلي ':'رجّعي ')+fb.getAttribute('data-label'); fb.setAttribute('aria-pressed',fon?'true':'false'); fb.classList.toggle('on',fon); }
     var spl=!!window.__hmSignPlain; bS.textContent=spl?'رجّعي خلفية التوقيع':'التوقيع من غير خلفية'; bS.setAttribute('aria-pressed',spl?'true':'false'); bS.classList.toggle('on',spl);
     shp.hidden=!tt; if(shp.previousSibling) shp.previousSibling.hidden=!tt; var sk=window.__hmShape===undefined?'open':window.__hmShape; Array.prototype.forEach.call(shp.children,function(b){ var y=b.getAttribute('data-k')===sk; b.classList.toggle('on',y); b.setAttribute('aria-pressed',y?'true':'false'); });
     bTr.textContent=!on?'شغّلي الترجمة':trBusy?'بيترجم…':trBad?'الترجمة ما وصلتش، جرّبي تاني':'الترجمة شغالة ✓'; bTr.setAttribute('aria-pressed',on?'true':'false'); bTr.classList.toggle('on',on&&!trBad); paintCut();
   }
   bT.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmNoTitle=!window.__hmNoTitle; paintTogs(); redraw(true); };
-  bTr.onclick=function(){ var e=$('rl-tr'); if(!e||window.__RL_EXPORTING) return; if(e.checked&&trBad&&!trBusy){ window.__hmTranslate(); return; } e.checked=!e.checked; try{localStorage.setItem('hmTr115',e.checked?'1':'0')}catch(x){} e.dispatchEvent(new Event('change',{bubbles:true})); };
+  bTr.onclick=function(){ var e=$('rl-tr'); if(!e||window.__RL_EXPORTING) return; if(e.checked&&!trBusy&&(trBad||hmTrMissing(window.__HMR,$('rl-subs').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)).length)){ window.__hmTranslate(); return; } /* b160 */ e.checked=!e.checked; try{localStorage.setItem('hmTr115',e.checked?'1':'0')}catch(x){} e.dispatchEvent(new Event('change',{bubbles:true})); };
   /* ترجمة الكلام العادي بس. القرآن والحديث ترجمتهم بتيجي من المصدر، وما بيدخلوش هنا أبدًا */
   /* b159: كل سطر بيتحفظ لوحده على الجهاز، فالمعاينة ونفس الريل ما يسحبوش
      رصيد تاني. والريل الطويل بيترجم حتت ورا بعض لحد آخره من غير حد ١٢٠ سطر.
      الأساسي زي ما هو، ولو وقف: Pollinations المجاني من غير مفتاح، وبعده
      MyMemory المجاني سطر سطر. مفيش أي مفتاح سري في الكود. */
+  /* b160: إكمال أي ترجمة ناقصة محفوظة (آية/حديث/كلام) لآخر الريل من غير قص،
+     والسطور اللي رجعت فاضية بتتعاد من مصدر تاني بدل ما تفضل ناقصة. */
+  function hmTrMissing(R,L){
+    if(!R||!R.cues) return [];
+    return R.cues.filter(function(q,i){ return !q.tr&&!q.twin&&((q.q&&(q.s||q.label))||q.h||(!q.q&&!q.h&&L&&L[i])); });
+  }
   window.__hmTranslate=function(){
     var R=window.__HMR, tok=window.__hmTok; trBad=false;
     if(!R||R.hidden||!$('rl-tr').checked){ paintTogs(); return Promise.resolve(); }
     var L=$('rl-subs').value.split('\n').map(function(x){return x.trim()}).filter(Boolean), same=L.length===R.cues.length;
     if(same) R.cues.forEach(function(q,i){ if(!q.q&&!q.h&&q.trOf&&q.trOf!==L[i]){ q.tr=''; q.trOf=''; q.noTr=0; } });
-    trBad=R.notes.indexOf('tr-missing')>=0;
-    var C=(R.kind==='quran'||!same)?[]:R.cues.map(function(q,i){return {q:q,t:L[i]}}).filter(function(x){return !x.q.q&&!x.q.h&&!x.q.tr&&x.t});
-    if(!C.length){ paintTogs(); return Promise.resolve(); }
+    /* نتيجة قديمة محفوظة من غير بيانات الآية: نرجّع السورة والآية من الاسم المكتوب */
+    (function(){
+      var S=(window.HamsaSource||{}).SURAH||[], ar2en=function(x){ return String(x).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}); };
+      R.cues.forEach(function(q){
+        if(q.q&&!(q.s&&q.n)&&q.label){ var m=String(q.label).match(/سورة\s+(.+?)\s+—\s+الآية\s+([0-9٠-٩]+)/);
+          if(m){ var si=S.indexOf(m[1].trim()); if(si>=0){ q.s=si+1; q.n=+ar2en(m[2]); } } }
+      });
+      for(var i=0;i<R.cues.length;){
+        var q=R.cues[i]; if(!q.q||!q.s||!q.n||q.f0!==undefined){ i++; continue; }
+        var j=i; while(j<R.cues.length&&R.cues[j].q&&R.cues[j].s===q.s&&R.cues[j].n===q.n&&R.cues[j].f0===undefined) j++;
+        var tot=0,k; for(k=i;k<j;k++) tot+=Math.max(1,String(R.cues[k].text||'').length);
+        var at=0; for(k=i;k<j;k++){ var len=Math.max(1,String(R.cues[k].text||'').length); R.cues[k].f0=at/tot; at+=len; R.cues[k].f1=at/tot; }
+        i=j;
+      }
+    })();
+    var Q=R.cues.filter(function(q){ return q.q&&!q.tr&&!q.twin&&q.s&&q.n; });
+    var H=R.cues.filter(function(q){ return q.h&&!q.tr; });
+    var C=(!same)?[]:R.cues.map(function(q,i){return {q:q,t:L[i]}}).filter(function(x){return !x.q.q&&!x.q.h&&!x.q.tr&&x.t});
     /* المحفوظ على الجهاز يرجع فورًا من غير أي طلب */
-    var saved=window.__hmTrCache.getMany(C.map(function(x){return 's:'+x.t}));
-    C=C.filter(function(x){ var v=saved['s:'+x.t]; if(v){ x.q.tr=v; x.q.trOf=x.t; x.q.noTr=0; return false; } return true; });
-    if(!C.length){ paintTogs(); redraw(true); return Promise.resolve(); }
+    if(C.length&&window.__hmTrCache){
+      var saved=window.__hmTrCache.getMany(C.map(function(x){return 's:'+x.t}));
+      C=C.filter(function(x){ var v=saved['s:'+x.t]; if(v){ x.q.tr=v; x.q.trOf=x.t; x.q.noTr=0; return false; } return true; });
+    }
+    function finishBad(){
+      var miss=hmTrMissing(R,same?L:null);
+      trBad=miss.length>0;
+      R.notes=(R.notes||[]).filter(function(n){ return n!=='tr-missing'; });
+      if(trBad) R.notes.push('tr-missing');
+      if(!trBad&&window.__hmTrCut===R) window.__hmTrCut=null;
+      paintTogs(); redraw(true);
+    }
+    if(!C.length&&!Q.length&&!H.length){ finishBad(); return Promise.resolve(); }
     var id=++trBusy; paintTogs();
     var SYS='You translate Arabic reel subtitles into natural, simple English. You get numbered consecutive lines of one talk. Return the same number of lines in the same order, each a short faithful translation of that line only. Do not add, explain or summarise.\nIf a line is, or is part of, a Quran verse or a hadith, do NOT translate it: return an empty string for it.\nReply with JSON only: {"lines":["...","..."]}';
     function parseLines(x,n){ x=String(x||''); var o=JSON.parse(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1)).lines;
@@ -13175,25 +13236,55 @@ details:not([open])>*:not(summary){display:none!important}
       }
       return out;
     }
+    function cleanLine(v){ return String(v||'').replace(/^\s*\d+\)\s*/,'').replace(/\s+/g,' ').trim(); }
+    function goodLine(v){ v=cleanLine(v); return v&&!/[؀-ۿ]/.test(v)?v:''; }
+    async function speechChunk(P){
+      var sources=[viaMain,viaPoll,viaMyMemory], got={}, left=P.slice();
+      for(var si=0;si<sources.length&&left.length&&!stale(tok);si++){
+        var out=null; try{ out=await sources[si](left); }catch(e){}
+        if(!out) continue;
+        var next=[];
+        left.forEach(function(x,i){ var v=goodLine(out[i]); if(v) got[x.t]=v; else next.push(x); });
+        left=next;
+      }
+      /* إعادة أخيرة للسطور الفاضية بس، واحدة واحدة من الاحتياطي */
+      for(var li=0;li<left.length&&!stale(tok);li++){
+        var one=[left[li]], out2=null;
+        try{ out2=await viaPoll(one); }catch(e){}
+        if(!out2||!goodLine(out2[0])){ try{ out2=await viaMyMemory(one); }catch(e){} }
+        if(out2&&goodLine(out2[0])) got[left[li].t]=goodLine(out2[0]);
+      }
+      var keep={};
+      P.forEach(function(x){ var v=got[x.t];
+        if(v){ keep['s:'+x.t]=v; if(!stale(tok)&&window.__HMR===R){ x.q.tr=v; x.q.trOf=x.t; x.q.noTr=0; } }
+        else if(!stale(tok)&&window.__HMR===R) x.q.noTr=1; });
+      if(window.__hmTrCache) window.__hmTrCache.setMany(keep);
+      if(!stale(tok)&&window.__HMR===R) redraw(true);
+    }
     trJob=(async function(){
-      var bad=false, chunks=[], cur=[], chars=0;
+      /* آيات ناقصة: ترجمة قرآنية جاهزة من المصدر، دفعات صغيرة لآخر الريل */
+      if(Q.length&&window.HamsaSource&&window.HamsaSource.translation){
+        var want={}; Q.forEach(function(q){ want[q.s+':'+q.n]=[q.s,q.n]; });
+        var keys=Object.keys(want), gotQ={};
+        for(var ki=0;ki<keys.length&&!stale(tok);ki+=8)
+          await Promise.all(keys.slice(ki,ki+8).map(function(k){ return window.HamsaSource.translation(want[k][0],want[k][1]).then(function(t){gotQ[k]=t}).catch(function(){}); }));
+        if(!stale(tok)&&window.__HMR===R){ Q.forEach(function(q){ var t=gotQ[q.s+':'+q.n]; if(t) q.tr=window.HamsaSource.trPart(t,q.f0===undefined?0:q.f0,q.f1===undefined?1:q.f1); }); redraw(true); }
+      }
+      if(H.length&&R.hadith&&window.HamsaSource&&window.HamsaSource.hadithTranslation&&!stale(tok)){
+        try{
+          var et=await window.HamsaSource.hadithTranslation(R.hadith.book,R.hadith.n);
+          if(et&&!stale(tok)&&window.__HMR===R){
+            var mS=R.hadith.mS||0, mN=R.hadith.mN||0;
+            H.forEach(function(q){ q.tr=(mN>0&&q.w0!==undefined)?window.HamsaSource.trPart(et,Math.max(0,(q.w0-mS)/mN),(q.w1-mS)/mN):et; });
+            redraw(true);
+          }
+        }catch(e){}
+      }
+      var chunks=[], cur=[], chars=0;
       C.forEach(function(x){ if(cur.length&&(cur.length>=24||chars+x.t.length>3500)){ chunks.push(cur); cur=[]; chars=0; } cur.push(x); chars+=x.t.length+8; });
       if(cur.length) chunks.push(cur);
-      for(var ci=0;ci<chunks.length&&!stale(tok);ci++){
-        var P=chunks[ci], out=null;
-        try{ out=await viaMain(P); }catch(e){}
-        if(!out&&!stale(tok)){ try{ out=await viaPoll(P); }catch(e){} }
-        if(!out&&!stale(tok)){ try{ out=await viaMyMemory(P); }catch(e){} }
-        if(!out){ bad=true; continue; }
-        var keep={};
-        P.forEach(function(x,i){ var v=String(out[i]||'').replace(/^\s*\d+\)\s*/,'').replace(/\s+/g,' ').trim();
-          if(v&&!/[\u0600-\u06FF]/.test(v)){ keep['s:'+x.t]=v;
-            if(!stale(tok)&&window.__HMR===R){ x.q.tr=v; x.q.trOf=x.t; x.q.noTr=0; } }
-          else if(!stale(tok)&&window.__HMR===R) x.q.noTr=1; });
-        window.__hmTrCache.setMany(keep);
-        if(!stale(tok)&&window.__HMR===R) redraw(true);
-      }
-      if(stale(tok)) return; if(id===trBusy) trBusy=0; trBad=bad; paintTogs(); redraw(true);
+      for(var ci=0;ci<chunks.length&&!stale(tok);ci++) await speechChunk(chunks[ci]);
+      if(stale(tok)) return; if(id===trBusy) trBusy=0; finishBad();
     })();
     return trJob;
   };
