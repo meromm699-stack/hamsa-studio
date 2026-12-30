@@ -6316,7 +6316,8 @@ function scMishkat(c,t,total,st){
   function textBgA(base){ return Math.min(0.95,base*(window.__hmTextBg/50)); }
   /* b160: اختيار إطار الكلام تشغيل/إيقاف لكل الإطارات، وبيتحفظ */
   /* b162: كل إطار له اختيار لوحده، ودرجة الخلفية للعنوان والتوقيع واسم القارئ معًا (الأصلية كاملة 100٪ وتتقلل بس)، وخلفية الكلام/الآية ما تتغيرش بيها */
-  window.__hmFrames={hook:true,verse:true,rec:true,sign:true,end:true};
+  /* b166: الوضع الأصلي عند كل فتح من غير إطارات كلها، ولو عاوزاهم تحطهم من خانة «الإطار» */
+  window.__hmFrames={hook:false,verse:false,rec:false,sign:false,end:false};
   try{ var _fr=JSON.parse(localStorage.getItem('hmFrames')||'null'); if(_fr) for(var _k in window.__hmFrames) if(_fr[_k]===false) window.__hmFrames[_k]=false;
     else if(localStorage.getItem('hmTextFrame')==='0') for(var _k2 in window.__hmFrames) window.__hmFrames[_k2]=false; }catch(e){}
   try{ window.__hmSignBg=Math.max(0,Math.min(100,+localStorage.getItem('hmSignBg')||100)); if(localStorage.getItem('hmSignBg')===null) window.__hmSignBg=100; }catch(e){ window.__hmSignBg=100; }
@@ -8835,7 +8836,7 @@ function scMishkat(c,t,total,st){
     var L=window.__hmStk||[]; if(!L.length) return;
     c.save(); noShadow(c); c.globalAlpha=1;
     L.forEach(function(q,i){ var o=shapePose(q.k,t,i*0.37), R=W*q.s, x=q.x*W+o.x*R, y=q.y*H+o.y*R, lw=Math.max(5,R*0.13), cyc=(Math.max(0,t)+i*0.5)%7, part=cl(cyc/1.3);
-      c.save(); c.globalAlpha=0.9*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw+5,lightInk(st)?'rgba(10,28,38,.30)':'rgba(255,253,247,.75)',o.r,part); c.globalAlpha=o.a*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw,window.__hmShapeColor||st.gold,o.r,part); c.restore();
+      c.save(); c.globalAlpha=0.9*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw+5,lightInk(st)?'rgba(10,28,38,.30)':'rgba(255,253,247,.75)',o.r,part); c.globalAlpha=o.a*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw,window.__hmShapeColor||st.heart,o.r,part) /* b166: نفس لون الشكل الأصلي طول الفيديو */; c.restore();
       if(i===window.__hmStkSel&&!window.__RL_EXPORTING){ c.save(); c.setLineDash([14,12]); c.lineWidth=5; c.strokeStyle='#204557'; pillPath(c,q.x*W-R*1.45,q.y*H-R*1.45,R*2.9,R*2.9,28); c.stroke(); c.restore(); } });
     c.restore();
   }
@@ -8861,8 +8862,8 @@ function scMishkat(c,t,total,st){
         c.strokeText(f.lines[i],tx,ty); c.restore(); noShadow(c); }
       c.fillText(f.lines[i],tx,ty); }
     if(coverK>0.01){ c.save(); c.globalAlpha=coverK; strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(6,sr*0.20),window.__hmShapeColor||st.heart,0,1); c.restore(); }
-    if(sh0&&sh0!=='two'&&coverK<0.99){ c.save(); c.globalAlpha=1-coverK; strokeShape(c,sh0,ox-f.w/2-ex+sr,0,sr*shapePose(sh0,t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.gold,sh0==='sun'||sh0==='flower'?shapePose(sh0,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3)); c.restore(); }
-    if(sh0==='two'&&coverK<=0.01) strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.gold,0,cl(((Math.max(0,t)%7)-0.15)/1.3));
+    if(sh0&&sh0!=='two'&&coverK<0.99){ c.save(); c.globalAlpha=1-coverK; strokeShape(c,sh0,ox-f.w/2-ex+sr,0,sr*shapePose(sh0,t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.heart,sh0==='sun'||sh0==='flower'?shapePose(sh0,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3)); c.restore(); }
+    if(sh0==='two'&&coverK<=0.01) strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.heart,0,cl(((Math.max(0,t)%7)-0.15)/1.3));
     c.restore();
   }
   function drawPillText(c,st,text,y,size,a,strong,ltr,fam,plain,kind){
