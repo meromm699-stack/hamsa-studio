@@ -222,7 +222,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b161">
+<meta name="app-version" content="2026-12-30-b162">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1013,7 +1013,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b161', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b162', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -6306,7 +6306,7 @@ function scMishkat(c,t,total,st){
   try{ var _tb=parseInt(localStorage.getItem('hmTextBg'),10); window.__hmTextBg=(_tb>=0&&_tb<=100)?_tb:50; }catch(e){ window.__hmTextBg=50; }
   function textBgA(base){ return Math.min(0.95,base*(window.__hmTextBg/50)); }
   /* b160: اختيار إطار الكلام تشغيل/إيقاف لكل الإطارات، وبيتحفظ */
-  /* b160: كل إطار له اختيار لوحده، ودرجة خلفية التوقيع لوحدها (الأصلية كاملة وتتقلل بس) */
+  /* b162: كل إطار له اختيار لوحده، ودرجة الخلفية للعنوان والتوقيع واسم القارئ معًا (الأصلية كاملة 100٪ وتتقلل بس)، وخلفية الكلام/الآية ما تتغيرش بيها */
   window.__hmFrames={hook:true,verse:true,rec:true,sign:true,end:true};
   try{ var _fr=JSON.parse(localStorage.getItem('hmFrames')||'null'); if(_fr) for(var _k in window.__hmFrames) if(_fr[_k]===false) window.__hmFrames[_k]=false;
     else if(localStorage.getItem('hmTextFrame')==='0') for(var _k2 in window.__hmFrames) window.__hmFrames[_k2]=false; }catch(e){}
@@ -8842,7 +8842,7 @@ function scMishkat(c,t,total,st){
     /* b128: العنوان بالخلفية والإطار، أو من غير هم خالص عشان القالب يبان */
     var plain=!!window.__hmTitlePlain, glow=lite?'rgba('+tone(st).d+',':'rgba('+tone(st).l+','; /* b160: خلفية العنوان الأصلية الحلوة */
     pillPath(c,-bw/2,-bh/2,bw,bh,40);
-    if(!plain){ c.fillStyle=glow+(lite?'.76)':'.92)'); c.fill(); }
+    if(!plain){ var _hk=(window.__hmSignBg===undefined?100:window.__hmSignBg)/100; c.fillStyle=glow+((lite?0.76:0.92)*_hk)+')'; c.fill(); } /* b162 */
     if(frameOn('hook')){ c.lineWidth=3.5; c.strokeStyle=window.__hmFrameColor||st.gold; c.globalAlpha=0.92; c.stroke(); c.globalAlpha=1; } /* b160 */
     c.fillStyle=lite?'#FFFDF6':st.ink; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; font(c,f.size,'700',LINE_FONT);
     /* b130: الكلام والشكل اللي جنبه متوسطنين مع بعض في نص الشاشة */
@@ -8861,7 +8861,7 @@ function scMishkat(c,t,total,st){
     var w=c.measureText(text).width; while(w>W*0.78&&size>24){ size-=2; font(c,size,'700',fam); w=c.measureText(text).width; }
     var lite=lightInk(st), glow=lite?'rgba('+tone(st).d+',':'rgba('+tone(st).l+','; /* b160: الخلفية الأصلية من ألوان القالب الحالي */
     pillPath(c,CX-w/2-36,y-size*0.98,w+72,size*1.96,size);
-    if(strong||!plain){ var _ba=(lite?0.58:0.80)*(kind==='sign'?(window.__hmSignBg===undefined?100:window.__hmSignBg)/100:1);
+    if(strong||!plain){ var _ba=(lite?0.58:0.80)*((kind==='sign'||kind==='rec')?(window.__hmSignBg===undefined?100:window.__hmSignBg)/100:1); /* b162 */
       c.fillStyle=strong?st.gold:glow+_ba+')'; c.fill(); }
     if(frameOn(kind||'sign')){ c.lineWidth=5; c.strokeStyle=frameCol()||st.gold; c.globalAlpha=a*0.92; c.stroke(); c.globalAlpha=a; } /* b160 */
     var gd=hex2rgb(st.gold), dk=(0.299*gd[0]+0.587*gd[1]+0.114*gd[2])/255<0.6;
@@ -8898,7 +8898,7 @@ function scMishkat(c,t,total,st){
     var name=String(window.__SIGNNAME===undefined?'همسة طمأنينة':window.__SIGNNAME).trim(), hand=String(window.__SIGN===undefined?'@hamsat.tamanina.ai':window.__SIGN).trim();
     var btn=mode==='both', cw=720, ch=(btn?600:470)-(name?0:110)-(hand?0:70), cy=H*0.5, sc=0.94+0.06*easeOut(cl(u/0.55));
     /* b143: خلفية التوقيع والمتابعة من ألوان القالب نفسه */
-    c.save(); noShadow(c); var wg=c.createLinearGradient(0,0,0,H); var _sk=(window.__hmSignBg===undefined?100:window.__hmSignBg)/100; wg.addColorStop(0,rgbS(mixRgb(lite?dk:lt,gold,0.22),a*0.42*_sk)); wg.addColorStop(1,rgbS(mixRgb(lite?dk:lt,ink,0.18),a*0.55*_sk)); c.fillStyle=wg; c.fillRect(0,0,W,H); c.restore();
+    c.save(); noShadow(c); var wg=c.createLinearGradient(0,0,0,H); var _sk=1; /* b162: بطاقة النهاية ما تتغيرش بشريط درجة الخلفية */ wg.addColorStop(0,rgbS(mixRgb(lite?dk:lt,gold,0.22),a*0.42*_sk)); wg.addColorStop(1,rgbS(mixRgb(lite?dk:lt,ink,0.18),a*0.55*_sk)); c.fillStyle=wg; c.fillRect(0,0,W,H); c.restore();
     c.save(); noShadow(c); c.globalAlpha=a; c.translate(CX,cy+(1-a)*30); c.scale(sc,sc);
     var x0=-cw/2, y0=-ch/2;
     c.globalAlpha=a*0.10; c.fillStyle='#000'; pillPath(c,x0+6,y0+14,cw,ch,46); c.fill(); c.globalAlpha=a;
@@ -13012,11 +13012,11 @@ details:not([open])>*:not(summary){display:none!important}
     b.onclick=function(){ if(window.__RL_EXPORTING) return; window.__hmFrames[pr[0]]=window.__hmFrames[pr[0]]===false;
       try{ localStorage.setItem('hmFrames',JSON.stringify(window.__hmFrames)); }catch(e){} paintTogs(); redraw(true); };
   });
-  /* b160: درجة خلفية التوقيع: الأصلية كاملة، والشريط يقللها بس */
+  /* b162: درجة الخلفية للعنوان والتوقيع واسم القارئ معًا: الأصلية كاملة، والشريط يقللها بس */
   var sbRow=document.createElement('div'); sbRow.className='hm-s-opt'; sbRow.id='hmSignBgRow';
-  sbRow.innerHTML='<label for="hmSignBgRange">درجة خلفية التوقيع</label>';
+  sbRow.innerHTML='<label for="hmSignBgRange">درجة الخلفية</label>';
   var sbR=document.createElement('input'); sbR.type='range'; sbR.id='hmSignBgRange'; sbR.min='0'; sbR.max='100'; sbR.step='5';
-  sbR.value=String(window.__hmSignBg===undefined?100:window.__hmSignBg); sbR.style.flex='1'; sbR.setAttribute('aria-label','درجة خلفية التوقيع');
+  sbR.value=String(window.__hmSignBg===undefined?100:window.__hmSignBg); sbR.style.flex='1'; sbR.setAttribute('aria-label','درجة الخلفية');
   var sbV=document.createElement('b'); sbV.id='hmSignBgVal'; sbV.textContent=sbR.value+'٪';
   sbRow.appendChild(sbR); sbRow.appendChild(sbV); pick.appendChild(sbRow);
   sbR.oninput=function(){ window.__hmSignBg=+sbR.value; sbV.textContent=sbR.value+'٪';
