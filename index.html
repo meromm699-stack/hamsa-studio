@@ -231,7 +231,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2026-12-30-b165">
+<meta name="app-version" content="2026-12-30-b167">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -1022,7 +1022,7 @@ body{
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw-atmt.js?v=20261230-b163', {scope:'./'}).then(function(reg){
+        navigator.serviceWorker.register('sw-atmt.js', {scope:'./'}).then(function(reg){
           reg.update && reg.update();
           setInterval(function(){ reg.update && reg.update(); }, 30*60*1000);
           reg.addEventListener('updatefound', function(){
@@ -1042,6 +1042,7 @@ body{
       function hmRecentReload(){ try{ return (Date.now()-(+(sessionStorage.getItem('atmt-rl')||0)))<6000; }catch(e){ return false; } }
       function hmNoteReload(){ try{ sessionStorage.setItem('atmt-rl', String(Date.now())); }catch(e){} }
       navigator.serviceWorker.addEventListener('controllerchange', function(){
+        try{ if(sessionStorage.getItem('atmt-updating')) return; }catch(e){}
         if (!hadController || reloading || hmRecentReload()) return;
         reloading=true; hmNoteReload(); location.reload();
       });
@@ -1089,6 +1090,7 @@ body{
       /* بعد ما الصفحة تتحدّث: شريط صغير يقول «اتحدّث» ويختفي لوحده */
       try{
         var just=sessionStorage.getItem(JUST);
+        if(sessionStorage.getItem('atmt-updating')===MY) sessionStorage.removeItem('atmt-updating');
         if(just){
           sessionStorage.removeItem(JUST);
           if(just===MY){ showBar('اتحدّث ✓ — النسخة '+MY); setTimeout(hideBar,5000); }
@@ -1114,21 +1116,31 @@ body{
         var now=Date.now();
         if(now-last<15000) return;
         checking=true; last=now;
-        fetch('version.json?ts='+now,{cache:'no-store'})
+        /* b167: مهلة قصيرة لفحص النسخة — الشبكة البطيئة ما تعلّقش التطبيق،
+           والفحص اللي يفشل بيعدّي بهدوء والتطبيق يفضل شغال بنسخته. */
+        var ctl=window.AbortController?new AbortController():null;
+        var timer=ctl?setTimeout(function(){ try{ctl.abort();}catch(e){} },4000):null;
+        var opts={cache:'no-store'}; if(ctl) opts.signal=ctl.signal;
+        fetch('version.json?ts='+now,opts)
           .then(function(r){ return r.ok?r.json():null; })
           .then(function(j){
+            if(timer) clearTimeout(timer);
             checking=false;
             var t=j&&j.b;
             if(!t||t===MY) return;
-            if(tries(t)>=3){ stuck(t); return; }
+            /* b167: تحديث واحد بس لكل نسخة — لو ما وصلش من أول مرة ما نلفّش،
+               بنقولها خطوة واحدة والتطبيق يفضل شغال. */
+            if(tries(t)>=1){ stuck(t); return; }
             if(busy()){ askUpdate(t); return; }
             applyUpdate(t, 'فيه تحديث — بيتحدّث لوحده…');
           })
-          .catch(function(){ checking=false; });
+          .catch(function(){ if(timer) clearTimeout(timer); checking=false; });
       }
 
       function applyUpdate(t, msg){
-        var n=tries(t); markSeen(t);
+        if(tries(t)>=1){ stuck(t); return; }
+        markSeen(t);
+        try{ sessionStorage.setItem('atmt-updating',t); }catch(e){}
         try{ sessionStorage.setItem(JUST,t); }catch(e){}
         showBar(msg);
         var go=function(){
@@ -1138,15 +1150,15 @@ body{
           catch(e){ q='?v='+encodeURIComponent(t)+'&r='+Date.now(); }
           location.replace(location.pathname+q+(location.hash||''));
         };
-        if(n>=0){
-          /* b145: مع كل تحديث نمسح الكاش القديم كله الأول (الإعدادات المحفوظة ما بتتلمسش)،
-             ولو المحاولة الأولى ما جابتش النسخة الجديدة بنشيل الـservice worker القديم كمان */
-          var clean=[];
-          try{ if(window.caches&&caches.keys) clean.push(caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })); }catch(e){}
-          try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) clean.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ var u=r.update?r.update().catch(function(){}):Promise.resolve(); return u.then(function(){ return r.unregister(); }); })); })); }catch(e){}
-          var done=false, fin=function(){ if(!done){ done=true; go(); } };
-          Promise.all(clean).then(fin,fin); setTimeout(fin,2500); return;
-        }
+        /* b167: بنمسح كاش الاستوديو القديم بس (atmt-*) — حسابها ومفاتيحها وترجمتها
+           وتفريغها ونموذج التفريغ المحفوظ ما بيتلمسوش. ومفيش إلغاء تسجيل للـservice
+           worker عشان ما يحصلش تحديثين ورا بعض يعلّقوا الصفحة. ومهلة صلبة ثانيتين:
+           مهما حصل بنكمّل، التحديث ما يعلّقش أبدًا. */
+        var clean=[];
+        try{ if(window.caches&&caches.keys) clean.push(caches.keys().then(function(k){ return Promise.all(k.filter(function(x){ return x.indexOf('atmt-')===0; }).map(function(x){ return caches.delete(x); })); })); }catch(e){}
+        try{ if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistration) clean.push(navigator.serviceWorker.getRegistration().then(function(r){ return r&&r.update?r.update().catch(function(){}):null; })); }catch(e){}
+        var done=false, fin=function(){ if(!done){ done=true; go(); } };
+        Promise.all(clean).then(fin,fin); setTimeout(fin,2000); return;
         try{
           if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
             navigator.serviceWorker.getRegistration().then(function(reg){
@@ -8836,7 +8848,7 @@ function scMishkat(c,t,total,st){
     var L=window.__hmStk||[]; if(!L.length) return;
     c.save(); noShadow(c); c.globalAlpha=1;
     L.forEach(function(q,i){ var o=shapePose(q.k,t,i*0.37), R=W*q.s, x=q.x*W+o.x*R, y=q.y*H+o.y*R, lw=Math.max(5,R*0.13), cyc=(Math.max(0,t)+i*0.5)%7, part=cl(cyc/1.3);
-      c.save(); c.globalAlpha=0.9*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw+5,lightInk(st)?'rgba(10,28,38,.30)':'rgba(255,253,247,.75)',o.r,part); c.globalAlpha=o.a*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw,window.__hmShapeColor||st.heart,o.r,part) /* b166: نفس لون الشكل الأصلي طول الفيديو */; c.restore();
+      c.save(); c.globalAlpha=0.9*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw+5,lightInk(st)?'rgba(10,28,38,.30)':'rgba(255,253,247,.75)',o.r,part); c.globalAlpha=o.a*(1-hmCoverK(t)); strokeShape(c,q.k,x,y,R*o.s,lw,window.__hmShapeColor||st.gold,o.r,part) /* b167: القلب/الشكل الأصلي بيج طول الفيديو، ولو غيّرت لونه يتغير كله */; c.restore();
       if(i===window.__hmStkSel&&!window.__RL_EXPORTING){ c.save(); c.setLineDash([14,12]); c.lineWidth=5; c.strokeStyle='#204557'; pillPath(c,q.x*W-R*1.45,q.y*H-R*1.45,R*2.9,R*2.9,28); c.stroke(); c.restore(); } });
     c.restore();
   }
@@ -8861,9 +8873,9 @@ function scMishkat(c,t,total,st){
       if(plain){ c.save(); c.lineJoin='round'; c.lineWidth=Math.max(6,f.size*0.12); c.strokeStyle=glow+'.55)'; c.shadowColor=glow+'.9)'; c.shadowBlur=f.size*0.35;
         c.strokeText(f.lines[i],tx,ty); c.restore(); noShadow(c); }
       c.fillText(f.lines[i],tx,ty); }
-    if(coverK>0.01){ c.save(); c.globalAlpha=coverK; strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(6,sr*0.20),window.__hmShapeColor||st.heart,0,1); c.restore(); }
-    if(sh0&&sh0!=='two'&&coverK<0.99){ c.save(); c.globalAlpha=1-coverK; strokeShape(c,sh0,ox-f.w/2-ex+sr,0,sr*shapePose(sh0,t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.heart,sh0==='sun'||sh0==='flower'?shapePose(sh0,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3)); c.restore(); }
-    if(sh0==='two'&&coverK<=0.01) strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.heart,0,cl(((Math.max(0,t)%7)-0.15)/1.3));
+    if(coverK>0.01){ c.save(); c.globalAlpha=coverK; strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(6,sr*0.20),window.__hmShapeColor||st.gold,0,1); c.restore(); }
+    if(sh0&&sh0!=='two'&&coverK<0.99){ c.save(); c.globalAlpha=1-coverK; strokeShape(c,sh0,ox-f.w/2-ex+sr,0,sr*shapePose(sh0,t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.gold,sh0==='sun'||sh0==='flower'?shapePose(sh0,t,0).r:0,cl(((Math.max(0,t)%7)-0.15)/1.3)); c.restore(); }
+    if(sh0==='two'&&coverK<=0.01) strokeShape(c,'two',ox-f.w/2-ex+sr,0,sr*shapePose('two',t,0).s,Math.max(5,sr*0.17),window.__hmShapeColor||st.gold,0,cl(((Math.max(0,t)%7)-0.15)/1.3));
     c.restore();
   }
   function drawPillText(c,st,text,y,size,a,strong,ltr,fam,plain,kind){
@@ -10109,18 +10121,18 @@ function scMishkat(c,t,total,st){
     function withTimeout(ms){ var c=window.AbortController?new AbortController():null; var t=c?setTimeout(function(){ try{c.abort()}catch(e){} },ms):null; return {signal:c?c.signal:undefined,done:function(){ if(t) clearTimeout(t); }}; }
     async function gemModels(k){
       try{ var c=JSON.parse(localStorage.getItem('hmGemModels')||'null'); if(c&&c.k===k.slice(-6)&&Date.now()-c.t<864e5&&c.m.length) return c.m; }catch(e){}
-      var w=withTimeout(15000), r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(k),{signal:w.signal}); w.done();
+      var w=withTimeout(10000), r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(k),{signal:w.signal}); w.done();
       if(!r.ok) throw new Error('gem-models '+r.status);
       var j=await r.json(), m=(j.models||[]).filter(function(x){ var n=String(x.name||''); return (x.supportedGenerationMethods||[]).indexOf('generateContent')>=0&&/flash/.test(n)&&!/image|tts|live|audio|embed|vision|thinking|exp/.test(n); }).map(function(x){ return x.name; });
       var ver=function(n){ var v=(n.match(/(\d+(?:\.\d+)?)/)||[0,0])[1]; return parseFloat(v)||0; };
       m.sort(function(a,b){ var la=/lite/.test(a)?1:0, lb=/lite/.test(b)?1:0; return (ver(b)-ver(a))||(la-lb); });
-      m=m.slice(0,4); try{ localStorage.setItem('hmGemModels',JSON.stringify({k:k.slice(-6),t:Date.now(),m:m})); }catch(e){} return m;
+      m=m.slice(0,2); try{ localStorage.setItem('hmGemModels',JSON.stringify({k:k.slice(-6),t:Date.now(),m:m})); }catch(e){} return m;
     }
     async function viaGemini(payload){
       var k=''; try{ k=String(localStorage.getItem('hmGemKey')||'').trim(); }catch(e){} if(!k) throw new Error('nokey');
       var ms=await gemModels(k), er=null;
       for(var i=0;i<ms.length;i++){
-        try{ var w=withTimeout(60000), r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+ms[i]+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
+        try{ var w=withTimeout(35000), r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+ms[i]+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
             body:JSON.stringify({systemInstruction:{parts:[{text:payload.system||''}]},contents:[{role:'user',parts:[{text:payload.message||''}]}],generationConfig:{temperature:0.8,responseMimeType:'application/json'}})}); w.done();
           if(!r.ok){ er=new Error('gem '+r.status); continue; }
           var j=await r.json(), out=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){ return p.text||''; }).join('');
@@ -10130,15 +10142,26 @@ function scMishkat(c,t,total,st){
       throw er||new Error('gem');
     }
     async function viaPollinations(payload){
-      var w=withTimeout(70000), r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
+      var w=withTimeout(45000), r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
         body:JSON.stringify({model:'openai',messages:[{role:'system',content:payload.system||''},{role:'user',content:payload.message||''}],temperature:0.8,private:true})}); w.done();
       if(!r.ok) throw new Error('poll '+r.status);
       var t=await r.text(), d=null; try{ d=JSON.parse(t); }catch(e){}
       var out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content; if(typeof out!=='string') out=t;
       if(!String(out||'').trim()) throw new Error('poll empty'); return out;
     }
+    /* b167: مصدر تالت مجاني من غير مفتاح: Free.ai (٦٠٠٠ توكن/يوم للزائر،
+       بيتجدد ١٢ بالليل UTC). بيشتغل من المتصفح على طول. */
+    async function viaFreeAi(payload){
+      var w=withTimeout(45000), r=await fetch('https://api.free.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:w.signal,
+        body:JSON.stringify({model:'auto',messages:[{role:'system',content:payload.system||''},{role:'user',content:payload.message||''}],temperature:0.8,max_tokens:900})}); w.done();
+      if(!r.ok) throw new Error('freeai '+r.status);
+      var d=await r.json(), out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+      if(typeof out!=='string'||!out.trim()) throw new Error('freeai empty'); return out;
+    }
+    /* b167: سلسلة المصادر: Gemini بمفتاحها لو موجود ← Pollinations ← Free.ai ←
+       الوصف المحلي الاحتياطي في catch، فالوصف ما يقفش أبدًا. */
     function post(payload){
-      return viaGemini(payload).catch(function(){ return viaPollinations(payload); }).catch(function(){ return viaPollinations(payload); });
+      return viaGemini(payload).catch(function(){ return viaPollinations(payload); }).catch(function(){ return viaFreeAi(payload); });
     }
     function postOld(payload){
       var ctl=window.AbortController?new AbortController():null;
@@ -10252,8 +10275,13 @@ function scMishkat(c,t,total,st){
           if(kind==='quran'&&capHook){ var nz2=function(x){ return String(x).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim(); }, Q2=' '+nz2(quote)+' ', hw=nz2(capHook).split(' ');
             for(var hi=0;hi+2<hw.length;hi++){ if(Q2.indexOf(' '+hw.slice(hi,hi+3).join(' ')+' ')>=0){ capHook=''; break; } } }
           if(capHook&&desc.indexOf(capHook)===0) capHook='';
+          if(!capHook) capHook=title;
+          var niche0=noRec(String(d.niche||'').replace(/#[^\s#]+/g,'').replace(/\s+/g,' ')).trim();
+          if(!desc&&kind!=='quran'){ var fb=window.__hmQuranCapBase(quote).split('\n'); desc=fb[1]+'\n'+fb[2]; }
           var capText=(capHook?capHook+'\n\n':'')+(kind==='quran'?(desc||window.__hmQuranCapBase(quote)) /* وصف القرآن: فايدة + دعاء + دعوة للمتابعة، من غير آية ولا ترجمة ولا اسم قارئ */
-            :(desc?desc+'\n\n':'')+'«'+quote+'» 🤍'+(window.__hmTrText?window.__hmTrText(HM):''))+'\n\n'+tags.slice(0,5).join(' ');
+            :(desc?desc+'\n\n':'')+'«'+quote+'» 🤍'+(window.__hmTrText?window.__hmTrText(HM):''))
+            +'\n\n'+tags.slice(0,5).join(' ');
+          if(niche0&&capText.indexOf(niche0)<0) capText=capText.replace(/\n\n(#[^\n]+)$/,'\n'+niche0+'\n\n$1');
           var yb=$('rl-yt'); if(yb){ yb.value=window.__hmYt(ytd||capHook||(kind==='quran'?'آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة':''),tags); yb.dispatchEvent(new Event('input',{bubbles:true})); }
           if(window.__hmTitlesSet) window.__hmTitlesSet(tArr,kind);
           var ti=$('rl-title');
@@ -10299,9 +10327,9 @@ function scMishkat(c,t,total,st){
           if(why==='transcribe'){
             note('التفريغ مش متاح دلوقتي، فالكابشن والعنوان سايبين فاضيين. اكتبي الكلام بنفسك في الخانة أو جرّبي تاني.','#7A3B33');
           }else{
-            note('مش عارف أكتب العنوان والكابشن دلوقتي، فالحقول سايبها فاضية زي ما هي. اضغطي «اكتبيهم دلوقتي» تاني.','#7A3B33');
+            note('خدمات الكتابة ما ردّتش، فكتبت لك وصفًا جاهزًا من كلام الريل نفسه في الخانتين تحت.','#7A3B33');
           }
-          setState('مفيش كتابة تلقائية دلوقتي — مفيش أي حاجة اتكتبت من عندي.',true);
+          setState('الوصف ووصف اليوتيوب جاهزين في الخانتين تحت، عدّليهم لو حابة.',false);
           return {ok:false,error:why};
         }finally{
           if(goBtn){ goBtn.disabled=false; goBtn.textContent='اكتبيهم دلوقتي'; }
@@ -12968,6 +12996,7 @@ details:not([open])>*:not(summary){display:none!important}
 #hmPack{margin-top:14px;text-align:right}#hmPack[hidden]{display:none}.hm-pk{background:#FFFDF7;border:1.5px solid #EADFCB;border-radius:16px;padding:10px 14px;margin-top:10px}.hm-pk-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.hm-pk-h b{font-size:15px;color:#8A5A12}.hm-pk p{margin:6px 0 0;font-size:15px;line-height:1.9;color:#204557;white-space:pre-line;overflow-wrap:anywhere;unicode-bidi:plaintext}.hm-pk-c{font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:6px 16px;border-radius:12px;border:1.5px solid #E2D3B8;background:#fff;color:#204557;cursor:pointer}.hm-pk-all{font:inherit;font-size:16px;font-weight:800;width:100%;min-height:54px;border:0;border-radius:15px;background:#204557;color:#FFFDF7;cursor:pointer}.hm-pk-all.lite{background:#F6EBD6;color:#204557;margin-top:10px}#hmMake #rlCap,#hmMake [data-copy="rlCap"]{display:none!important}
 #hmEdit .rl-sign{margin:0;display:block}
 #hmEdit #rlCapCopy{margin:10px 0 14px}
+#hmDesc{margin:14px 0 0;border:1.5px solid #EADFCB;border-radius:16px;padding:4px 14px 14px;text-align:right;background:#FFFDF7}#hmDesc label{display:block;font-size:14px;font-weight:700;color:#204557;margin:12px 0 5px}#hmDesc textarea{width:100%;box-sizing:border-box;font-size:16px;line-height:1.9;margin:0!important;font-family:Cairo,Amiri,sans-serif}#hmDesc .hm-desc-copy{margin:8px 0 2px}
 #hmAllTools{margin:16px 0;border:1px solid #EADFCB;border-radius:18px;padding:4px 14px;background:#FFFDF7}
 @media(min-width:900px){#hmSimple106{max-width:560px;margin-inline:auto}#rlBigChat{max-width:560px;margin-inline:auto}}
 </style>
@@ -13386,7 +13415,17 @@ details:not([open])>*:not(summary){display:none!important}
   var sg=document.querySelector('.rl-sign'); if(sg) ed.appendChild(sg);
   function moveIn(n){ if(n) ed.appendChild(n); }
   var trL=Array.prototype.filter.call(document.querySelectorAll('#aiReel label'),function(l){ return /Saheeh/.test(l.textContent); })[0]; if(trL&&$('rl-tr')){ trL.insertBefore($('rl-tr'),trL.firstChild); trL.id='hmTr'; trL.querySelector('span').textContent='الترجمة تحت الآية'; moveIn(trL); }
-  field('rl-cap','الوصف (فيه الهوك والنيش والهاشتاجات)'); field('rl-yt','وصف اليوتيوب (١٠٠ حرف كحد أقصى)'); if($('rl-niche')){ var nk=$('rl-niche'), nl=document.querySelector('label[for="rl-niche"]'); nk.style.display='none'; if(nl) nl.style.display='none'; } if($('rlCapCopy')) ed.appendChild($('rlCapCopy'));
+  /* b167: خانتين بس للوصف، باينين برا القسم المقفول وجاهزين للنسخ */
+  var descBox=document.createElement('div'); descBox.id='hmDesc'; make.insertBefore(descBox,ed);
+  function descField(id,label){ var e=$(id); if(!e) return null; var l=document.querySelector('label[for="'+id+'"]'); if(l) l.remove(); l=document.createElement('label'); l.htmlFor=id; l.textContent=label; descBox.appendChild(l); descBox.appendChild(e); return e; }
+  descField('rl-cap','الوصف'); if($('rlCapCopy')){ $('rlCapCopy').textContent='📋 انسخي الوصف'; $('rlCapCopy').classList.add('hm-desc-copy'); descBox.appendChild($('rlCapCopy')); }
+  descField('rl-yt','وصف اليوتيوب');
+  var ytCopy=document.createElement('button'); ytCopy.type='button'; ytCopy.id='hmYtCopy'; ytCopy.className='hm-btn hm-desc-copy'; ytCopy.style.cssText='font-size:12.5px;padding:7px 11px'; ytCopy.textContent='📋 انسخي وصف اليوتيوب';
+  ytCopy.onclick=function(){ var e=$('rl-yt'); if(!e||!e.value.trim()) return; var done=function(){ ytCopy.textContent='اتنسخ ✓'; setTimeout(function(){ ytCopy.textContent='📋 انسخي وصف اليوتيوب'; },1600); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(e.value).then(done,function(){ e.select(); try{document.execCommand('copy');done();}catch(err){} });
+    else { e.select(); try{document.execCommand('copy');done();}catch(err){} } };
+  descBox.appendChild(ytCopy);
+  if($('rl-niche')){ var nk=$('rl-niche'), nl=document.querySelector('label[for="rl-niche"]'); nk.style.display='none'; if(nl) nl.style.display='none'; }
   var cutG=$('rl-cut-a')&&$('rl-cut-a').parentElement.parentElement; if(cutG){ cutG.id='hmCut'; moveIn(cutG); }
   var qg=$('rlQlight')&&$('rlQlight').parentElement; if(qg){ qg.id='hmQual'; moveIn(qg); $('rlQlight').textContent='خفيف وسريع'; $('rlQhigh').textContent='عالي (حجم أكبر)'; }
 
@@ -13596,9 +13635,14 @@ details:not([open])>*:not(summary){display:none!important}
   window.__hmFallback=function(txt,R,tags){
     var t=trusted(R), q=t.length?window.__hmQuote(R):short(String(txt).replace(/\s+/g,' '),200);
     var qk=R.kind==='quran'||R.hidden; var hmH=(window.__hmHooksFor&&window.__hmHookText)?window.__hmHooksFor(window.__hmHookText()+' '+String(txt||''),qk?'quran':'speech'):[]; if(!$('rl-hook').value.trim()&&hmH.length) set('rl-hook',hmH[0]); window.__hmTitlesSet(hmH,qk?'quran':'speech');
-    tags=window.__hmPad5(tags,R.kind==='quran'?'quran':'speech');
-    if(!$('rl-cap').value.trim()) set('rl-cap',(R.hidden?'':R.kind==='quran'?'آيات تطمّن القلب، اسمعها للآخر 🤍\n\n'+window.__hmQuranCapBase(quote)+'\n\n':'«'+q+'» 🤍'+window.__hmTrText(R)+'\n\n')+tags.join(' '));
-    if($('rl-yt')&&!$('rl-yt').value.trim()&&R.kind==='quran') set('rl-yt',window.__hmYt('آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة',tags));
+    var hook=$('rl-hook').value.trim()||hmH[0]||'همسة تطمّن قلبك';
+    var hookTag='#'+hook.replace(/[^\u0621-\u064A0-9\s]/g,'').trim().replace(/\s+/g,'_');
+    tags=window.__hmPad5([tags[0],hookTag].concat(tags.slice(1)),qk?'quran':'speech');
+    var base=window.__hmQuranCapBase(q).split('\n');
+    var niche='همسة هادية لقلب بيدوّر على '+hook+' وطمأنينة قريبة منه.';
+    if(!$('rl-cap').value.trim()) set('rl-cap',hook+'\n\n'+(qk?base[0]+'\n'+niche+'\n'+base[1]+'\n'+base[2]
+      :'«'+q+'» 🤍'+window.__hmTrText(R)+'\n'+base[0]+'\n'+niche+'\n'+base[1]+'\n'+base[2])+'\n\n'+tags.join(' '));
+    if($('rl-yt')&&!$('rl-yt').value.trim()) set('rl-yt',window.__hmYt(R.kind==='quran'?'آيات قرآنية تطمّن القلب وتريح الروح بعد يوم طويل 🤍 طمأنينة وسكينة':short(q,80)+' 🤍 كلام يطمّن القلب ويريح الروح',tags));
   };
   /* «اعملي الريل» بيستنى الكلام والعنوان لو لسه بيجهزوا */
   window.__hmReady=async function(){
@@ -13615,13 +13659,11 @@ details:not([open])>*:not(summary){display:none!important}
       var old=function(){ var a=document.createElement('textarea'); a.value=v; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try{ if(document.execCommand('copy')) ok(); }catch(e){} a.remove(); };
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok,old); else old(); }
     function btn(l,v,cls){ var b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=l; b.setAttribute('data-l',l); b.onclick=function(){ copy(b,v); }; return b; }
-    /* b131: خانتين بس: الوصف كله (هوك + وصف + هاشتاجات) ووصف اليوتيوب */
-    [['الوصف (فيه الهوك والهاشتاجات)',full],['وصف اليوتيوب (١٠٠ حرف على الأقل)',($('rl-yt')||{value:''}).value.trim()]].forEach(function(q){
-      if(!q[1]) return; var d=document.createElement('div'); d.className='hm-pk'; var t=document.createElement('div'); t.className='hm-pk-h'; var n=document.createElement('b'); n.textContent=q[0]; t.appendChild(n); t.appendChild(btn('انسخي',q[1],'hm-pk-c')); var p=document.createElement('p'); p.textContent=q[1]; d.appendChild(t); d.appendChild(p); h.appendChild(d); });
+    /* b167: الوصف في خانتين بس فوق، فمفيش نسخ مكررة تحت التنزيل */
     if(!full){ var w=document.createElement('button'); w.type='button'; w.className='hm-pk-all lite'; w.textContent='اكتبي الوصف'; w.onclick=function(){ var keep=$('rl-hook').value; w.disabled=true; w.textContent='بيكتب…'; window.__rlWriteFromVoice().catch(function(){}).then(function(r){ set('rl-hook',keep); pack(); if(!r||!r.ok) say('خدمة الكتابة ما ردّتش. جرّبي تاني بعد شوية.',true); }); }; h.appendChild(w); }
   }
   window.__hmDone=function(blob){
-    say('الريل جاهز 🤍 نزّليه، والوصف والهاشتاجات تحته.'); try{ pack(); }catch(e){}
+    say('الريل جاهز 🤍 نزّليه، والوصف ووصف اليوتيوب في الخانتين اللي تحت.'); try{ pack(); }catch(e){}
     try{
       var f=new File([blob],window.__hmReelName||'hamsa-reel.mp4',{type:blob.type}), row=$('rlDl').parentNode, b=$('hmShare');
       if(navigator.canShare&&navigator.canShare({files:[f]})){
