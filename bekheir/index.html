@@ -152,7 +152,7 @@
 (function(){
   "use strict";
   var HOOK = "https://server10.ahmedelserafy.com/webhook/bekheir-checkin";
-  var STATE_URL = "https://raw.githubusercontent.com/meromm699-stack/hamsa-studio/main/bekheir/state.json";
+  var STATE_URL = "https://api.github.com/repos/meromm699-stack/hamsa-studio/contents/bekheir/state.json?ref=main&t=";
   var LS = "bekheir.state.v1";
   var LS_G = "bekheir.grace.v1";
 
@@ -164,6 +164,12 @@
   var ar = new Intl.DateTimeFormat("ar-EG", {timeZone:"Africa/Cairo", weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
   var arShort = new Intl.DateTimeFormat("ar-EG", {timeZone:"Africa/Cairo", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
 
+  function b64utf8(str){
+    var bin = atob(String(str).replace(/\s/g, ""));
+    var b = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(b);
+  }
   function fmt(iso){ try { return ar.format(new Date(iso)); } catch(e){ return ""; } }
   function fmtShort(iso){ try { return arShort.format(new Date(iso)); } catch(e){ return ""; } }
 
@@ -230,11 +236,16 @@
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){}
     if (cached && cached.lastCheckin){ apply(cached); }
-    var url = STATE_URL + "?t=" + Date.now();
-    fetch(url, {cache:"no-store"}).then(function(r){
+    var url = STATE_URL + Date.now();
+    fetch(url, {cache:"no-store", headers:{"Accept":"application/vnd.github+json"}}).then(function(r){
       if (r.status === 404) return null;
       if (!r.ok) throw new Error("gh " + r.status);
       return r.json();
+    }).then(function(d){
+      if (!d || !d.content) return null;
+      var j = null;
+      try { j = JSON.parse(b64utf8(d.content)); } catch(e){ j = null; }
+      return j;
     }).then(function(d){
       if (d && d.lastCheckin) apply(d);
       else if (!cached) render();
