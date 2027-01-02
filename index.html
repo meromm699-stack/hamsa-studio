@@ -231,7 +231,7 @@ body{
   <meta name="apple-mobile-web-app-title" content="استوديو همسة">
   <meta name="application-name" content="استوديو همسة">
   <meta name="theme-color" content="#204557">
-<meta name="app-version" content="2027-01-02-b171">
+<meta name="app-version" content="2027-01-02-b172">
   <!-- /ICON-BLOCK -->
   <style>
   .pwa-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:99;display:none;align-items:center;gap:10px;
@@ -13854,6 +13854,106 @@ details:not([open])>*:not(summary){display:none!important}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
+</script>
+<script>
+/* b172: فيديو واي — الهوك والسطور بيتكتبوا لوحدهم من الريل أو من الموضوع */
+(function(){
+  var box=document.getElementById('vwHooks'); if(!box||!box.parentNode) return;
+  if(document.getElementById('vwAutoGo')) return;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='margin:10px 0 4px;padding:10px;border:1px solid #E6D9C3;border-radius:12px;background:#FFFBEB';
+  wrap.innerHTML='<label class="hm-hint" for="vwTopic">الموضوع (لو مفيش ريل متفرّغ فوق)</label>'
+   +'<input id="vwTopic" class="hm-search" style="margin-top:6px" placeholder="مثال: الرضا بالقدر">'
+   +'<button id="vwAutoGo" type="button" class="hm-btn hm-btn-primary hm-btn-wide" style="margin-top:8px">✍️ اكتبيلي الهوك والسطور</button>'
+   +'<p id="vwAutoMsg" class="hm-note" style="margin-top:6px"></p>';
+  box.parentNode.insertBefore(wrap, box);
+
+  function $(id){return document.getElementById(id);}
+  function v(id){var e=$(id);return e?String(e.value||'').trim():'';}
+  function msg(t,err){var e=$('vwAutoMsg'); if(!e)return; e.textContent=t||''; e.style.color=err?'#7A3B33':'#14532D';}
+  function transcript(){ return v('rl-subs')||v('rl-verse'); }
+
+  var SYS='انت كاتب محتوى عربي لصفحة قرآنية هادية. بترد JSON بس من غير أي كلام تاني.';
+  function promptFor(src){
+    return 'النص:\n<<<\n'+src+'\n>>>\n'
+     +'اكتب JSON بس بالشكل ده: {"hooks":["..."],"lines":["..."]}. '
+     +'hooks: من ٢ لـ٣ هوكات، كل واحد ٢-٤ كلمات من معنى النص، شديد ومفهوم لوحده. '
+     +'lines: من ٣ لـ٦ سطور، كل سطر جملة قصيرة كاملة من النص نفسه بالترتيب. عربي بس من غير هاشتاجات.';
+  }
+  function extract(txt){
+    var s=String(txt||''), a=s.indexOf('{'), b=s.lastIndexOf('}');
+    if(a<0||b<=a) return null;
+    try{
+      var d=JSON.parse(s.slice(a,b+1)); if(!d) return null;
+      var h=(d.hooks||[]).map(function(x){return String(x||'').trim();}).filter(Boolean).slice(0,3);
+      var l=(d.lines||[]).map(function(x){return String(x||'').trim();}).filter(Boolean).slice(0,6);
+      if(!h.length&&!l.length) return null;
+      return {hooks:h,lines:l};
+    }catch(e){ return null; }
+  }
+  function viaHook(src){
+    return fetch('https://server10.ahmedelserafy.com/webhook/nader-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:promptFor(src),history:[],system:SYS})})
+      .then(function(r){ if(!r.ok) throw new Error('hook '+r.status); return r.json(); })
+      .then(function(d){ var t=d&&(d.text||d.output||d.result); if(!t) throw new Error('hook empty'); return t; });
+  }
+  function viaPoll(src){
+    return fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:SYS},{role:'user',content:promptFor(src)}],temperature:0.8,private:true})})
+      .then(function(r){ if(!r.ok) throw new Error('poll '+r.status); return r.text(); })
+      .then(function(t){ try{ var d=JSON.parse(t); var o=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content; if(typeof o==='string'&&o.trim()) return o; }catch(e){} return t; });
+  }
+  function viaFree(src){
+    return fetch('https://api.free.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'auto',messages:[{role:'system',content:SYS},{role:'user',content:promptFor(src)}],temperature:0.8,max_tokens:700})})
+      .then(function(r){ if(!r.ok) throw new Error('freeai '+r.status); return r.json(); })
+      .then(function(d){ var o=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content; if(typeof o!=='string'||!o.trim()) throw new Error('freeai empty'); return o; });
+  }
+  function local(src){
+    var parts=String(src||'').split(/[.!؟\n]+/).map(function(x){return x.trim();}).filter(function(x){return x.length>2;}).slice(0,6);
+    var words=String(src||'').split(/\s+/).filter(Boolean).slice(0,3).join(' ');
+    return {hooks:words?[words]:[],lines:parts};
+  }
+  function fill(res){
+    var h=$('vwHooks'), l=$('vwLines');
+    if(h&&res.hooks&&res.hooks.length) h.value=res.hooks.join('\n');
+    if(l&&res.lines&&res.lines.length) l.value=res.lines.join('\n');
+    try{ if(h)h.dispatchEvent(new Event('input',{bubbles:true})); if(l)l.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
+  }
+
+  var busy=false;
+  function label(t){ var b=$('vwAutoGo'); if(b) b.textContent=t; }
+  function unlock(){ busy=false; var b=$('vwAutoGo'); if(b) b.disabled=false; label('✍️ اكتبيلي الهوك والسطور'); }
+
+  function start(text){
+    if(!text){ unlock(); msg('مفيش كلام أشتغل عليه — حمّلي الريل الأول أو اكتبي الموضوع.',true); return; }
+    busy=true; var b=$('vwAutoGo'); if(b) b.disabled=true; label('بيكتب…');
+    msg('بيكتب…');
+    var chain=[viaHook,viaPoll,viaFree], i=0;
+    function done(){ unlock(); }
+    function next(){
+      if(i>=chain.length){ fill(local(text)); msg('المصادر وقعت، كتبته من النص نفسه — عدّليه لو حابة.',true); done(); return; }
+      var fn=chain[i++];
+      fn(text).then(function(raw){
+        var res=extract(raw);
+        if(!res) throw new Error('parse');
+        fill(res); msg('جاهز ✓ عدّلي اللي تحبي.'); done();
+      }).catch(function(){ next(); });
+    }
+    next();
+  }
+
+  function run(){
+    if(busy) return;
+    var src=transcript(), topic=v('vwTopic');
+    if(src){ start(src); return; }
+    if(window.reelTranscribe){
+      busy=true; var b=$('vwAutoGo'); if(b) b.disabled=true; label('بيفرّغ الصوت…'); msg('بفرّغ الصوت…');
+      window.reelTranscribe().then(function(){ start(transcript()||topic); }).catch(function(){ unlock(); start(topic); });
+      return;
+    }
+    start(topic);
+  }
+  var b=$('vwAutoGo'); if(b) b.addEventListener('click',run);
+})();
+
 </script>
 </body>
 </html>
